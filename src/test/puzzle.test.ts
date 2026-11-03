@@ -11,4 +11,10 @@ describe("chapter 1 puzzle", () => {
   it("rejects a wrong order", () => {
     expect(checkArrangement(["duck", "flower", "mug", "cat"]).ok).toBe(false);
   });
+  it("does not unlock an incomplete or repeated-symbol arrangement", () => {
+    expect(checkArrangement(["flower", "duck", "mug", null])).toEqual({
+      ok: false, correct: 0, complete: false,
+    });
+    expect(checkArrangement(["flower", "duck", "mug", "duck"]).ok).toBe(false);
+  });
 });

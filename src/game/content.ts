@@ -38,7 +38,7 @@ export const hotspots: Record<
     pos: [21, 54, 13, 40],
     title: "Captain Pumba (figure)",
     dialogue: [
-      "The little captain looks up from his laptop.",
+      "The little captain looks up from his laptop, his yellow duck beside him. “Remember when we went out for Halloween and spotted the LEGO store in Leicester Square? We customised these little versions of ourselves together.”",
       "\u201cMy duck is a fussy sailor. He refuses to sit right beside the cat. Not on the left, not on the right.\u201d",
     ],
     clue: { id: "c-archit", source: "Archit figure", text: "The duck is NOT directly next to the cat." },
@@ -48,7 +48,7 @@ export const hotspots: Record<
     pos: [8, 54, 13, 40],
     title: "First Mate Nancy (figure)",
     dialogue: [
-      "Nancy raises her red mug in a toast.",
+      "Nancy raises her red mug in a toast, with her flower and white cat beside her. “That Halloween trip to the LEGO store in Leicester Square gave us these two little selves. I loved customising them together with you, Pumba.”",
       "\u201cThe lock has four slots, numbered 1 to 4 from left to right. Every one of our four treasures goes in exactly one slot. The captain's log on the table holds the rest.\u201d",
     ],
     clue: { id: "c-nancy", source: "Nancy figure", text: "Four slots, numbered 1 to 4 left to right. Duck, cat, mug and flower each used once." },
@@ -91,7 +91,7 @@ export const success = {
   body: "A Halloween outing. An unexpected stop at the LEGO store. Two tiny versions of us coming home together. Pumba, I love that we get to collect little memories like this. Today, those two little figures are helping me make one more with you.",
   // A planned physical handoff — the app does not verify this.
   envelope:
-    "Your next clue is off-screen. Find our real LEGO figures. Goomba will place a sealed envelope beside them before your birthday adventure begins.",
+    "Your next clue is off-screen. Find our real LEGO figures. A sealed envelope is waiting beside them.",
 };
 
 export const chapters = [

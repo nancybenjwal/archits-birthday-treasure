@@ -14,11 +14,34 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Use **Node.js 22.12 or newer and npm 11 or newer**. Node 18 is not supported by
+the Vite/TanStack build tools. With [nvm](https://github.com/nvm-sh/nvm#installing-and-updating),
+run the following from the project folder:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+nvm install
+nvm use
+npm install --global npm@11
+npm install
 npm run dev
+```
+
+Open the local URL printed by Vite. No environment variables, API keys, or database
+are required. Game progress is saved in your browser's localStorage.
+
+Use `npm ci` for a clean install using `package-lock.json`. The existing `bun.lock`
+is for Lovable's Bun workflow; npm uses `package-lock.json`.
+
+If installation reports `Cannot read properties of null (reading 'edgesOut')`,
+check `node -v` and `npm -v`, then switch to the versions above. This error was
+reproduced with npm 9.2.0 and npm 10.9.9; installation was verified with
+Node 22.23.4 and npm 11.21.1. Vitest is pinned to the version in the original
+Bun lockfile to keep its tightly coupled peer packages consistent. Do not use `--force` or
+`--legacy-peer-deps` to work around an unsupported runtime.
+
+To check the project locally:
+
+```sh
+npm test
+npm run build
 ```

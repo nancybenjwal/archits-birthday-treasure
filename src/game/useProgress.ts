@@ -29,7 +29,11 @@ export function useProgress() {
     setLoaded(true);
   }, []);
   useEffect(() => {
-    if (loaded) localStorage.setItem(KEY, JSON.stringify(p));
+    if (loaded) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(p));
+      } catch { /* Continue playing in memory if browser storage is unavailable. */ }
+    }
   }, [p, loaded]);
   const reset = () => setP({ ...initialProgress, sound: p.sound });
   return { p, setP, reset, loaded };

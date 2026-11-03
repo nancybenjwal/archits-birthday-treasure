@@ -1,7 +1,9 @@
 let ctx: AudioContext | null = null;
 export function blip(kind: "click" | "good" | "bad" | "win", on: boolean) {
-  if (!on || typeof window === "undefined") return;
-  ctx ??= new AudioContext();
+  if (!on || typeof window === "undefined" || typeof AudioContext === "undefined") return;
+  try {
+    ctx ??= new AudioContext();
+  } catch { return; /* Sound effects must never block the game. */ }
   const notes = { click: [660], good: [520, 780], bad: [220, 160], win: [523, 659, 784, 1046] }[kind];
   notes.forEach((f, i) => {
     const o = ctx!.createOscillator();

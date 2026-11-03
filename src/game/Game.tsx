@@ -3,6 +3,7 @@ import * as C from "./content";
 import { checkArrangement } from "./puzzle";
 import { useProgress, type Progress } from "./useProgress";
 import { blip } from "./sound";
+import { NarrationControls } from "./NarrationControls";
 
 type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "finale";
 
@@ -59,7 +60,13 @@ export function Game() {
           );
         })}
         {p.solved && (
-          <div className="absolute left-[36%] top-[52%] rounded-full bg-gold px-2 py-1 text-xs font-bold text-primary-foreground">Opened ✓</div>
+          <div
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gold px-2 py-1 text-xs font-bold text-primary-foreground"
+            style={{
+              left: `${C.hotspots.box.pos[0] + C.hotspots.box.pos[2] / 2}%`,
+              top: `${C.hotspots.box.pos[1] + C.hotspots.box.pos[3] / 2}%`,
+            }}
+          >Opened ✓</div>
         )}
       </div>
 
@@ -108,6 +115,7 @@ function Intro({ onStart }: { onStart: () => void }) {
         <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">{C.intro.heading}</h1>
         <img src={C.images.crewFigures} alt="Captain Pumba and First Mate Nancy" className="mx-auto my-4 w-56" />
         <p className="text-base">{C.intro.body}</p>
+        <NarrationControls narration={C.narration.intro} />
         <button onClick={onStart} className="mt-6 rounded-full bg-primary px-8 py-3 font-display text-2xl text-primary-foreground shadow-lg transition hover:scale-105">
           {C.intro.cta} ⚓
         </button>
@@ -133,6 +141,7 @@ function Dialogue({ id }: { id: C.HotspotId }) {
     <div>
       <h2 className="font-display text-3xl">{h.title}</h2>
       {h.dialogue.map((d, i) => <p key={i} className="mt-3 whitespace-pre-line">{d}</p>)}
+      {id === "nancy" && <NarrationControls narration={C.narration.nancy} />}
       {h.clue && <p className="mt-4 rounded-lg bg-muted p-2 text-sm font-semibold">✍️ Added to your clue notebook.</p>}
       {h.item && <p className="mt-2 rounded-lg bg-muted p-2 text-sm font-semibold">🎒 {h.item} added to inventory.</p>}
     </div>
@@ -187,6 +196,8 @@ function LockPanel({ p, update, play }: { p: Progress; update: (f: (x: Progress)
         <h2 className="font-display text-3xl">{C.success.heading}</h2>
         <div className="mx-auto my-4 flex h-28 w-28 items-center justify-center rounded-xl bg-muted text-6xl" style={{ transform: "rotate(-4deg)" }}>🧩</div>
         <p>{C.success.body}</p>
+        <p className="mt-3 font-semibold">{C.success.envelope}</p>
+        <NarrationControls narration={C.narration.solved} />
         <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
         <p className="mt-3 text-sm text-muted-foreground">Chapter 2 is locked for now. Check the Voyage map.</p>
       </div>
