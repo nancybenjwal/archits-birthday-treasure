@@ -1,24 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Game } from "@/game/Game";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Captain Pumba: Goomba's Hidden Treasure" },
+      { name: "description", content: "A birthday point-and-click pirate mystery for Captain Pumba. Chapter 1: The Missing Treasure." },
+      { property: "og:title", content: "Captain Pumba: Goomba's Hidden Treasure" },
+      { property: "og:description", content: "A birthday pirate mystery adventure. Find the first map fragment." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Game,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
