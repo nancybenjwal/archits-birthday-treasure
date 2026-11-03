@@ -35,7 +35,7 @@ export const hotspots: Record<
 > = {
   archit: {
     label: "Archit figure",
-    pos: [22, 50, 11, 30],
+    pos: [21, 54, 13, 40],
     title: "Captain Pumba (figure)",
     dialogue: [
       "The little captain looks up from his laptop.",
@@ -45,7 +45,7 @@ export const hotspots: Record<
   },
   nancy: {
     label: "Nancy figure",
-    pos: [11, 50, 11, 30],
+    pos: [8, 54, 13, 40],
     title: "First Mate Nancy (figure)",
     dialogue: [
       "Nancy raises her red mug in a toast.",
@@ -55,7 +55,7 @@ export const hotspots: Record<
   },
   log: {
     label: "Captain's log",
-    pos: [78, 82, 20, 16],
+    pos: [77, 80, 14, 12],
     title: "Captain's Log, Day 1",
     dialogue: [
       "\u201cI hid the treasure and sealed it with the crew's four keepsakes. Should I forget the order, remember:\u201d",
@@ -70,7 +70,7 @@ export const hotspots: Record<
   },
   box: {
     label: "Locked chest",
-    pos: [34, 58, 12, 12],
+    pos: [34, 59, 11.5, 11],
     title: "The Locked Chest",
     dialogue: ["A sturdy chest with a gold padlock. Four empty slots wait for the crew's keepsakes."],
   },
