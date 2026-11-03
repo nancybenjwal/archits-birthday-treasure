@@ -9,9 +9,9 @@ export const images = { livingRoom, crewFigures };
 
 export const title = "Captain Pumba: Goomba's Hidden Treasure";
 export const intro = {
-  heading: "Captain Pumba, your birthday treasure is missing.",
-  body: "Someone has hidden Goomba's treasure somewhere in the ship's quarters. Search the living room, gather evidence, and crack the lock. Only a true captain can reason their way to the first map fragment.",
-  cta: "Set sail",
+  heading: "Captain Pumba, Goomba has a birthday mission for you.",
+  body: "Pumba, this year your birthday surprise comes with a little adventure. I've hidden your treasure somewhere in our home. Our little LEGO selves know where to begin. Follow the clues, trust that clever brain of yours, and come find what I've prepared for you. — Your Goomba",
+  cta: "Accept Goomba's mission",
 };
 
 export type SymbolId = "duck" | "cat" | "mug" | "flower";
@@ -87,14 +87,30 @@ export const hints = [
 ];
 
 export const success = {
-  heading: "The lock clicks open!",
-  body: "Inside, wrapped in sailcloth, lies the first fragment of Goomba's map. A faint X glows near the edge... the voyage continues.",
+  heading: "Your first treasure is a memory.",
+  body: "A Halloween outing. An unexpected stop at the LEGO store. Two tiny versions of us coming home together. Pumba, I love that we get to collect little memories like this. Today, those two little figures are helping me make one more with you.",
+  // A planned physical handoff — the app does not verify this.
+  envelope:
+    "Your next clue is off-screen. Find our real LEGO figures. Goomba will place a sealed envelope beside them before your birthday adventure begins.",
 };
 
 export const chapters = [
   { id: 1, name: "Chapter 1: The Missing Treasure", locked: false },
-  { id: 2, name: "Chapter 2: Coming soon", locked: true },
+  { id: 2, name: "The next part of your voyage", locked: true },
 ];
+
+// ============================================================
+// NARRATION (EDIT ME): temporary free browser voice for now.
+// To use your own recorded voice later, put an mp3 in src/assets,
+// import it at the top, and set e.g. audio: myRecording on an entry.
+// The text below stays as the fallback and for accessibility.
+// ============================================================
+export type Narration = { text: string; audio?: string };
+export const narration: { intro: Narration; nancy: Narration; solved: Narration } = {
+  intro: { text: `${intro.heading} ${intro.body}` },
+  nancy: { text: hotspots.nancy.dialogue.join(" ") },
+  solved: { text: `${success.heading} ${success.body} ${success.envelope}` },
+};
 
 // EDIT ME: add video URLs (mp4 or YouTube embed) when ready.
 export const crewMessages: { from: string; videoUrl?: string }[] = [
