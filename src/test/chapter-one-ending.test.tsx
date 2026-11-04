@@ -19,7 +19,7 @@ describe("Chapter 1 ending", () => {
   it("rejects wrong phrases and accepts case/whitespace variants on an old solved save", () => {
     openChest();
     enter("chocolate");
-    expect(screen.getByRole("status")).toHaveTextContent(phrase.wrong);
+    expect(screen.getByText(phrase.wrong)).toBeInTheDocument();
     expect(saved().phraseAccepted).toBe(false);
     enter("  goomba   is the\tCAPTAIN ");
     expect(screen.getByText(phrase.right)).toBeInTheDocument();
