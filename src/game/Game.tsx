@@ -127,12 +127,13 @@ function ToolBtn(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="parchment max-w-xl rounded-2xl p-6 text-center md:p-10">
+      <div className="parchment love-letter relative max-w-xl rounded-2xl p-7 text-center md:p-12">
+        <div aria-hidden className="absolute -top-5 left-1/2 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-blush-deep text-lg text-parchment shadow-lg">♥</div>
         <p className="font-display text-lg text-accent">{C.title}</p>
         <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">{C.intro.heading}</h1>
         <img src={C.images.crewFigures} alt="Captain Pumba and First Mate Nancy" className="mx-auto my-4 w-56" />
-        <p className="text-base">{C.intro.body}</p>
-        <p className="mt-3 text-sm">{C.intro.dedication}</p>
+        <p className="text-base leading-relaxed">{C.intro.body}</p>
+        <p className="mt-5 inline-block -rotate-2 rounded-lg bg-blush/30 px-4 py-1 font-display text-2xl text-blush-deep">{C.intro.dedication}</p>
         <RecordedVoiceControls narration={C.narration.intro} />
         <button onClick={onStart} className="mt-6 rounded-full bg-primary px-8 py-3 font-display text-2xl text-primary-foreground shadow-lg transition hover:scale-105">
           {C.intro.cta}
@@ -315,10 +316,18 @@ function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) =>
   return (
     <div className="text-center">
       <h2 className="font-display text-3xl">{C.success.heading}</h2>
-      <div className="mx-auto my-4 flex h-28 w-28 items-center justify-center rounded-xl bg-muted text-6xl" style={{ transform: "rotate(-4deg)" }}>🧩</div>
-      <p>{C.success.body}</p>
+      <figure className="polaroid mx-auto my-4 w-44 -rotate-3">
+        <img src={C.success.memoryPhoto ?? C.images.crewFigures} alt={C.success.memoryPhoto ? "Our LEGO store memory" : "Captain Pumba and First Mate Nancy"} className="aspect-square w-full bg-muted object-contain" />
+      </figure>
+      <div className="rounded-xl border border-blush-deep/30 bg-card/70 p-3 text-left shadow-md">
+        <p className="font-display text-lg text-blush-deep">Our little memory 💙</p>
+        <p className="mt-1 leading-relaxed">{C.success.body}</p>
+      </div>
       <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
-      <p className="mt-3 font-semibold">{C.success.drawer}</p>
+      <div className="relative mt-4 rounded-xl border-2 border-dashed border-blush-deep/50 bg-blush/20 p-3 pt-4 text-left font-semibold shadow-md">
+        <span aria-hidden className="absolute -top-3 right-3 rounded-full bg-blush-deep px-2 text-sm text-parchment">♥</span>
+        {C.success.drawer}
+      </div>
       <RecordedVoiceControls narration={C.narration.solved} />
       <form onSubmit={check} className="mt-4 text-left">
         <p className="font-display text-xl">{C.phrase.heading}</p>

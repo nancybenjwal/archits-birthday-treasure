@@ -103,3 +103,22 @@
 
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
 @utility shake { animation: shake 0.35s ease-in-out 2; }
+
+:root {
+  --blush: oklch(0.82 0.08 10);
+  --blush-deep: oklch(0.62 0.15 10);
+}
+@theme inline {
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+}
+@utility love-letter {
+  outline: 1px dashed color-mix(in oklab, var(--blush-deep) 55%, transparent);
+  outline-offset: -10px;
+  box-shadow: 0 18px 40px -16px oklch(0 0 0 / 0.55), 0 0 0 6px color-mix(in oklab, var(--blush) 25%, transparent);
+}
+@utility polaroid {
+  background: oklch(0.98 0.01 85);
+  padding: 0.5rem 0.5rem 1.75rem;
+  box-shadow: 0 8px 20px -8px oklch(0 0 0 / 0.45);
+}
