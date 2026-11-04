@@ -60,7 +60,7 @@ describe("Chapter 1 narration", () => {
     const names = { flower: "🌺 Red flower", duck: "🦆 Yellow duck", mug: "☕ Red mug", cat: "🐈 White cat" };
     solution.forEach((id) => fireEvent.click(screen.getByRole("button", { name: names[id] })));
     fireEvent.click(screen.getByRole("button", { name: /Try the lock/ }));
-    expect(screen.getByText(success.envelope)).toBeInTheDocument();
+    expect(screen.getByText(success.drawer)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Play narration" }));
     expect(speak.mock.calls[0]?.[0].text).toBe(narration.solved.text);
     act(() => speak.mock.calls[0]?.[0].onend());

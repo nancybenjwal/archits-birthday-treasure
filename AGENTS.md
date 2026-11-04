@@ -30,8 +30,11 @@ games, and challenging problem-solving.
 ## Current checkpoint
 - Chapter 1 contains a four-symbol logic puzzle.
 - Solution: flower, duck, mug, cat.
-- Personal dialogue, narration controls, saved progress, and a
-  physical-envelope instruction have been implemented.
+- Personal dialogue, narration controls and saved progress are implemented.
+- Chapter 1 ending: after the chest, a physical drawer-beneath-the-TV
+  instruction, a secret-phrase check (answer only in content config, never
+  shown or narrated), a teasing three-option question, and a completion
+  screen. Progress fields: phraseAccepted, teaseAnswer, chapterComplete.
 - Nancy manually verified narration playback, stopping on screen
   changes/dialogue close, and progress persistence.
 - The game can continue in memory when browser storage is unavailable;

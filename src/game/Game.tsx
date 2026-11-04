@@ -190,19 +190,7 @@ function LockPanel({ p, update, play }: { p: Progress; update: (f: (x: Progress)
   const [shake, setShake] = useState(false);
   const ids = Object.keys(C.symbols) as C.SymbolId[];
 
-  if (p.solved) {
-    return (
-      <div className="text-center">
-        <h2 className="font-display text-3xl">{C.success.heading}</h2>
-        <div className="mx-auto my-4 flex h-28 w-28 items-center justify-center rounded-xl bg-muted text-6xl" style={{ transform: "rotate(-4deg)" }}>🧩</div>
-        <p>{C.success.body}</p>
-        <p className="mt-3 font-semibold">{C.success.envelope}</p>
-        <NarrationControls narration={C.narration.solved} />
-        <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
-        <p className="mt-3 text-sm text-muted-foreground">Chapter 2 is locked for now. Check the Voyage map.</p>
-      </div>
-    );
-  }
+  if (p.solved) return <Ending p={p} update={update} play={play} />;
 
   const setSlot = (i: number, v: C.SymbolId | null) => {
     play("click");
@@ -260,6 +248,73 @@ function LockPanel({ p, update, play }: { p: Progress; update: (f: (x: Progress)
   );
 }
 
+function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) => Progress) => void; play: (k: "click" | "good" | "bad" | "win") => void }) {
+  const [value, setValue] = useState("");
+  const [wrong, setWrong] = useState(false);
+  const check = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (C.phraseMatches(value)) { play("good"); setWrong(false); update((x) => ({ ...x, phraseAccepted: true })); }
+    else { play("bad"); setWrong(true); }
+  };
+  const answer = p.teaseAnswer === null ? null : C.tease.options[p.teaseAnswer];
+
+  if (p.chapterComplete) {
+    return (
+      <div className="text-center">
+        <h2 className="font-display text-3xl">{C.chapterComplete.heading}</h2>
+        <p className="mt-3">{C.chapterComplete.body}</p>
+        <NarrationControls narration={C.narration.complete} />
+        <p className="mt-3 text-sm font-semibold text-muted-foreground">🔒 {C.chapterComplete.next}</p>
+      </div>
+    );
+  }
+  if (p.phraseAccepted) {
+    return (
+      <div className="text-center">
+        <p role="status" className="rounded-lg bg-muted p-2 font-semibold">{C.phrase.right}</p>
+        <h2 className="mt-4 font-display text-2xl">{C.tease.question}</h2>
+        {answer ? (
+          <>
+            <p className="mt-3 font-semibold">{answer.label}</p>
+            <p className="mt-2">{answer.response}</p>
+            <button onClick={() => { play("click"); update((x) => ({ ...x, chapterComplete: true })); }}
+              className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{C.tease.continue}</button>
+          </>
+        ) : (
+          <>
+            <NarrationControls narration={C.narration.phraseAccepted} />
+            <div className="mt-3 flex flex-col gap-2">
+              {C.tease.options.map((o, i) => (
+                <button key={i} onClick={() => { play("click"); update((x) => ({ ...x, teaseAnswer: i })); }}
+                  className="rounded-full border-2 border-border bg-card px-3 py-2 text-sm font-semibold">{o.label}</button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="text-center">
+      <h2 className="font-display text-3xl">{C.success.heading}</h2>
+      <div className="mx-auto my-4 flex h-28 w-28 items-center justify-center rounded-xl bg-muted text-6xl" style={{ transform: "rotate(-4deg)" }}>🧩</div>
+      <p>{C.success.body}</p>
+      <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
+      <p className="mt-3 font-semibold">{C.success.drawer}</p>
+      <NarrationControls narration={C.narration.solved} />
+      <form onSubmit={check} className="mt-4 text-left">
+        <p className="font-display text-xl">{C.phrase.heading}</p>
+        <label htmlFor="secret-phrase" className="mt-1 block text-sm">{C.phrase.prompt}</label>
+        <input id="secret-phrase" aria-label={C.phrase.label} value={value} autoComplete="off"
+          onChange={(e) => { setValue(e.target.value); setWrong(false); }}
+          className="mt-2 w-full rounded-lg border-2 border-border bg-card px-3 py-2" />
+        {wrong && <p role="status" className="mt-2 rounded-lg bg-destructive/15 p-2 text-sm font-semibold text-destructive">{C.phrase.wrong}</p>}
+        <button type="submit" className="mt-3 w-full rounded-full bg-primary py-2 font-display text-xl text-primary-foreground">{C.phrase.button}</button>
+      </form>
+    </div>
+  );
+}
+
 function Chapters({ p }: { p: Progress }) {
   return (
     <div>
@@ -267,7 +322,8 @@ function Chapters({ p }: { p: Progress }) {
       <ul className="mt-3 space-y-2">
         {C.chapters.map((c) => (
           <li key={c.id} className={`rounded-lg border-2 border-border p-3 ${c.locked ? "opacity-60" : ""}`}>
-            {c.locked ? "🔒" : p.solved ? "✅" : "⚓"} {c.name}
+            {c.locked ? "🔒" : p.chapterComplete ? "✅" : "⚓"} {c.name}
+            {c.locked && c.id === 2 && <p className="text-sm text-muted-foreground">{C.chapterComplete.next}</p>}
           </li>
         ))}
         <li className="rounded-lg border-2 border-gold p-3">

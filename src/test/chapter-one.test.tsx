@@ -50,7 +50,7 @@ describe("Chapter 1 player flow", () => {
     expect(saved().slots).toEqual(solution);
     click(/Try the lock/);
     expect(screen.getByText(success.heading)).toBeInTheDocument();
-    expect(screen.getByText(success.envelope)).toBeInTheDocument();
+    expect(screen.getByText(success.drawer)).toBeInTheDocument();
     expect(saved().solved).toBe(true);
     expect(saved().inventory).toEqual([rewardItem]);
     expect(screen.getByText("Opened ✓")).toHaveStyle({ left: "39.75%", top: "64.5%" });
