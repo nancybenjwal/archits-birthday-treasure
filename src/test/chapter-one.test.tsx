@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Game } from "@/game/Game";
-import { hints, hotspots, rewardItem, solution, success, symbols, type SymbolId } from "@/game/content";
+import { intro, lockFeedback, hints, hotspots, rewardItem, solution, success, symbols, type SymbolId } from "@/game/content";
 import { initialProgress, type Progress } from "@/game/useProgress";
 
 const key = "pumba-progress-v1";
@@ -11,7 +11,10 @@ const close = () => click("Close");
 const place = (id: SymbolId) => click(`${symbols[id].emoji} ${symbols[id].label}`);
 function start() {
   render(<Game />);
-  click(/Accept Goomba/);
+  expect(screen.getByRole("heading", { name: intro.heading })).toBeInTheDocument();
+  expect(screen.getByText(intro.body)).toBeInTheDocument();
+  expect(screen.getByText(intro.dedication)).toBeInTheDocument();
+  click(intro.cta);
 }
 
 beforeEach(() => localStorage.clear());
@@ -24,7 +27,11 @@ describe("Chapter 1 player flow", () => {
     expect(screen.getByText("Nothing yet. Investigate the room.")).toBeInTheDocument();
     close();
     for (const id of ["nancy", "archit", "log"] as const) {
-      for (let visit = 0; visit < 2; visit++) { click(hotspots[id].label); close(); }
+      for (let visit = 0; visit < 2; visit++) {
+        click(hotspots[id].label);
+        hotspots[id].dialogue.forEach((text) => expect(screen.getByText(text.replace(/\s+/g, " "))).toBeInTheDocument());
+        close();
+      }
       click(/Notebook/);
       expect(screen.getByText(hotspots[id].clue!.text, { exact: false })).toBeInTheDocument();
       close();
@@ -36,14 +43,15 @@ describe("Chapter 1 player flow", () => {
   it("rejects incomplete and wrong answers, prevents duplicate symbols, and allows corrections", () => {
     start(); click("Locked chest");
     click(/Try the lock/);
-    expect(screen.getByRole("status")).toHaveTextContent("Fill all four slots first.");
+    expect(screen.getByRole("status")).toHaveTextContent(lockFeedback.incomplete);
     expect(saved().solved).toBe(false);
     place("duck");
     expect(screen.getByRole("button", { name: "🦆 Yellow duck" })).toBeDisabled();
     expect(saved().slots.filter((id) => id === "duck")).toHaveLength(1);
     place("flower"); place("mug"); place("cat");
     click(/Try the lock/);
-    expect(screen.getByRole("status")).toHaveTextContent("The lock rattles but holds.");
+    expect(screen.getByRole("status")).toHaveTextContent(lockFeedback.incorrect);
+    expect(screen.getByRole("status")).toHaveTextContent("2 of 4 keepsakes are in the right slot.");
     expect(saved().solved).toBe(false);
     click(/Slot 1:/); click(/Slot 2:/);
     place("flower"); place("duck");
@@ -84,7 +92,7 @@ describe("Chapter 1 player flow", () => {
     localStorage.setItem(key, JSON.stringify(progress));
     const first = render(<Game />);
     expect(saved()).toEqual(progress);
-    expect(screen.getByRole("button", { name: "Toggle sound" })).toHaveTextContent("Sound on");
+    expect(screen.getByRole("button", { name: "Toggle sound" })).toHaveTextContent("Sound effects on");
     first.unmount();
     const second = render(<Game />);
     expect(saved()).toEqual(progress);
@@ -100,7 +108,7 @@ describe("Chapter 1 player flow", () => {
     vi.mocked(window.confirm).mockReturnValue(true);
     click("Restart chapter");
     expect(saved()).toEqual({ ...initialProgress, sound: true });
-    expect(screen.getByRole("button", { name: /Accept Goomba/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: intro.cta })).toBeInTheDocument();
   });
 
   it("remains playable when saving is unavailable", () => {

@@ -45,3 +45,28 @@ To check the project locally:
 npm test
 npm run build
 ```
+
+## Optional audio
+
+Chapter 1 uses `/audio/emotional_piano.ogg` unchanged. Both this piano track
+and the reserved battle track are listed as CC0. Sources are recorded in
+[AUDIO_SOURCES.md](AUDIO_SOURCES.md); no in-game credits panel is needed.
+
+The battle track is reserved for a future harder challenge and is never loaded
+or played in Chapter 1. Its original WAV is preserved locally in ignored
+`source-audio/`, outside the production build. FFmpeg is unavailable, so
+`public/audio/battle.mp3` has not yet been created. The internal source document
+contains the 128 kbps conversion command for when FFmpeg is available.
+
+Music starts at 15% volume on the mission button, unless saved preferences
+specify otherwise. After a refresh, click Resume adventure. Pause, music mute,
+and volume controls are available during play. Preferences are saved separately
+from chapter progress; sound effects have their own toggle. The player preloads
+metadata only, pauses in hidden tabs, and resumes on return only if it was
+previously playing and remains unmuted with nonzero volume. Failed playback
+offers Retry music; the game remains playable without audio.
+
+For future personal messages, add an `audio` URL to the relevant `narration`
+entry in `src/game/content.ts` (or import a recording from `src/assets`). Only
+configured recordings show Play message / Stop message controls. They never
+autoplay and do not use browser text-to-speech. All story text stays readable.

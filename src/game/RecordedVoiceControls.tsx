@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Narration } from "./content";
 import { narrationSupported, playNarration, stopNarration } from "./narration";
 
-export function NarrationControls({ narration }: { narration: Narration }) {
+export function RecordedVoiceControls({ narration }: { narration: Narration }) {
   const [playing, setPlaying] = useState(false);
   const [supported, setSupported] = useState(false);
 
@@ -11,6 +11,8 @@ export function NarrationControls({ narration }: { narration: Narration }) {
     setPlaying(false);
     return stopNarration;
   }, [narration]);
+
+  if (!narration.audio) return null;
 
   return (
     <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -23,7 +25,7 @@ export function NarrationControls({ narration }: { narration: Narration }) {
           if (!playNarration(narration, () => setPlaying(false))) setPlaying(false);
         }}
       >
-        Play narration
+        Play message
       </button>
       <button
         type="button"
@@ -34,9 +36,9 @@ export function NarrationControls({ narration }: { narration: Narration }) {
           setPlaying(false);
         }}
       >
-        Stop narration
+        Stop message
       </button>
-      {!supported && <span role="status" className="text-sm text-muted-foreground">Narration unavailable in this browser.</span>}
+      {!supported && <span role="status" className="text-sm text-muted-foreground">Recording unavailable in this browser.</span>}
     </div>
   );
 }

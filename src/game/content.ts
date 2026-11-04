@@ -9,9 +9,10 @@ export const images = { livingRoom, crewFigures };
 
 export const title = "Captain Pumba: Goomba's Hidden Treasure";
 export const intro = {
-  heading: "Captain Pumba, Goomba has a birthday mission for you.",
-  body: "Pumba, this year your birthday surprise comes with a little adventure. I've hidden your treasure somewhere in our home. Our little LEGO selves know where to begin. Follow the clues, trust that clever brain of yours, and come find what I've prepared for you. — Your Goomba",
-  cta: "Accept Goomba's mission",
+  heading: "Happy birthday, mere Pumba! 💙",
+  body: "Last year website banayi thi… iss baar socha mere clever baby se thodi mehnat karwaun. Tumhara surprise maine chhupa diya hai. Clues follow karo—tumhari Goomba ne tumhare liye kuch pyaara sa plan kiya hai.",
+  dedication: "For my Pumba, from your Goomba 💙",
+  cta: "Chalo, Goomba ki shaitaani dekhte hain 💙",
 };
 
 export type SymbolId = "duck" | "cat" | "mug" | "flower";
@@ -38,8 +39,8 @@ export const hotspots: Record<
     pos: [21, 54, 13, 40],
     title: "Captain Pumba (figure)",
     dialogue: [
-      "The little captain looks up from his laptop, his yellow duck beside him. “Remember when we went out for Halloween and spotted the LEGO store in Leicester Square? We customised these little versions of ourselves together.”",
-      "\u201cMy duck is a fussy sailor. He refuses to sit right beside the cat. Not on the left, not on the right.\u201d",
+      "Badudaa, tumhare mini version ke paas bhi laptop hai! Birthday pe toh meri taraf dekh lo. 😂",
+      "Achha, ek clue suno: duck aur cat bilkul side-by-side nahi baithenge—na left mein, na right mein.",
     ],
     clue: { id: "c-archit", source: "Archit figure", text: "The duck is NOT directly next to the cat." },
   },
@@ -48,8 +49,8 @@ export const hotspots: Record<
     pos: [8, 54, 13, 40],
     title: "First Mate Nancy (figure)",
     dialogue: [
-      "Nancy raises her red mug in a toast, with her flower and white cat beside her. “That Halloween trip to the LEGO store in Leicester Square gave us these two little selves. I loved customising them together with you, Pumba.”",
-      "\u201cThe lock has four slots, numbered 1 to 4 from left to right. Every one of our four treasures goes in exactly one slot. The captain's log on the table holds the rest.\u201d",
+      "Hiii Bubu! Tiny Goomba yahan hai, aur real wali tumhare paas baith ke apni hasi control kar rahi hogi. 😏",
+      "Lock mein chaar jagah hain, left se right, numbered 1 se 4. Duck, cat, mug aur flower—har ek ko exactly ek jagah deni hai. Baaki clues Captain’s Log mein hain.",
     ],
     clue: { id: "c-nancy", source: "Nancy figure", text: "Four slots, numbered 1 to 4 left to right. Duck, cat, mug and flower each used once." },
   },
@@ -86,41 +87,48 @@ export const hints = [
   "The duck must be in slot 2. Then mug-cat takes slots 3–4, and the flower is in slot 1.",
 ];
 
-export const success = {
-  heading: "Your first treasure is a memory.",
-  body: "A Halloween outing. An unexpected stop at the LEGO store. Two tiny versions of us coming home together. Pumba, I love that we get to collect little memories like this. Today, those two little figures are helping me make one more with you.",
+export const lockFeedback = {
+  incomplete: "Baby, pehle chaaron slots bhar do. 💙",
+  incorrect: "Arey Gappa, abhi nahi khula. Ek baar clues phir se dekho… main yahin hoon. 💙",
+  positioned: "{correct} of 4 keepsakes are in the right slot. Check your notebook.",
+};
+
+export const success: { heading: string; body: string; drawer: string; memoryPhoto?: string } = {
+  heading: "Mere clever baby ne kar liya! 💙",
+  body: "Halloween pe nikle the, LEGO store dikha aur hum andar chale gaye… phir apne chhote-chhote versions bana ke ghar le aaye. Baby, mujhe tumhare saath aise chhote moments bohot pyaare lagte hain. Iss baar socha, tiny hum bhi tumhare birthday surprise mein meri help karein. 💙",
+  // Add memoryPhoto only after Nancy supplies a real LEGO-outing photo.
   // A planned physical handoff — the app does not verify this.
-  drawer:
-    "Your first treasure isn’t just on this screen, Captain. Open the drawer beneath our TV. Something sweet is waiting. Bring the note back to your desk.",
+  drawer: "Ab ek minute screen chhodo, Pumba. TV ke neeche drawer kholo—tumhare liye kuch meetha rakha hai. Note leke desk pe wapas aana. Aur haan, mere liye bhi thodi chocolate bachana. 😏",
 };
 
 // EDIT ME: secret phrase step (the answer is never shown or narrated).
 export const phrase = {
-  heading: "Found your chocolate, Pumba?",
-  prompt: "Enter the secret phrase from Goomba’s note.",
-  label: "Secret phrase",
-  button: "Check phrase",
+  heading: "Aa gaye, Bubu? 💙",
+  prompt: "Chocolate mili? Ab note mein jo secret phrase likha hai, woh yahan daalo. Sirf chocolate kha ke aane se kaam nahi chalega. 😂",
+  label: "Note ka secret phrase",
+  button: "Check karo, Goomba 💙",
   answer: "GOOMBA IS THE CAPTAIN",
-  wrong: "Nice try, Captain. The chocolate doesn’t contain the answer—the note does. 😏",
-  right: "Chocolate secured. Secret phrase accepted. 💙",
+  wrong: "Pumbaaa… note padhna tha, chocolate ka wrapper nahi. 😭😂 Dobara dekho, baby.",
+  right: "Haanji. Ab officially maan liya ki captain kaun hai. 😌💙",
 };
 export const normalisePhrase = (s: string) => s.trim().replace(/\s+/g, " ").toUpperCase();
 export const phraseMatches = (s: string) => normalisePhrase(s) === normalisePhrase(phrase.answer);
 
 export const tease = {
-  question: "Captain, who deserves credit for this excellent birthday mission?",
+  question: "Achha Bubu, itni pyaari birthday mission ka credit kisko milna chahiye?",
+  // IDs preserve the numeric option values stored by earlier versions. Do not renumber.
   options: [
-    { label: "Goomba. Creative genius. 👑", response: "Correct. Your chocolate privileges remain active. 😌" },
-    { label: "Goomba. But I did all the hard work. 😤", response: "Your complaint has been received and lovingly ignored. 💙" },
-    { label: "I want my lawyer before answering. ⚖️", response: "Your lawyer is also Goomba. Case closed. 😂" },
+    { id: 0, label: "Goomba ko. Meri creative genius. 👑", response: "Bas, yahi sunna tha. Chocolate rakh sakte ho. 😌" },
+    { id: 1, label: "Goomba ko… par mehnat toh maine ki hai. 😤", response: "Complaint sun li gayi hai aur pyaar se ignore bhi kar di gayi hai. 💙" },
+    { id: 2, label: "Pehle mujhe mera lawyer chahiye. ⚖️", response: "Lawyer bhi Goomba hai, baby. Case closed. Ab ek kiss do. 😂💋" },
   ],
-  continue: "Continue",
+  continue: "Aage kya chhupaya hai? 💙",
 };
 
 export const chapterComplete = {
   heading: "Chapter 1 complete",
-  body: "You may be captain of this ship, but Goomba planned the voyage. Your next mission will take you to your coding desk.",
-  next: "Chapter 2 is being prepared.",
+  body: "Captain tum ho, par voyage Goomba ne plan ki hai. 😌💙 Ab tumhare coding desk ki baari, baby.",
+  next: "Agli mission ki taiyaari chal rahi hai.",
 };
 
 export const chapters = [
@@ -129,19 +137,25 @@ export const chapters = [
 ];
 
 // ============================================================
-// NARRATION (EDIT ME): temporary free browser voice for now.
+// OPTIONAL PERSONAL RECORDINGS (EDIT ME): no browser text-to-speech.
 // To use your own recorded voice later, put an mp3 in src/assets,
 // import it at the top, and set e.g. audio: myRecording on an entry.
-// The text below stays as the fallback and for accessibility.
+// Controls appear only for configured recordings; nothing plays automatically.
+// All story text remains readable on screen.
 // ============================================================
 export type Narration = { text: string; audio?: string };
 export const narration: { intro: Narration; nancy: Narration; solved: Narration; phraseAccepted: Narration; complete: Narration } = {
-  intro: { text: `${intro.heading} ${intro.body}` },
+  intro: { text: `${intro.heading} ${intro.body} ${intro.dedication}` },
   nancy: { text: hotspots.nancy.dialogue.join(" ") },
   solved: { text: `${success.heading} ${success.body} ${success.drawer} ${phrase.heading} ${phrase.prompt}` },
   phraseAccepted: { text: `${phrase.right} ${tease.question}` },
   complete: { text: `${chapterComplete.body} ${chapterComplete.next}` },
 };
+
+// Sources and CC0 license details are recorded in AUDIO_SOURCES.md.
+// The battle track is reserved locally for a later challenge, never Chapter 1.
+// Empty src disables music without making requests.
+export const backgroundMusic = { src: "/audio/emotional_piano.ogg" };
 
 // EDIT ME: add video URLs (mp4 or YouTube embed) when ready.
 export const crewMessages: { from: string; videoUrl?: string }[] = [

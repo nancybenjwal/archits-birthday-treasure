@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Game } from "@/game/Game";
-import { chapterComplete, narration, phrase, rewardItem, solution, tease } from "@/game/content";
+import { chapterComplete, narration, phrase, rewardItem, solution, success, tease } from "@/game/content";
 import { initialProgress, type Progress } from "@/game/useProgress";
 
 const key = "pumba-progress-v1";
@@ -18,6 +18,12 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe("Chapter 1 ending", () => {
   it("rejects wrong phrases and accepts case/whitespace variants on an old solved save", () => {
     openChest();
+    expect(screen.getByText(success.heading)).toBeInTheDocument();
+    expect(screen.getByText(success.body)).toBeInTheDocument();
+    expect(screen.getByText(success.drawer)).toBeInTheDocument();
+    expect(screen.getByText(phrase.heading)).toBeInTheDocument();
+    expect(screen.getByText(phrase.prompt)).toBeInTheDocument();
+    expect(success.memoryPhoto).toBeUndefined();
     enter("chocolate");
     expect(screen.getByText(phrase.wrong)).toBeInTheDocument();
     expect(saved().phraseAccepted).toBe(false);
@@ -35,14 +41,23 @@ describe("Chapter 1 ending", () => {
   });
 
   tease.options.forEach((o, i) => {
+    it(`preserves a pre-existing saved option ${i} with the new Hinglish response`, () => {
+      localStorage.setItem(key, JSON.stringify({ ...oldSolved, phraseAccepted: true, teaseAnswer: i }));
+      render(<Game />); click("Locked chest");
+      expect(screen.getByText(o.label)).toBeInTheDocument();
+      expect(screen.getByText(o.response)).toBeInTheDocument();
+      expect(saved().teaseAnswer).toBe(i);
+      click(tease.continue);
+      expect(screen.getByText(chapterComplete.body)).toBeInTheDocument();
+    });
     it(`option ${i + 1} shows its response, continues, persists and restarts`, () => {
       openChest(); enter(phrase.answer);
       click(o.label);
       expect(screen.getByText(o.response)).toBeInTheDocument();
       expect(saved().teaseAnswer).toBe(i);
-      click("Continue");
+      click(tease.continue);
       expect(screen.getByText(chapterComplete.body)).toBeInTheDocument();
-      expect(screen.getByText(/Chapter 2 is being prepared/)).toBeInTheDocument();
+      expect(screen.getByText(chapterComplete.next, { exact: false })).toBeInTheDocument();
       cleanup(); render(<Game />); click("Locked chest");
       expect(screen.getByText(chapterComplete.body)).toBeInTheDocument();
       expect(saved().chapterComplete).toBe(true);

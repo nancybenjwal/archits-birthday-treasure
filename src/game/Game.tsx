@@ -1,20 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as C from "./content";
 import { checkArrangement } from "./puzzle";
 import { useProgress, type Progress } from "./useProgress";
 import { blip } from "./sound";
-import { NarrationControls } from "./NarrationControls";
+import { RecordedVoiceControls } from "./RecordedVoiceControls";
+import { useBackgroundMusic } from "./useBackgroundMusic";
+import { MusicControls } from "./MusicControls";
+import { stopNarration } from "./narration";
 
 type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "finale";
 
 export function Game() {
   const { p, setP, reset, loaded } = useProgress();
+  const music = useBackgroundMusic(C.backgroundMusic.src);
+  const [adventureActive, setAdventureActive] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const play = (k: Parameters<typeof blip>[0]) => blip(k, p.sound);
   const update = (f: (x: Progress) => Progress) => setP(f);
 
+  useEffect(() => {
+    stopNarration();
+    // Cancel speech left over from an older version; never synthesize new speech.
+    try { window.speechSynthesis?.cancel?.(); } catch { /* Voice support is optional. */ }
+  }, []);
+
+  useEffect(() => {
+    if (!p.started) { music.pause(); setAdventureActive(false); }
+  }, [p.started, music.pause]);
+
   if (!loaded) return <div className="min-h-screen" />;
-  if (!p.started) return <Intro onStart={() => { play("click"); update((x) => ({ ...x, started: true })); }} />;
+  if (!p.started) return <Intro onStart={() => { setAdventureActive(true); music.start(); play("click"); update((x) => ({ ...x, started: true })); }} />;
 
   const open = (id: C.HotspotId) => {
     play("click");
@@ -37,10 +52,12 @@ export function Game() {
           <ToolBtn onClick={() => setPanel("hints")}>💡 Hints ({p.hintsUsed}/3)</ToolBtn>
           <ToolBtn onClick={() => setPanel("chapters")}>🗺️ Voyage</ToolBtn>
           <ToolBtn onClick={() => update((x) => ({ ...x, sound: !x.sound }))} aria-label="Toggle sound">
-            {p.sound ? "🔊 Sound on" : "🔇 Sound off"}
+            {p.sound ? "🔊 Sound effects on" : "🔇 Sound effects off"}
           </ToolBtn>
         </div>
       </header>
+      <MusicControls music={music} configured={Boolean(C.backgroundMusic.src)}
+        resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} />
 
       <p className="text-sm text-foreground/80">Chapter 1: The Missing Treasure. Tap glowing things in the room to investigate.</p>
 
@@ -115,9 +132,10 @@ function Intro({ onStart }: { onStart: () => void }) {
         <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">{C.intro.heading}</h1>
         <img src={C.images.crewFigures} alt="Captain Pumba and First Mate Nancy" className="mx-auto my-4 w-56" />
         <p className="text-base">{C.intro.body}</p>
-        <NarrationControls narration={C.narration.intro} />
+        <p className="mt-3 text-sm">{C.intro.dedication}</p>
+        <RecordedVoiceControls narration={C.narration.intro} />
         <button onClick={onStart} className="mt-6 rounded-full bg-primary px-8 py-3 font-display text-2xl text-primary-foreground shadow-lg transition hover:scale-105">
-          {C.intro.cta} ⚓
+          {C.intro.cta}
         </button>
       </div>
     </div>
@@ -141,7 +159,7 @@ function Dialogue({ id }: { id: C.HotspotId }) {
     <div>
       <h2 className="font-display text-3xl">{h.title}</h2>
       {h.dialogue.map((d, i) => <p key={i} className="mt-3 whitespace-pre-line">{d}</p>)}
-      {id === "nancy" && <NarrationControls narration={C.narration.nancy} />}
+      {id === "nancy" && <RecordedVoiceControls narration={C.narration.nancy} />}
       {h.clue && <p className="mt-4 rounded-lg bg-muted p-2 text-sm font-semibold">✍️ Added to your clue notebook.</p>}
       {h.item && <p className="mt-2 rounded-lg bg-muted p-2 text-sm font-semibold">🎒 {h.item} added to inventory.</p>}
     </div>
@@ -208,14 +226,14 @@ function LockPanel({ p, update, play }: { p: Progress; update: (f: (x: Progress)
 
   const submit = () => {
     const r = checkArrangement(p.slots);
-    if (!r.complete) { setFeedback({ tone: "bad", text: "Fill all four slots first." }); return; }
+    if (!r.complete) { setFeedback({ tone: "bad", text: C.lockFeedback.incomplete }); return; }
     if (r.ok) {
       play("win");
       update((x) => ({ ...x, solved: true, inventory: x.inventory.includes(C.rewardItem) ? x.inventory : [...x.inventory, C.rewardItem] }));
     } else {
       play("bad");
       setShake(true); setTimeout(() => setShake(false), 800);
-      setFeedback({ tone: "bad", text: `The lock rattles but holds. ${r.correct} of 4 keepsakes are in the right slot. Check your notebook.` });
+      setFeedback({ tone: "bad", text: `${C.lockFeedback.incorrect} ${C.lockFeedback.positioned.replace("{correct}", String(r.correct))}` });
     }
   };
 
@@ -256,14 +274,14 @@ function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) =>
     if (C.phraseMatches(value)) { play("good"); setWrong(false); update((x) => ({ ...x, phraseAccepted: true })); }
     else { play("bad"); setWrong(true); }
   };
-  const answer = p.teaseAnswer === null ? null : C.tease.options[p.teaseAnswer];
+  const answer = C.tease.options.find((option) => option.id === p.teaseAnswer);
 
   if (p.chapterComplete) {
     return (
       <div className="text-center">
         <h2 className="font-display text-3xl">{C.chapterComplete.heading}</h2>
         <p className="mt-3">{C.chapterComplete.body}</p>
-        <NarrationControls narration={C.narration.complete} />
+        <RecordedVoiceControls narration={C.narration.complete} />
         <p className="mt-3 text-sm font-semibold text-muted-foreground">🔒 {C.chapterComplete.next}</p>
       </div>
     );
@@ -282,10 +300,10 @@ function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) =>
           </>
         ) : (
           <>
-            <NarrationControls narration={C.narration.phraseAccepted} />
+            <RecordedVoiceControls narration={C.narration.phraseAccepted} />
             <div className="mt-3 flex flex-col gap-2">
-              {C.tease.options.map((o, i) => (
-                <button key={i} onClick={() => { play("click"); update((x) => ({ ...x, teaseAnswer: i })); }}
+              {C.tease.options.map((o) => (
+                <button key={o.id} onClick={() => { play("click"); update((x) => ({ ...x, teaseAnswer: o.id })); }}
                   className="rounded-full border-2 border-border bg-card px-3 py-2 text-sm font-semibold">{o.label}</button>
               ))}
             </div>
@@ -301,10 +319,11 @@ function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) =>
       <p>{C.success.body}</p>
       <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
       <p className="mt-3 font-semibold">{C.success.drawer}</p>
-      <NarrationControls narration={C.narration.solved} />
+      <RecordedVoiceControls narration={C.narration.solved} />
       <form onSubmit={check} className="mt-4 text-left">
         <p className="font-display text-xl">{C.phrase.heading}</p>
-        <label htmlFor="secret-phrase" className="mt-1 block text-sm">{C.phrase.prompt}</label>
+        <p className="mt-1 text-sm">{C.phrase.prompt}</p>
+        <label htmlFor="secret-phrase" className="mt-1 block text-sm">{C.phrase.label}</label>
         <input id="secret-phrase" aria-label={C.phrase.label} value={value} autoComplete="off"
           onChange={(e) => { setValue(e.target.value); setWrong(false); }}
           className="mt-2 w-full rounded-lg border-2 border-border bg-card px-3 py-2" />
