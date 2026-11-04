@@ -10,12 +10,16 @@ export type Progress = {
   slots: (SymbolId | null)[];
   solved: boolean;
   sound: boolean;
+  phraseAccepted: boolean;
+  teaseAnswer: number | null;
+  chapterComplete: boolean;
 };
 
 const KEY = "pumba-progress-v1";
 export const initialProgress: Progress = {
   started: false, visited: [], clues: [], inventory: [], hintsUsed: 0,
   slots: [null, null, null, null], solved: false, sound: false,
+  phraseAccepted: false, teaseAnswer: null, chapterComplete: false,
 };
 
 export function useProgress() {

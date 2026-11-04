@@ -90,8 +90,37 @@ export const success = {
   heading: "Your first treasure is a memory.",
   body: "A Halloween outing. An unexpected stop at the LEGO store. Two tiny versions of us coming home together. Pumba, I love that we get to collect little memories like this. Today, those two little figures are helping me make one more with you.",
   // A planned physical handoff — the app does not verify this.
-  envelope:
-    "Your next clue is off-screen. Find our real LEGO figures. A sealed envelope is waiting beside them.",
+  drawer:
+    "Your first treasure isn’t just on this screen, Captain. Open the drawer beneath our TV. Something sweet is waiting. Bring the note back to your desk.",
+};
+
+// EDIT ME: secret phrase step (the answer is never shown or narrated).
+export const phrase = {
+  heading: "Found your chocolate, Pumba?",
+  prompt: "Enter the secret phrase from Goomba’s note.",
+  label: "Secret phrase",
+  button: "Check phrase",
+  answer: "GOOMBA IS THE CAPTAIN",
+  wrong: "Nice try, Captain. The chocolate doesn’t contain the answer—the note does. 😏",
+  right: "Chocolate secured. Secret phrase accepted. 💙",
+};
+export const normalisePhrase = (s: string) => s.trim().replace(/\s+/g, " ").toUpperCase();
+export const phraseMatches = (s: string) => normalisePhrase(s) === normalisePhrase(phrase.answer);
+
+export const tease = {
+  question: "Captain, who deserves credit for this excellent birthday mission?",
+  options: [
+    { label: "Goomba. Creative genius. 👑", response: "Correct. Your chocolate privileges remain active. 😌" },
+    { label: "Goomba. But I did all the hard work. 😤", response: "Your complaint has been received and lovingly ignored. 💙" },
+    { label: "I want my lawyer before answering. ⚖️", response: "Your lawyer is also Goomba. Case closed. 😂" },
+  ],
+  continue: "Continue",
+};
+
+export const chapterComplete = {
+  heading: "Chapter 1 complete",
+  body: "You may be captain of this ship, but Goomba planned the voyage. Your next mission will take you to your coding desk.",
+  next: "Chapter 2 is being prepared.",
 };
 
 export const chapters = [
@@ -106,10 +135,12 @@ export const chapters = [
 // The text below stays as the fallback and for accessibility.
 // ============================================================
 export type Narration = { text: string; audio?: string };
-export const narration: { intro: Narration; nancy: Narration; solved: Narration } = {
+export const narration: { intro: Narration; nancy: Narration; solved: Narration; phraseAccepted: Narration; complete: Narration } = {
   intro: { text: `${intro.heading} ${intro.body}` },
   nancy: { text: hotspots.nancy.dialogue.join(" ") },
-  solved: { text: `${success.heading} ${success.body} ${success.envelope}` },
+  solved: { text: `${success.heading} ${success.body} ${success.drawer} ${phrase.heading} ${phrase.prompt}` },
+  phraseAccepted: { text: `${phrase.right} ${tease.question}` },
+  complete: { text: `${chapterComplete.body} ${chapterComplete.next}` },
 };
 
 // EDIT ME: add video URLs (mp4 or YouTube embed) when ready.
