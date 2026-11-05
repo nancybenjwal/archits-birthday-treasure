@@ -1,5 +1,5 @@
 # Chapter 2
-- [ ] Add desk scene, clues and debugging puzzle.
-- [ ] Gate entry after Chapter 1 ending; preserve independent saved progress and one music player.
-- [ ] Add fragment II, rereading and locked Chapter 3.
-- [ ] Run regression tests and desktop/phone checks.
+- [x] Add desk scene, clues and debugging puzzle.
+- [x] Gate entry after Chapter 1 ending; preserve independent saved progress and one music player.
+- [x] Add fragment II, rereading and locked Chapter 3.
+- [x] Run regression tests and desktop/phone checks.
