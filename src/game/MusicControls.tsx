@@ -3,7 +3,7 @@ import type { useBackgroundMusic } from "./useBackgroundMusic";
 type Music = ReturnType<typeof useBackgroundMusic>;
 export function MusicControls({ music, configured, resumeAdventure }: { music: Music; configured: boolean; resumeAdventure?: (() => void) | undefined }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="music-controls flex flex-wrap items-center justify-center gap-2">
       <button type="button" disabled={!configured}
         onClick={resumeAdventure ?? (music.playing ? music.pause : music.start)}
         className="rounded-full border-2 border-gold bg-secondary px-3 py-1.5 text-sm font-semibold text-secondary-foreground disabled:opacity-40">

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Game } from "@/game/Game";
-import { intro, backgroundMusic, narration, phrase, rewardItem, solution, success, chapterComplete, tease } from "@/game/content";
+import { intro, prologue, backgroundMusic, narration, rewardFlow, phrase, rewardItem, solution, success, chapterComplete, tease } from "@/game/content";
 import { initialProgress } from "@/game/useProgress";
 import { playNarration, stopNarration } from "@/game/narration";
 import { RecordedVoiceControls } from "@/game/RecordedVoiceControls";
@@ -29,14 +29,15 @@ describe("Optional personal recordings", () => {
   it("keeps all Chapter 1 text and the ending flow without TTS controls or automatic speech", () => {
     render(<Game />);
     expect(screen.queryByRole("button", { name: /narration|message/i })).not.toBeInTheDocument();
-    click(intro.cta); click("Nancy figure");
+    click(prologue.continue); click(intro.cta); click("Nancy figure");
     expect(screen.getByText("First Mate Nancy (figure)")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /narration|message/i })).not.toBeInTheDocument();
     click("Close"); cleanup();
     localStorage.setItem("pumba-progress-v1", JSON.stringify({ ...initialProgress, started: true, solved: true, slots: solution, inventory: [rewardItem] }));
     render(<Game />); click("Locked chest");
     expect(screen.getByText(success.body)).toBeInTheDocument();
-    expect(screen.getByText(success.drawer)).toBeInTheDocument();
+    expect(screen.queryByText(success.drawer)).not.toBeInTheDocument();
+    click(rewardFlow.nextFromMemory); click(rewardFlow.drawerConfirmed);
     fireEvent.change(screen.getByLabelText(phrase.label), { target: { value: phrase.answer } });
     click(phrase.button); click(tease.options[0]!.label); click(tease.continue);
     expect(screen.getByText(chapterComplete.body)).toBeInTheDocument();
@@ -64,7 +65,7 @@ describe("Optional personal recordings", () => {
   it("stops a recording when its dialogue closes", () => {
     narration.nancy.audio = "/nancy.mp3";
     try {
-      render(<Game />); click(intro.cta); click("Nancy figure"); click("Play message"); click("Close");
+      render(<Game />); click(prologue.continue); click(intro.cta); click("Nancy figure"); click("Play message"); click("Close");
       expect(audios[0]!.pause).toHaveBeenCalled();
     } finally { delete narration.nancy.audio; }
   });

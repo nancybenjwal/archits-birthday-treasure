@@ -8,6 +8,30 @@ import crewFigures from "@/assets/crew-figures.png";
 export const images = { livingRoom, crewFigures };
 
 export const title = "Captain Pumba: Goomba's Hidden Treasure";
+export const navigation = {
+  back: "← Peeche chalein",
+  room: "← Room mein wapas",
+  continue: "Continue",
+};
+export const prologue = {
+  caption: "27 August 2025 — humara pehla hello",
+  heading: "Ek ‘hello’ se… hum tak. 💙",
+  openingLine: "Hello Archit, Nancy this side.",
+  paragraphs: [
+    "Bubu, kitni formal thi na main? 😂 Tab tum Archit the aur main Nancy. Bas do log, jo ek doosre ko jaan bhi nahi paaye the abhi.",
+    "Kya pata tha ki ek din main tumhe baby, Gappa, Badudaa aur Pumba bulaungi… aur tum mere husband ban jaoge.",
+    "Aaj tumhare birthday pe, aage badhne se pehle thoda peeche chalein? Wahan, jahan humari pehli baat hui thi.",
+  ],
+  continue: "Chalo baby, wahin se shuru karein 💙",
+  image: "/images/first-chat.jpeg",
+  imageAlt: "Nancy and Archit’s first chat on 27 August 2025: Nancy introduces herself and says Anshika shared his number; they begin chatting as friends.",
+  readChat: "Humari pehli chat padhein 💌",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  fitImage: "Fit image",
+  openOriginal: "Open original image",
+  imageRegion: "First chat screenshot. Scroll to read all messages; use zoom controls or pinch to enlarge.",
+};
 export const intro = {
   heading: "Happy birthday, mere Pumba! 💙",
   body: "Last year website banayi thi… iss baar socha mere clever baby se thodi mehnat karwaun. Tumhara surprise maine chhupa diya hai. Clues follow karo—tumhari Goomba ne tumhare liye kuch pyaara sa plan kiya hai.",
@@ -27,6 +51,16 @@ export const symbols: Record<SymbolId, { label: string; emoji: string }> = {
 export const solution: SymbolId[] = ["flower", "duck", "mug", "cat"];
 
 export type HotspotId = "archit" | "nancy" | "log" | "box";
+export const objectControls: { label: string; objects: { id: HotspotId; label: string }[] } = {
+  label: "Investigate room objects",
+  objects: [
+    { id: "archit", label: "Talk to Pumba" },
+    { id: "nancy", label: "Talk to Goomba" },
+    { id: "log", label: "Captain’s Log" },
+    { id: "box", label: "Open chest" },
+  ],
+};
+
 export type Clue = { id: string; source: string; text: string };
 
 // Positions are % of the room image (left, top, width, height).
@@ -102,6 +136,12 @@ export const success: { heading: string; body: string; drawer: string; memoryPho
 };
 
 // EDIT ME: secret phrase step (the answer is never shown or narrated).
+export const rewardFlow = {
+  memoryTitle: "Our little memory 💙",
+  nextFromMemory: "Mera surprise kahan hai? 💙",
+  drawerConfirmed: "Mil gaya, Goomba! 🍫",
+};
+
 export const phrase = {
   heading: "Aa gaye, Bubu? 💙",
   prompt: "Chocolate mili? Ab note mein jo secret phrase likha hai, woh yahan daalo. Sirf chocolate kha ke aane se kaam nahi chalega. 😂",
@@ -156,6 +196,22 @@ export const narration: { intro: Narration; nancy: Narration; solved: Narration;
 // The battle track is reserved locally for a later challenge, never Chapter 1.
 // Empty src disables music without making requests.
 export const backgroundMusic = { src: "/audio/emotional_piano.ogg" };
+
+// FUTURE ONLY — do not render, preload or unlock this memory in Chapter 1.
+// Reuse the readable screenshot viewer and scrapbook styling when Chapter 4 exists.
+export const futureMemories: {
+  yourCare: { status: "planned"; chapter: 4; placement: string; title: string; date: string; message: string; image?: string };
+} = {
+  yourCare: {
+    status: "planned",
+    chapter: 4,
+    placement: "After Chapter 4’s puzzle reward and before the friends-and-family video finale.",
+    title: "Tumhara pyaar, tumhare words mein 💙",
+    date: "25 May 2026",
+    message: "Baby, tumne kaha tha ki mujhe happy rakhna chahte ho, grow karte dekhna chahte ho, safe feel karwana chahte ho. Yeh messages padh ke mujhe phir yaad aaya ki tum mere liye kitna sochte ho. Aaj meri baari hai tumhe thoda extra loved feel karwane ki. 💙",
+    image: "/images/your-care.jpeg",
+  },
+};
 
 // EDIT ME: add video URLs (mp4 or YouTube embed) when ready.
 export const crewMessages: { from: string; videoUrl?: string }[] = [

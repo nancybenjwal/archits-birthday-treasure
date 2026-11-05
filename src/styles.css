@@ -70,6 +70,7 @@
 @layer base {
   * { border-color: var(--color-border); }
   body {
+    display: flow-root;
     background: radial-gradient(ellipse at top, var(--secondary), var(--background) 70%);
     color: var(--color-foreground);
     font-family: var(--font-body);
@@ -121,4 +122,92 @@
   background: oklch(0.98 0.01 85);
   padding: 0.5rem 0.5rem 1.75rem;
   box-shadow: 0 8px 20px -8px oklch(0 0 0 / 0.45);
+}
+
+/* Natural document flow is the baseline for phones and short windows. */
+.game-layout {
+  width: 100%;
+  max-width: 80rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+.game-layout > *, .game-header > *, .music-controls > * { min-width: 0; }
+.game-layout button:not(.hotspot), .game-intro button {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.game-layout input:not([type="range"]) { min-height: 44px; font-size: 1rem; }
+.music-controls input[type="range"] { min-height: 44px; cursor: pointer; }
+.scene-space { width: 100%; }
+.room-scene { width: 100%; aspect-ratio: 16 / 10; }
+.scene-log-label { font-size: clamp(0.5rem, 1.4vw, 1.25rem); }
+.object-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.game-intro { min-height: 100svh; padding-block: 2rem; }
+.intro-card { width: 100%; }
+
+.game-dialog-backdrop {
+  inset-inline: 0;
+  top: var(--dialog-top, 0px);
+  height: var(--dialog-height, 100dvh);
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+}
+.game-dialog {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  padding: 3rem 1.25rem 1.25rem;
+}
+.game-dialog-scroll { min-height: 0; overscroll-behavior: contain; scroll-padding-block: 0.75rem; }
+.game-dialog-scroll h2 { overflow-wrap: anywhere; }
+.dialog-close { min-width: 44px; min-height: 44px; }
+.game-dialog button, .game-dialog input { max-width: 100%; }
+
+@media (max-width: 479px) {
+  .game-tools { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .music-controls > button { flex: 1 1 calc(50% - 0.5rem); }
+  .music-controls > label { justify-content: center; width: 100%; }
+  .game-intro { align-items: flex-start; }
+  .intro-card { padding: 1.5rem; }
+}
+
+/* Reserve the actual height of wrapped controls and inventory before sizing the scene. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .game-layout {
+    height: min(100dvh, 68rem);
+    min-height: 0;
+    margin-block-start: max(0px, calc((100dvh - 68rem) / 2));
+    display: grid;
+    grid-template-rows: auto auto auto minmax(280px, 1fr) auto;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+  .scene-space { min-height: 0; container-type: size; display: grid; place-items: center; }
+  .room-scene { width: min(100cqw, 160cqh, 70rem); }
+  .object-controls { display: none; }
+  .game-inventory { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; }
+  .game-inventory > div, .game-inventory .restart-chapter { margin-top: 0; }
+  .game-intro .intro-card { padding: 1.75rem 2.5rem; max-width: 40rem; }
+  .game-intro .intro-card > img { width: clamp(8rem, 21dvh, 14rem); margin-block: 0.75rem; }
+  .game-intro .intro-card > h1 { font-size: clamp(2rem, 4.5dvh, 3rem); }
+}
+
+.prologue-card { margin-block: auto; }
+.chat-preview { display: block; width: auto; height: 12rem; max-width: 100%; object-fit: contain; }
+.chat-image-dialog { max-width: 56rem; }
+.chat-image-scroll {
+  max-height: min(65dvh, calc(var(--dialog-height, 100dvh) - 12rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.chat-full-image { display: block; max-width: none; height: auto; }
+.chat-original-link { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 479px) {
+  .prologue-card { padding: 1.5rem; margin-block: 0; }
 }

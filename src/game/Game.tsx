@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as C from "./content";
 import { checkArrangement } from "./puzzle";
 import { useProgress, type Progress } from "./useProgress";
@@ -7,6 +7,7 @@ import { RecordedVoiceControls } from "./RecordedVoiceControls";
 import { useBackgroundMusic } from "./useBackgroundMusic";
 import { MusicControls } from "./MusicControls";
 import { stopNarration } from "./narration";
+import { rewardViewToReopen, hasPhraseProgress, isRewardView, viewedScreen, type AdventureView } from "./navigation";
 
 type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "finale";
 
@@ -17,6 +18,19 @@ export function Game() {
   const [panel, setPanel] = useState<Panel>(null);
   const play = (k: Parameters<typeof blip>[0]) => blip(k, p.sound);
   const update = (f: (x: Progress) => Progress) => setP(f);
+  const view = viewedScreen(p);
+  const mainPage = view === "prologue" || view === "intro" ? view : "room";
+  const activePanel = isRewardView(view) || view === "lock" ? "box" : panel;
+  const closePanel = () => {
+    setPanel(null);
+    if (activePanel === "box") update((x) => ({ ...x, viewedScreen: "room", lastRewardScreen: isRewardView(view) ? view : x.lastRewardScreen }));
+  };
+  useEffect(() => {
+    if (!loaded || document.querySelector('[role="dialog"]')) return;
+    window.scrollTo(0, 0);
+    const heading = document.querySelector<HTMLElement>("h1");
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  }, [mainPage, loaded]);
 
   useEffect(() => {
     stopNarration();
@@ -29,25 +43,28 @@ export function Game() {
   }, [p.started, music.pause]);
 
   if (!loaded) return <div className="min-h-screen" />;
-  if (!p.started) return <Intro onStart={() => { setAdventureActive(true); music.start(); play("click"); update((x) => ({ ...x, started: true })); }} />;
+  if (view === "prologue") return <Prologue onContinue={() => update((x) => ({ ...x, prologueComplete: true, viewedScreen: "intro" }))} />;
+  if (view === "intro") return <Intro onBack={() => update((x) => ({ ...x, viewedScreen: "prologue" }))} onStart={() => { setAdventureActive(true); music.start(); play("click"); update((x) => ({ ...x, started: true, viewedScreen: "room" })); }} />;
 
   const open = (id: C.HotspotId) => {
     play("click");
     const h = C.hotspots[id];
     update((x) => ({
       ...x,
+      ...(id === "box" ? { viewedScreen: x.solved ? rewardViewToReopen(x) : "lock" as AdventureView } : {}),
       visited: x.visited.includes(id) ? x.visited : [...x.visited, id],
       clues: h.clue && !x.clues.includes(h.clue.id) ? [...x.clues, h.clue.id] : x.clues,
       inventory: h.item && !x.inventory.includes(h.item) ? [...x.inventory, h.item] : x.inventory,
     }));
-    setPanel(id);
+    setPanel(id === "box" ? null : id);
   };
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-3 p-3 md:p-5">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+    <div className="game-layout">
+      <header className="game-header flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl text-gold md:text-4xl">{C.title}</h1>
-        <div className="flex flex-wrap gap-2">
+        <div className="game-tools flex flex-wrap gap-2">
+          <ToolBtn onClick={() => update((x) => ({ ...x, viewedScreen: "intro" }))}>{C.navigation.back}</ToolBtn>
           <ToolBtn onClick={() => setPanel("notebook")}>📓 Notebook ({p.clues.length})</ToolBtn>
           <ToolBtn onClick={() => setPanel("hints")}>💡 Hints ({p.hintsUsed}/3)</ToolBtn>
           <ToolBtn onClick={() => setPanel("chapters")}>🗺️ Voyage</ToolBtn>
@@ -59,12 +76,13 @@ export function Game() {
       <MusicControls music={music} configured={Boolean(C.backgroundMusic.src)}
         resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} />
 
-      <p className="text-sm text-foreground/80">Chapter 1: The Missing Treasure. Tap glowing things in the room to investigate.</p>
+      <p className="game-instructions text-sm text-foreground/80">Chapter 1: The Missing Treasure. Tap glowing things in the room to investigate.</p>
 
-      <div className="relative w-full overflow-hidden rounded-2xl border-4 border-gold/70 shadow-2xl" style={{ aspectRatio: "16 / 10" }}>
+      <div className="scene-space">
+      <div className="room-scene relative overflow-hidden rounded-2xl border-4 border-gold/70 shadow-2xl">
         <img src={C.images.livingRoom} alt="The captain's living room" className="absolute inset-0 h-full w-full object-cover" />
         <img src={C.images.crewFigures} alt="" className="pointer-events-none absolute" style={{ left: "7%", top: "53%", width: "28%" }} />
-        <div className="pointer-events-none absolute parchment flex items-center justify-center rounded-md font-display text-[1.6vw] leading-none md:text-xl" style={{ left: "78%", top: "82%", width: "12%", height: "8%", transform: "rotate(-6deg)" }}>
+        <div className="pointer-events-none absolute parchment scene-log-label flex items-center justify-center rounded-md font-display leading-none" style={{ left: "78%", top: "82%", width: "12%", height: "8%", transform: "rotate(-6deg)" }}>
           Captain's Log
         </div>
         {(Object.keys(C.hotspots) as C.HotspotId[]).map((id) => {
@@ -87,7 +105,16 @@ export function Game() {
         )}
       </div>
 
-      <section className="parchment rounded-xl p-3">
+      </div>
+
+      <nav aria-label={C.objectControls.label} className="object-controls">
+        {C.objectControls.objects.map(({ id, label }) => (
+          <button key={id} type="button" onClick={() => open(id)}
+            className="rounded-full border-2 border-gold bg-secondary px-3 py-2 text-sm font-semibold text-secondary-foreground transition hover:bg-accent">{label}</button>
+        ))}
+      </nav>
+
+      <section className="game-inventory parchment rounded-xl p-3">
         <h2 className="font-display text-xl">Inventory</h2>
         <div className="mt-1 flex flex-wrap gap-2">
           {p.inventory.length === 0 && <span className="text-sm text-muted-foreground">Empty. Go explore, Captain.</span>}
@@ -98,21 +125,21 @@ export function Game() {
           ))}
         </div>
         <button onClick={() => { if (confirm("Restart the chapter?")) { reset(); setPanel(null); } }}
-          className="mt-2 text-xs text-muted-foreground underline">Restart chapter</button>
+          className="restart-chapter mt-2 text-sm text-muted-foreground underline">Restart chapter</button>
       </section>
 
-      {panel && (
-        <Modal onClose={() => setPanel(null)}>
-          {panel === "box" ? (
+      {activePanel && (
+        <Modal onClose={closePanel} stage={activePanel === "box" ? view : activePanel}>
+          {activePanel === "box" ? (
             <LockPanel p={p} update={update} play={play} />
-          ) : panel === "notebook" ? (
+          ) : activePanel === "notebook" ? (
             <Notebook p={p} />
-          ) : panel === "hints" ? (
+          ) : activePanel === "hints" ? (
             <Hints p={p} update={update} />
-          ) : panel === "chapters" || panel === "finale" ? (
+          ) : activePanel === "chapters" || activePanel === "finale" ? (
             <Chapters p={p} />
           ) : (
-            <Dialogue id={panel} />
+            <Dialogue id={activePanel} />
           )}
         </Modal>
       )}
@@ -124,10 +151,56 @@ function ToolBtn(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button {...props} className="rounded-full border-2 border-gold bg-secondary px-3 py-1.5 text-sm font-semibold text-secondary-foreground transition hover:bg-accent" />;
 }
 
-function Intro({ onStart }: { onStart: () => void }) {
+function BackButton({ onClick, room = false }: { onClick: () => void; room?: boolean }) {
+  return <button type="button" onClick={onClick}
+    className="mt-3 rounded-full border-2 border-border bg-card px-4 py-2 text-sm font-semibold">{room ? C.navigation.room : C.navigation.back}</button>;
+}
+
+function Prologue({ onContinue }: { onContinue: () => void }) {
+  const [viewChat, setViewChat] = useState(false);
+  const [zoom, setZoom] = useState(1);
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="parchment love-letter relative max-w-xl rounded-2xl p-7 text-center md:p-12">
+    <div className="game-intro flex items-center justify-center p-4">
+      <article className="prologue-card parchment love-letter relative w-full max-w-2xl rounded-2xl p-7 text-center md:p-10">
+        <p className="text-sm text-blush-deep">{C.prologue.caption}</p>
+        <h1 className="mt-3 font-display text-3xl leading-tight md:text-4xl">{C.prologue.heading}</h1>
+        <p className="mt-3 font-semibold text-blush-deep">{C.prologue.openingLine}</p>
+        <figure className="polaroid mx-auto my-4 w-fit -rotate-2">
+          <img src={C.prologue.image} alt={C.prologue.imageAlt} className="chat-preview" />
+        </figure>
+        <button type="button" onClick={() => { setZoom(1); setViewChat(true); }}
+          className="rounded-full border-2 border-blush-deep bg-card px-4 py-2 font-semibold">{C.prologue.readChat}</button>
+        <div className="mt-4 space-y-3 text-left leading-relaxed">
+          {C.prologue.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
+        <button type="button" onClick={onContinue}
+          className="mt-5 rounded-full bg-primary px-6 py-3 font-display text-2xl text-primary-foreground shadow-lg">{C.prologue.continue}</button>
+      </article>
+      {viewChat && (
+        <Modal onClose={() => setViewChat(false)} stage="first-chat" imageView>
+          <h2 data-stage-heading tabIndex={-1} className="font-display text-2xl">{C.prologue.readChat}</h2>
+          <div className="my-3 flex flex-wrap items-center gap-2">
+            <button type="button" disabled={zoom <= 1} onClick={() => setZoom((x) => Math.max(1, x - 0.5))}
+              className="rounded-full border-2 border-border bg-card px-3 py-2 disabled:opacity-40">{C.prologue.zoomOut}</button>
+            <button type="button" disabled={zoom >= 3} onClick={() => setZoom((x) => Math.min(3, x + 0.5))}
+              className="rounded-full border-2 border-border bg-card px-3 py-2 disabled:opacity-40">{C.prologue.zoomIn}</button>
+            <button type="button" onClick={() => setZoom(1)}
+              className="rounded-full border-2 border-border bg-card px-3 py-2">{C.prologue.fitImage}</button>
+            <a href={C.prologue.image} target="_blank" rel="noopener noreferrer" className="chat-original-link underline">{C.prologue.openOriginal}</a>
+          </div>
+          <div className="chat-image-scroll" tabIndex={0} role="region" aria-label={C.prologue.imageRegion}>
+            <img src={C.prologue.image} alt={C.prologue.imageAlt} className="chat-full-image" style={{ width: `${zoom * 100}%` }} />
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Intro({ onStart, onBack }: { onStart: () => void; onBack: () => void }) {
+  return (
+    <div className="game-intro flex items-center justify-center p-4">
+      <div className="intro-card parchment love-letter relative max-w-xl rounded-2xl p-7 text-center md:p-12">
         <div aria-hidden className="absolute -top-5 left-1/2 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-blush-deep text-lg text-parchment shadow-lg">♥</div>
         <p className="font-display text-lg text-accent">{C.title}</p>
         <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">{C.intro.heading}</h1>
@@ -138,17 +211,74 @@ function Intro({ onStart }: { onStart: () => void }) {
         <button onClick={onStart} className="mt-6 rounded-full bg-primary px-8 py-3 font-display text-2xl text-primary-foreground shadow-lg transition hover:scale-105">
           {C.intro.cta}
         </button>
+        <BackButton onClick={onBack} />
       </div>
     </div>
   );
 }
 
-function Modal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+function Modal({ children, onClose, stage, imageView = false }: { children: React.ReactNode; onClose: () => void; stage: string; imageView?: boolean }) {
+  const scrollPanel = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const viewport = window.visualViewport;
+    let frame = 0;
+    const fitViewport = () => {
+      const element = backdrop.current;
+      if (!element) return;
+      element.style.setProperty("--dialog-height", `${viewport?.height ?? window.innerHeight}px`);
+      element.style.setProperty("--dialog-top", `${viewport?.offsetTop ?? 0}px`);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // Keep the input and submit action reachable above an on-screen keyboard.
+        if (scrollPanel.current?.contains(document.activeElement) && document.activeElement?.tagName === "INPUT") {
+          scrollPanel.current.scrollTop = scrollPanel.current.scrollHeight;
+        }
+      });
+    };
+    fitViewport();
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
+    window.addEventListener("resize", fitViewport);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener("resize", fitViewport);
+      viewport?.removeEventListener("scroll", fitViewport);
+      window.removeEventListener("resize", fitViewport);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
+    const panel = scrollPanel.current;
+    if (!panel) return;
+    panel.scrollTop = 0;
+    const heading = panel.querySelector<HTMLElement>("[data-stage-heading], h2");
+    if (heading) {
+      heading.id = "game-dialog-title";
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }, [stage]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 p-3 backdrop-blur-sm md:items-center" onClick={onClose}>
-      <div className="parchment relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Close" className="absolute right-3 top-2 text-2xl">×</button>
-        {children}
+    <div ref={backdrop} className="game-dialog-backdrop fixed z-50 flex items-end justify-center bg-background/70 backdrop-blur-sm md:items-center" onClick={onClose}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") { event.preventDefault(); onClose(); }
+        if (event.key !== "Tab") return;
+        const buttons = Array.from(backdrop.current?.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), a[href], [tabindex='0']") ?? []);
+        const first = buttons[0], last = buttons.at(-1);
+        const active = document.activeElement;
+        if (!buttons.includes(active as HTMLElement) || (event.shiftKey ? active === first : active === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="game-dialog-title" className={`game-dialog parchment relative w-full rounded-2xl ${imageView ? "chat-image-dialog" : "max-w-lg"}`} onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} aria-label="Close" className="dialog-close absolute right-2 top-1 z-10 flex items-center justify-center text-2xl">×</button>
+        <div ref={scrollPanel} data-panel-scroll className="game-dialog-scroll overflow-y-auto">
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -230,7 +360,7 @@ function LockPanel({ p, update, play }: { p: Progress; update: (f: (x: Progress)
     if (!r.complete) { setFeedback({ tone: "bad", text: C.lockFeedback.incomplete }); return; }
     if (r.ok) {
       play("win");
-      update((x) => ({ ...x, solved: true, inventory: x.inventory.includes(C.rewardItem) ? x.inventory : [...x.inventory, C.rewardItem] }));
+      update((x) => ({ ...x, solved: true, viewedScreen: "memory", inventory: x.inventory.includes(C.rewardItem) ? x.inventory : [...x.inventory, C.rewardItem] }));
     } else {
       play("bad");
       setShake(true); setTimeout(() => setShake(false), 800);
@@ -272,74 +402,109 @@ function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) =>
   const [wrong, setWrong] = useState(false);
   const check = (e: React.FormEvent) => {
     e.preventDefault();
-    if (C.phraseMatches(value)) { play("good"); setWrong(false); update((x) => ({ ...x, phraseAccepted: true })); }
+    if (C.phraseMatches(value)) { play("good"); setWrong(false); update((x) => ({ ...x, phraseAccepted: true, viewedScreen: "tease" })); }
     else { play("bad"); setWrong(true); }
   };
   const answer = C.tease.options.find((option) => option.id === p.teaseAnswer);
+  const stage = viewedScreen(p);
+  const go = (viewedScreen: AdventureView) => update((x) => ({ ...x, viewedScreen, lastRewardScreen: viewedScreen === "room" && isRewardView(stage) ? stage : x.lastRewardScreen }));
 
-  if (p.chapterComplete) {
+  if (stage === "complete") {
     return (
       <div className="text-center">
-        <h2 className="font-display text-3xl">{C.chapterComplete.heading}</h2>
+        <h2 data-stage-heading tabIndex={-1} className="font-display text-3xl">{C.chapterComplete.heading}</h2>
         <p className="mt-3">{C.chapterComplete.body}</p>
         <RecordedVoiceControls narration={C.narration.complete} />
         <p className="mt-3 text-sm font-semibold text-muted-foreground">🔒 {C.chapterComplete.next}</p>
+        <BackButton onClick={() => go(answer ? "response" : "tease")} />
       </div>
     );
   }
-  if (p.phraseAccepted) {
+  if (stage === "tease" || stage === "response") {
     return (
       <div className="text-center">
         <p role="status" className="rounded-lg bg-muted p-2 font-semibold">{C.phrase.right}</p>
-        <h2 className="mt-4 font-display text-2xl">{C.tease.question}</h2>
-        {answer ? (
+        <h2 data-stage-heading tabIndex={-1} className="mt-4 font-display text-2xl">{C.tease.question}</h2>
+        {stage === "response" && answer ? (
           <>
             <p className="mt-3 font-semibold">{answer.label}</p>
             <p className="mt-2">{answer.response}</p>
-            <button onClick={() => { play("click"); update((x) => ({ ...x, chapterComplete: true })); }}
+            <button onClick={() => { play("click"); update((x) => ({ ...x, chapterComplete: true, viewedScreen: "complete" })); }}
               className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{C.tease.continue}</button>
+            <BackButton onClick={() => go("tease")} />
           </>
         ) : (
           <>
             <RecordedVoiceControls narration={C.narration.phraseAccepted} />
             <div className="mt-3 flex flex-col gap-2">
               {C.tease.options.map((o) => (
-                <button key={o.id} onClick={() => { play("click"); update((x) => ({ ...x, teaseAnswer: o.id })); }}
-                  className="rounded-full border-2 border-border bg-card px-3 py-2 text-sm font-semibold">{o.label}</button>
+                <button key={o.id} aria-label={o.label} aria-pressed={o.id === p.teaseAnswer}
+                  onClick={() => { play("click"); update((x) => ({ ...x, teaseAnswer: o.id, viewedScreen: "response" })); }}
+                  className="rounded-full border-2 border-border bg-card px-3 py-2 text-sm font-semibold">
+                  {o.id === p.teaseAnswer && <span aria-hidden>✓ </span>}{o.label}
+                </button>
               ))}
             </div>
+            <BackButton onClick={() => go("phrase")} />
           </>
         )}
       </div>
     );
   }
+  if (stage === "memory") {
+    return (
+      <div className="text-center">
+        <h2 data-stage-heading tabIndex={-1} className="font-display text-3xl">{C.success.heading}</h2>
+        <figure className="polaroid mx-auto my-4 w-44 -rotate-3">
+          <img src={C.success.memoryPhoto ?? C.images.crewFigures} alt={C.success.memoryPhoto ? "Our LEGO store memory" : "Captain Pumba and First Mate Nancy"} className="aspect-square w-full bg-muted object-contain" />
+        </figure>
+        <div className="rounded-xl border border-blush-deep/30 bg-card/70 p-3 text-left shadow-md">
+          <p className="font-display text-lg text-blush-deep">{C.rewardFlow.memoryTitle}</p>
+          <p className="mt-1 leading-relaxed">{C.success.body}</p>
+        </div>
+        <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
+        <button onClick={() => { play("click"); update((x) => ({ ...x, rewardStage: x.rewardStage === "phrase" ? "phrase" : "drawer", viewedScreen: "drawer" })); }}
+          className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{C.rewardFlow.nextFromMemory}</button>
+        <BackButton room onClick={() => go("room")} />
+      </div>
+    );
+  }
+  if (stage === "drawer") {
+    return (
+      <div className="text-center">
+        <div className="relative mt-4 rounded-xl border-2 border-dashed border-blush-deep/50 bg-blush/20 p-3 pt-4 text-left font-semibold shadow-md">
+          <span aria-hidden className="absolute -top-3 right-3 rounded-full bg-blush-deep px-2 text-sm text-parchment">♥</span>
+          <h2 data-stage-heading tabIndex={-1}>{C.success.drawer}</h2>
+        </div>
+        <button onClick={() => { play("click"); update((x) => ({ ...x, rewardStage: "phrase", viewedScreen: "phrase" })); }}
+          className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{p.rewardStage === "phrase" || hasPhraseProgress(p) ? C.navigation.continue : C.rewardFlow.drawerConfirmed}</button>
+        <BackButton onClick={() => go("memory")} />
+      </div>
+    );
+  }
+  if (hasPhraseProgress(p)) {
+    return (
+      <div className="text-left">
+        <h2 data-stage-heading tabIndex={-1} className="font-display text-xl">{C.phrase.heading}</h2>
+        <p role="status" className="mt-3 rounded-lg bg-muted p-2 font-semibold">{C.phrase.right}</p>
+        <button type="button" onClick={() => go("tease")}
+          className="mt-3 w-full rounded-full bg-primary py-2 font-display text-xl text-primary-foreground">{C.navigation.continue}</button>
+        <BackButton onClick={() => go("drawer")} />
+      </div>
+    );
+  }
   return (
-    <div className="text-center">
-      <h2 className="font-display text-3xl">{C.success.heading}</h2>
-      <figure className="polaroid mx-auto my-4 w-44 -rotate-3">
-        <img src={C.success.memoryPhoto ?? C.images.crewFigures} alt={C.success.memoryPhoto ? "Our LEGO store memory" : "Captain Pumba and First Mate Nancy"} className="aspect-square w-full bg-muted object-contain" />
-      </figure>
-      <div className="rounded-xl border border-blush-deep/30 bg-card/70 p-3 text-left shadow-md">
-        <p className="font-display text-lg text-blush-deep">Our little memory 💙</p>
-        <p className="mt-1 leading-relaxed">{C.success.body}</p>
-      </div>
-      <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
-      <div className="relative mt-4 rounded-xl border-2 border-dashed border-blush-deep/50 bg-blush/20 p-3 pt-4 text-left font-semibold shadow-md">
-        <span aria-hidden className="absolute -top-3 right-3 rounded-full bg-blush-deep px-2 text-sm text-parchment">♥</span>
-        {C.success.drawer}
-      </div>
-      <RecordedVoiceControls narration={C.narration.solved} />
-      <form onSubmit={check} className="mt-4 text-left">
-        <p className="font-display text-xl">{C.phrase.heading}</p>
-        <p className="mt-1 text-sm">{C.phrase.prompt}</p>
-        <label htmlFor="secret-phrase" className="mt-1 block text-sm">{C.phrase.label}</label>
-        <input id="secret-phrase" aria-label={C.phrase.label} value={value} autoComplete="off"
-          onChange={(e) => { setValue(e.target.value); setWrong(false); }}
-          className="mt-2 w-full rounded-lg border-2 border-border bg-card px-3 py-2" />
-        {wrong && <p role="status" className="mt-2 rounded-lg bg-destructive/15 p-2 text-sm font-semibold text-destructive">{C.phrase.wrong}</p>}
-        <button type="submit" className="mt-3 w-full rounded-full bg-primary py-2 font-display text-xl text-primary-foreground">{C.phrase.button}</button>
-      </form>
-    </div>
+    <form onSubmit={check} className="text-left">
+      <h2 data-stage-heading tabIndex={-1} className="font-display text-xl">{C.phrase.heading}</h2>
+      <p className="mt-1 text-sm">{C.phrase.prompt}</p>
+      <label htmlFor="secret-phrase" className="mt-1 block text-sm">{C.phrase.label}</label>
+      <input id="secret-phrase" aria-label={C.phrase.label} value={value} autoComplete="off"
+        onChange={(e) => { setValue(e.target.value); setWrong(false); }}
+        className="mt-2 w-full rounded-lg border-2 border-border bg-card px-3 py-2" />
+      {wrong && <p role="status" className="mt-2 rounded-lg bg-destructive/15 p-2 text-sm font-semibold text-destructive">{C.phrase.wrong}</p>}
+      <button type="submit" className="mt-3 w-full rounded-full bg-primary py-2 font-display text-xl text-primary-foreground">{C.phrase.button}</button>
+      <BackButton onClick={() => go("drawer")} />
+    </form>
   );
 }
 

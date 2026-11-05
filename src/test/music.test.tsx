@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Game } from "@/game/Game";
-import { intro, backgroundMusic, phrase, tease } from "@/game/content";
+import { intro, prologue, backgroundMusic, rewardFlow, phrase, tease } from "@/game/content";
 import { useBackgroundMusic } from "@/game/useBackgroundMusic";
 import { initialProgress } from "@/game/useProgress";
 
@@ -23,7 +23,7 @@ describe("Background music", () => {
   it("starts one looping track only on mission click, then pauses and resumes the same player", () => {
     render(<Game />);
     expect(Audio).not.toHaveBeenCalled();
-    click(intro.cta);
+    click(prologue.continue); click(intro.cta);
     expect(audios).toHaveLength(1);
     expect(audios[0]!.loop).toBe(true);
     expect(audios[0]!.volume).toBe(0.15);
@@ -36,7 +36,7 @@ describe("Background music", () => {
   });
 
   it("saves mute and volume separately from sound effects and restores without autoplay", () => {
-    const view = render(<Game />); click(intro.cta); click("Mute music");
+    const view = render(<Game />); click(prologue.continue); click(intro.cta); click("Mute music");
     fireEvent.change(screen.getByRole("slider", { name: "Music volume" }), { target: { value: "0.65" } });
     expect(audios[0]!.muted).toBe(true); expect(audios[0]!.volume).toBe(0.65);
     expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ muted: true, volume: 0.65 });
@@ -70,7 +70,7 @@ describe("Background music", () => {
 
   it("never requests an unconfigured track and still allows Chapter 1 exploration", () => {
     backgroundMusic.src = "";
-    render(<Game />); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(intro.cta);
     expect(screen.getByRole("button", { name: "Start / Resume music" })).toBeDisabled();
     expect(Audio).not.toHaveBeenCalled();
     click("Nancy figure"); expect(screen.getByText("First Mate Nancy (figure)")).toBeInTheDocument();
@@ -89,11 +89,12 @@ describe("Background music", () => {
   });
 
   it("keeps one track through room interactions and all ending transitions", () => {
-    render(<Game />); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(intro.cta);
     click("Nancy figure"); click("Close"); click(/Notebook/); click("Close");
     click(/Hints/); click("Reveal hint 1"); click("Close"); click("Locked chest");
     ["Red flower", "Yellow duck", "Red mug", "White cat"].forEach((name) => click(new RegExp(name)));
     click(/Try the lock/);
+    click(rewardFlow.nextFromMemory); click(rewardFlow.drawerConfirmed);
     fireEvent.change(screen.getByLabelText(phrase.label), { target: { value: phrase.answer } });
     click(phrase.button); click(tease.options[0]!.label); click(tease.continue);
     expect(screen.getByText("Chapter 1 complete")).toBeInTheDocument();
@@ -130,13 +131,13 @@ describe("Background music", () => {
   });
 
   it("uses only the piano track and has no visible credits panel", () => {
-    render(<Game />); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(intro.cta);
     expect(audios.map((audio) => audio.src)).toEqual(["/audio/emotional_piano.ogg"]);
     expect(screen.queryByText("Credits")).not.toBeInTheDocument();
   });
 
   it("offers a user-initiated retry after rejected playback", async () => {
-    render(<Game />); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(intro.cta);
     await act(async () => audios[0]!.onerror?.());
     expect(screen.getByText(/Music unavailable/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry music" })).toBeEnabled();

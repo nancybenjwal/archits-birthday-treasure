@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import type { SymbolId } from "./content";
+import type { AdventureView, RewardView } from "./navigation";
 
 export type Progress = {
+  viewedScreen: AdventureView | null;
+  lastRewardScreen: RewardView | null;
+  prologueComplete: boolean;
   started: boolean;
   visited: string[];
   clues: string[];
@@ -13,13 +17,18 @@ export type Progress = {
   phraseAccepted: boolean;
   teaseAnswer: number | null;
   chapterComplete: boolean;
+  rewardStage: "memory" | "drawer" | "phrase";
 };
 
 const KEY = "pumba-progress-v1";
 export const initialProgress: Progress = {
+  viewedScreen: null,
+  lastRewardScreen: null,
+  prologueComplete: false,
   started: false, visited: [], clues: [], inventory: [], hintsUsed: 0,
   slots: [null, null, null, null], solved: false, sound: false,
   phraseAccepted: false, teaseAnswer: null, chapterComplete: false,
+  rewardStage: "memory",
 };
 
 export function useProgress() {
@@ -28,7 +37,14 @@ export function useProgress() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setP({ ...initialProgress, ...JSON.parse(raw) });
+      if (raw) {
+        const saved = JSON.parse(raw);
+        setP({
+          ...initialProgress, ...saved,
+          // Saves from before the prologue keep their existing introduction/game position.
+          prologueComplete: typeof saved?.prologueComplete === "boolean" ? saved.prologueComplete : true,
+        });
+      }
     } catch { /* ignore */ }
     setLoaded(true);
   }, []);

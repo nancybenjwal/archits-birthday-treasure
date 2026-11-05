@@ -31,6 +31,26 @@ games, and challenging problem-solving.
   and have progressive optional hints.
 
 ## Current checkpoint
+- New players see a first-chat prologue before the existing birthday intro:
+  Nancy and Archit's first chat was 27 August 2025, after Anshika shared his
+  number. They began as friends and are now husband and wife. Use only these
+  supplied facts and Nancy's approved copy; no invented relationship events.
+- Approved prologue: “27 August 2025 — humara pehla hello”; heading
+  “Ek ‘hello’ se… hum tak. 💙”; a separate, emphasised “Hello Archit, Nancy
+  this side.” followed by three separate approved paragraphs about the formal
+  introduction, future nicknames/marriage, and looking back on his birthday.
+  Viewer button: “Humari pehli chat padhein 💌”. Continue: “Chalo baby,
+  wahin se shuru karein 💙”. Exact copy lives in src/game/content.ts.
+- No prologue spoilers: do not mention LEGO, chocolates, the TV drawer, secret
+  phrase, puzzles or later rewards. The birthday-letter/waking-beside-Nancy
+  connection is reserved for the finale; never add it to the opening.
+- public/images/first-chat.jpeg is the unchanged supplied screenshot. A compact
+  scrapbook preview opens a scrollable full-image viewer with zoom controls,
+  native pinch zoom, an original-image link, keyboard access and Close.
+- prologueComplete is saved in the existing progress record. Legacy saves
+  without this field keep their existing intro/game position; restart clears
+  it and replays the prologue. Music still begins only at mission start/resume,
+  never in the prologue or image viewer. No finale callback is implemented.
 - Chapter 1 contains a four-symbol logic puzzle.
 - Solution: flower, duck, mug, cat.
 - Personal dialogue and saved progress are implemented. Browser text-to-speech
@@ -52,10 +72,41 @@ games, and challenging problem-solving.
   No conversion tools were installed. The original remains preserved locally.
 - Failed music playback offers a click-to-retry button without blocking play.
   The game cancels any old browser speech on mount and never starts new speech.
-- Chapter 1 ending: after the chest, a physical drawer-beneath-the-TV
-  chocolate-and-note instruction, a secret-phrase check (answer only in content config, never
-  shown or narrated), a teasing three-option question, and a completion
-  screen. Progress fields: phraseAccepted, teaseAnswer, chapterComplete.
+- Chapter 1 ending is sequential: scrapbook memory and map-fragment reward →
+  drawer/chocolate love note → back-at-the-desk secret phrase → teasing
+  question → selected response → completion. Only the active stage is shown.
+  The drawer-confirmation button is the player's confirmation, not detection.
+  The secret answer stays in content config and is never shown or narrated.
+- rewardStage saves memory/drawer/phrase progress. Existing phraseAccepted,
+  teaseAnswer and chapterComplete flags define earned access for legacy saves.
+  A solved chest without later progress opens at memory. Restart clears all
+  chapter stages; the map fragment is awarded only once when the lock opens.
+- viewedScreen saves the screen being reread separately from earned progress.
+  Back links cover intro/prologue, room/intro and all reward stages; memory
+  returns to the room. Saved views are restricted to already earned stages.
+  Refresh restores the viewed screen; saves without it retain their old position.
+  Back never clears earned progress; restart is the explicit reset action.
+  lastRewardScreen remembers the reward being reread when closing/returning to
+  the room, so reopening the chest resumes that view rather than forcing replay.
+- A revisited accepted phrase shows its accepted status and Continue, with no
+  input or answer disclosure. The teasing question marks the last choice and
+  permits another choice, saving its matching response without clearing completion.
+  Music continues across rereading; screenshot Close only closes that viewer.
+- Future-only content: futureMemories.yourCare uses Nancy's supplied cropped
+  public/images/your-care.jpeg, dated 25 May 2026. Intended for Chapter 4 after
+  its puzzle reward and before the friends-and-family finale. It is not rendered
+  or preloaded in Chapter 1; no Chapter 4 or finale is unlocked/implemented.
+  Keep it separate from first-chat, LEGO and final birthday-letter memories.
+  See FUTURE_MEMORIES.md; later reuse the existing image viewer/scrapbook style.
+- Stage changes reset the panel scroll and focus the new heading. The close
+  button remains outside the scrolling content; music continues across stages.
+- Desktop layout reserves header/control/inventory height and fits the 16:10
+  scene to the remaining width and height. Phones, tablets and short windows
+  use natural vertical scrolling with labelled object buttons beneath the room.
+  Touch controls are at least 44px. Dialogues scroll internally, retain Close,
+  support Tab/Escape focus navigation and adapt to the visual viewport/keyboard.
+- Progress remains localStorage in the current browser on the current device;
+  there is no cross-device progress syncing.
 - The intro, figure dialogue, lock feedback, memory, drawer handoff, phrase
   feedback, teasing responses and completion use Nancy's approved Hinglish.
   Dedication, memory and drawer copy remain separate configuration fields.

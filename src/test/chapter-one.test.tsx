@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Game } from "@/game/Game";
-import { intro, lockFeedback, hints, hotspots, rewardItem, solution, success, symbols, type SymbolId } from "@/game/content";
+import { intro, prologue, lockFeedback, hints, hotspots, objectControls, rewardItem, solution, success, symbols, type SymbolId } from "@/game/content";
 import { initialProgress, type Progress } from "@/game/useProgress";
 
 const key = "pumba-progress-v1";
@@ -11,6 +11,7 @@ const close = () => click("Close");
 const place = (id: SymbolId) => click(`${symbols[id].emoji} ${symbols[id].label}`);
 function start() {
   render(<Game />);
+  click(prologue.continue);
   expect(screen.getByRole("heading", { name: intro.heading })).toBeInTheDocument();
   expect(screen.getByText(intro.body)).toBeInTheDocument();
   expect(screen.getByText(intro.dedication)).toBeInTheDocument();
@@ -21,6 +22,33 @@ beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("Chapter 1 player flow", () => {
+  it("provides labelled object buttons using the same exploration and chest actions", () => {
+    start();
+    objectControls.objects.forEach(({ id, label }) => {
+      click(label);
+      expect(screen.getByRole("heading", { name: hotspots[id].title })).toBeInTheDocument();
+      close();
+    });
+    expect(saved().clues).toEqual(["c-archit", "c-nancy", "c-log"]);
+    expect(saved().inventory).toEqual(["Captain's log"]);
+    expect(saved().visited).toEqual(["archit", "nancy", "log", "box"]);
+  });
+
+  it("keeps keyboard focus inside dialogues and returns it after Escape", () => {
+    start();
+    const trigger = screen.getByRole("button", { name: "Open chest" });
+    trigger.focus(); fireEvent.click(trigger);
+    const dialog = screen.getByRole("dialog", { name: hotspots.box.title });
+    expect(screen.getByRole("heading", { name: hotspots.box.title })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true });
+    expect(screen.getByRole("button", { name: /Try the lock/ })).toHaveFocus();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
   it("collects only discovered clues and never duplicates clues or the log", () => {
     start();
     click(/Notebook/);
@@ -58,7 +86,8 @@ describe("Chapter 1 player flow", () => {
     expect(saved().slots).toEqual(solution);
     click(/Try the lock/);
     expect(screen.getByText(success.heading)).toBeInTheDocument();
-    expect(screen.getByText(success.drawer)).toBeInTheDocument();
+    expect(screen.getByText(success.body)).toBeInTheDocument();
+    expect(screen.queryByText(success.drawer)).not.toBeInTheDocument();
     expect(saved().solved).toBe(true);
     expect(saved().inventory).toEqual([rewardItem]);
     expect(screen.getByText("Opened ✓")).toHaveStyle({ left: "39.75%", top: "64.5%" });
@@ -108,7 +137,7 @@ describe("Chapter 1 player flow", () => {
     vi.mocked(window.confirm).mockReturnValue(true);
     click("Restart chapter");
     expect(saved()).toEqual({ ...initialProgress, sound: true });
-    expect(screen.getByRole("button", { name: intro.cta })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: prologue.continue })).toBeInTheDocument();
   });
 
   it("remains playable when saving is unavailable", () => {
