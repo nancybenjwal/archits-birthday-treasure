@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import type { SymbolId } from "./content";
 import type { AdventureView, RewardView } from "./navigation";
+import { initialChapterTwo, restoreChapterTwo, type ChapterTwoProgress } from "./chapterTwo";
 
 export type Progress = {
+  activeChapter: 1 | 2;
+  chapterTwo: ChapterTwoProgress;
   viewedScreen: AdventureView | null;
   lastRewardScreen: RewardView | null;
   prologueComplete: boolean;
@@ -22,6 +25,8 @@ export type Progress = {
 
 const KEY = "pumba-progress-v1";
 export const initialProgress: Progress = {
+  activeChapter: 1,
+  chapterTwo: initialChapterTwo,
   viewedScreen: null,
   lastRewardScreen: null,
   prologueComplete: false,
@@ -41,6 +46,7 @@ export function useProgress() {
         const saved = JSON.parse(raw);
         setP({
           ...initialProgress, ...saved,
+          chapterTwo: restoreChapterTwo(saved.chapterTwo),
           // Saves from before the prologue keep their existing introduction/game position.
           prologueComplete: typeof saved?.prologueComplete === "boolean" ? saved.prologueComplete : true,
         });
