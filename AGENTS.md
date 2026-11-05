@@ -117,7 +117,7 @@ games, and challenging problem-solving.
   changes/dialogue close, and progress persistence before the audio change.
 - The game can continue in memory when browser storage is unavailable;
   unsupported sound effects do not block exploration.
-- Chapter 2 and the friends-and-family video finale are unfinished.
+- Chapter 2 works; see src/game/AGENTS.md. Finale stays locked.
 - Treat the current code as authoritative; update this checkpoint
   when functionality changes.
 

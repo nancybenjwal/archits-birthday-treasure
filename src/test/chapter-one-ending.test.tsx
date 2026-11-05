@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Game } from "@/game/Game";
-import { chapterComplete, narration, phrase, rewardFlow, rewardItem, solution, success, tease } from "@/game/content";
+import { chapterComplete, chapterTwo, narration, phrase, rewardFlow, rewardItem, solution, success, tease } from "@/game/content";
 import { initialProgress, type Progress } from "@/game/useProgress";
 
 const key = "pumba-progress-v1";
@@ -115,7 +115,7 @@ describe("Chapter 1 reward sequence", () => {
       click(tease.continue);
       expect(screen.getByRole("heading", { name: chapterComplete.heading })).toHaveFocus();
       expect(screen.getByText(chapterComplete.body)).toBeInTheDocument();
-      expect(screen.getByText(chapterComplete.next, { exact: false })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: chapterTwo.enter })).toBeEnabled();
       noEarlierPanels();
       refresh(); expect(screen.getByText(chapterComplete.body)).toBeInTheDocument();
       expect(saved().chapterComplete).toBe(true);

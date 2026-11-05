@@ -4,6 +4,7 @@
 // ============================================================
 import livingRoom from "@/assets/living-room.jpg";
 import crewFigures from "@/assets/crew-figures.png";
+import codingCorner from "@/assets/coding-corner.jpg";
 
 export const images = { livingRoom, crewFigures };
 
@@ -173,8 +174,40 @@ export const chapterComplete = {
 
 export const chapters = [
   { id: 1, name: "Chapter 1: The Missing Treasure", locked: false },
-  { id: 2, name: "The next part of your voyage", locked: true },
+  { id: 2, name: "Pumba ka Coding Corner 💙", locked: true },
+  { id: 3, name: "The next part of your voyage", locked: true },
 ];
+
+export const chapterTwo = {
+  title: "Pumba ka Coding Corner 💙",
+  enter: "Agla adventure, Baby? 💙",
+  image: codingCorner,
+  opening: "Welcome to your territory, mere clever baby. 😏💙\nYahan tum code likhte ho, games khelte ho aur apne naye-naye ideas ko life dete ho. Aaj tumhari Goomba ne tumhare liye ek chhota sa bug chhupaya hai.\nDekhein, mere engineer sahab ise pakad paate hain ya nahi.",
+  start: "Bug dhoondhein, baby? 💙",
+  puzzleTitle: "Goomba ka birthday delivery bug",
+  mission: "Birthday delivery kitchen mein chahiye, par program sofa pe bhej raha hai. Kaunsi line mein bug hai?",
+  destinations: ["desk", "kitchen", "sofa"],
+  lines: ['const destinations = ["desk", "kitchen", "sofa"];', 'const birthdayStop = 2;', 'const destination = destinations[birthdayStop];'],
+  clues: [
+    { id: "keyboard", label: "Keyboard note", text: "Is program mein positions zero se count hoti hain. Pehli position 0 hai, phir 1, phir 2.", pos: [22, 48, 26, 11] },
+    { id: "duck", label: "Rubber duck", text: "Pumba, pehle mujhe samjhao—program ko karna kya tha, aur kar kya raha hai? 🦆", pos: [13, 49, 6, 10] },
+    { id: "note", label: "Nancy’s sticky note", text: "Delivery kitchen mein chahiye, baby. Sofa pe baith ke sirf wait mat karna. 😂💙", pos: [59, 46, 7, 7] },
+  ],
+  monitor: { label: "Monitor: delivery bug", pos: [10, 12, 29, 29] },
+  hints: [
+    "Delivery kitchen mein chahiye. Program abhi sofa choose kar raha hai—destination choose karne wala number dekho.",
+    "Array ki pehli position 0 hoti hai. Kitchen list mein doosra destination hai.",
+    "Line 2 select karo aur birthdayStop ko 1 karo. Phir program run karke dekho. 💙",
+  ],
+  selectLine: "Baby, pehle woh line select karo jiska value badalna hai.",
+  wrongLine: "Yeh line sahi hai, baby. List aur lookup ko chhodo; birthdayStop wala number investigate karo. 💙",
+  wrong: "Abhi kitchen nahi pahuncha, Gappa. Keyboard ka note ek baar dekho. 💙",
+  successHeading: "Bug pakad liya, mere clever Bubu! 💙",
+  success: "Mujhe tumhari yeh baat bohot pyaari lagti hai—koi problem aaye toh tum usse samajhne mein lag jaate ho. Aur kabhi-kabhi apne ideas mein itne kho jaate ho ki Goomba ko bolna padta hai: baby, meri taraf bhi dekh lo. 😂\nAaj ka yeh chhota sa challenge sirf tumhare liye tha.",
+  reward: "Map fragment II",
+  complete: "Chapter 2 complete 💙",
+  next: "Agla surprise abhi taiyaar ho raha hai 💙",
+};
 
 // ============================================================
 // OPTIONAL PERSONAL RECORDINGS (EDIT ME): no browser text-to-speech.
