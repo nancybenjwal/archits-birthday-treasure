@@ -7,7 +7,7 @@ import { initialProgress, type Progress } from "@/game/useProgress";
 
 const key = "pumba-progress-v1";
 const earned: Progress = { ...initialProgress, prologueComplete: true, started: true, solved: true, phraseAccepted: true, teaseAnswer: 0, chapterComplete: true, viewedScreen: "complete", inventory: [rewardItem] };
-const click = (name: string) => fireEvent.click(screen.getByRole("button", { name, exact: true }));
+const click = (name: string) => fireEvent.click(screen.getAllByRole("button", { name, exact: true })[0]);
 const saved = (): Progress => JSON.parse(localStorage.getItem(key) ?? "{}");
 beforeEach(() => {
   localStorage.clear();
