@@ -118,6 +118,21 @@ games, and challenging problem-solving.
 - The game can continue in memory when browser storage is unavailable;
   unsupported sound effects do not block exploration.
 - Chapter 2 works; see src/game/AGENTS.md. Finale stays locked.
+- Restarts are explicitly confirmed: Chapter 1 resets only its own progress
+  and temporarily relocks retained Chapter 2 progress; Chapter 2 resets only
+  its own progress; the secondary entire-adventure action resets both.
+  All preserve sound/music preferences; cancellation changes nothing.
+- Saved progress is validated field by field under the existing storage key.
+  Legacy saves remain supported; invalid fields recover independently and
+  unavailable storage allows in-memory play. Reset factories use fresh arrays.
+- Both Chapter 2 Back and Voyage's Chapter 1 entry return to the room.
+  Voyage always shows the map, with a current-chapter desk-return action.
+  Chapter 2 success leads to completion, whose map button opens Voyage with
+  only one dialog visible. Chapter switches retain the single music player.
+- Unvisited desk clues and the unsolved monitor have discovery highlights,
+  respecting reduced motion. Code selection is neutral until Run program.
+  The locked finale shows only “Ek surprise abhi baaki hai… 🔒💙”, without
+  sender names or media. Chapter 3 and the finale remain unavailable.
 - Treat the current code as authoritative; update this checkpoint
   when functionality changes.
 

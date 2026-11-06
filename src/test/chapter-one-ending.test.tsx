@@ -121,14 +121,14 @@ describe("Chapter 1 reward sequence", () => {
       expect(saved().chapterComplete).toBe(true);
       click("Close");
       vi.spyOn(window, "confirm").mockReturnValue(true);
-      click("Restart chapter");
+      click("Restart Chapter 1");
       expect(saved()).toEqual(initialProgress);
     });
   });
 
   it.each([
     [{ phraseAccepted: true }, tease.question],
-    [{ chapterComplete: true }, chapterComplete.heading],
+    [{ chapterComplete: true, phraseAccepted: true, teaseAnswer: 0 }, chapterComplete.heading],
   ])("prioritizes saved later progress %j over an unset reward stage", (later, heading) => {
     localStorage.setItem(key, JSON.stringify({ ...oldSolved, ...later }));
     render(<Game />); click("Locked chest");

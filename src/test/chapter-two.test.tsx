@@ -73,14 +73,14 @@ describe("Chapter 2 playable flow", () => {
     click("Set birthdayStop to 1"); click("▶ Run program");
     expect(saved().chapterTwo.solved).toBe(true);
     expect(saved().chapterTwo.inventory).toEqual(["Map fragment II"]);
-    click("Apna map dekhein 💙");
+    click(C.finishButton);
     expect(saved().chapterTwo.complete).toBe(true);
     cleanup(); render(<Game />);
     expect(saved().chapterTwo.screen).toBe("complete");
     const countBeforeRevisit = audio.mock.calls.length;
     click("← Goomba ka note"); click("← Desk pe wapas");
     click("Monitor: delivery bug"); click("← Desk pe wapas");
-    click("← Chapter 1"); click(C.enter);
+    click("← Chapter 1"); click("🗺️ Voyage"); click(C.enter);
     expect(audio.mock.calls.length).toBe(countBeforeRevisit);
     expect(saved().inventory).toEqual([rewardItem]);
     expect(saved().phraseAccepted).toBe(true);

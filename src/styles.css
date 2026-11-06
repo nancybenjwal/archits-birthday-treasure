@@ -215,3 +215,9 @@
 @media (max-width: 479px) {
   .prologue-card { padding: 1.5rem; margin-block: 0; }
 }
+
+.desk-hotspot:where(.hotspot-pulse) { outline-color: color-mix(in oklab, var(--gold) 45%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-pulse { animation: none; box-shadow: none; outline-color: color-mix(in oklab, var(--gold) 45%, transparent); }
+  .hotspot { transition: none; }
+}

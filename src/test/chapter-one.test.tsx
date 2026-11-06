@@ -95,7 +95,7 @@ describe("Chapter 1 player flow", () => {
     expect(saved().inventory).toEqual([rewardItem]);
     click(/Voyage/);
     expect(screen.getByText(/🔒 The next part of your voyage/)).toBeInTheDocument();
-    expect(screen.getByText(/🔒 Finale: Messages from Your Crew/)).toBeInTheDocument();
+    expect(screen.getByText(/Ek surprise abhi baaki hai/)).toBeInTheDocument();
     expect(document.querySelector("video, iframe")).toBeNull();
   });
 
@@ -132,10 +132,10 @@ describe("Chapter 1 player flow", () => {
     expect(saved()).toEqual(solved);
     expect(screen.getByText("Opened ✓")).toBeInTheDocument();
     vi.spyOn(window, "confirm").mockReturnValue(false);
-    click("Restart chapter");
+    click("Restart Chapter 1");
     expect(saved()).toEqual(solved);
     vi.mocked(window.confirm).mockReturnValue(true);
-    click("Restart chapter");
+    click("Restart Chapter 1");
     expect(saved()).toEqual({ ...initialProgress, sound: true });
     expect(screen.getByRole("button", { name: prologue.continue })).toBeInTheDocument();
   });

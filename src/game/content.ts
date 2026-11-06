@@ -14,6 +14,16 @@ export const navigation = {
   room: "← Room mein wapas",
   continue: "Continue",
 };
+export const restartActions = {
+  chapterOne: "Restart Chapter 1",
+  chapterTwo: "Restart Chapter 2",
+  entire: "Restart entire adventure",
+  confirmOne: "Restart Chapter 1? Its progress will reset and you will return to the prologue. Chapter 2 progress is kept, but locked until you complete Chapter 1’s full ending again. Audio preferences are kept.",
+  confirmTwo: "Restart Chapter 2? Only Chapter 2 progress will reset, returning to its opening note. Chapter 1 and audio preferences are kept.",
+  confirmEntire: "Restart the entire adventure? Both chapters will reset and you will return to the prologue. Audio preferences are kept.",
+};
+export const lockedFinale = "Ek surprise abhi baaki hai… 🔒💙";
+
 export const prologue = {
   caption: "27 August 2025 — humara pehla hello",
   heading: "Ek ‘hello’ se… hum tak. 💙",
@@ -181,6 +191,10 @@ export const chapters = [
 export const chapterTwo = {
   title: "Pumba ka Coding Corner 💙",
   enter: "Agla adventure, Baby? 💙",
+  resume: "Desk pe wapas 💙",
+  finishButton: "Chapter complete karein 💙",
+  mapButton: "Apna map dekhein 💙",
+  selected: "Selected",
   image: codingCorner,
   opening: "Welcome to your territory, mere clever baby. 😏💙\nYahan tum code likhte ho, games khelte ho aur apne naye-naye ideas ko life dete ho. Aaj tumhari Goomba ne tumhare liye ek chhota sa bug chhupaya hai.\nDekhein, mere engineer sahab ise pakad paate hain ya nahi.",
   start: "Bug dhoondhein, baby? 💙",

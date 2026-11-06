@@ -53,14 +53,14 @@ describe("First-chat prologue", () => {
     expect(screen.queryByText(prologue.caption)).not.toBeInTheDocument();
     expect(save().prologueComplete).toBe(true);
     vi.spyOn(window, "confirm").mockReturnValue(true);
-    click("Restart chapter");
+    click("Restart Chapter 1");
     expect(save()).toEqual(initialProgress);
     expect(screen.getByText(prologue.caption)).toBeInTheDocument();
   });
 
   it.each([false, true])("preserves a legacy save with started=%s without interrupting it", (started) => {
     const { prologueComplete: _, ...oldProgress } = initialProgress;
-    const legacy = { ...oldProgress, started, clues: ["c-log"], hintsUsed: 2, inventory: ["Captain's log", rewardItem], rewardStage: "phrase", phraseAccepted: true, teaseAnswer: 2, chapterComplete: false, solved: true };
+    const legacy = { ...oldProgress, started, clues: ["c-log"], hintsUsed: 2, inventory: started ? ["Captain's log", rewardItem] : ["Captain's log"], rewardStage: started ? "phrase" : "memory", phraseAccepted: started, teaseAnswer: started ? 2 : null, chapterComplete: false, solved: started };
     localStorage.setItem(key, JSON.stringify(legacy));
     render(<Game />);
     expect(save()).toEqual({ ...legacy, prologueComplete: true });

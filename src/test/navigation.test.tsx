@@ -117,7 +117,7 @@ describe("Revisiting earlier screens", () => {
     start(); solve(); click(navigation.room); back(); back();
     refresh(); expect(screen.getByText(prologue.caption)).toBeInTheDocument(); expect(saved().solved).toBe(true);
     click(prologue.continue); refresh(); expect(screen.getByRole("heading", { name: intro.heading })).toHaveFocus();
-    click(intro.cta); vi.spyOn(window, "confirm").mockReturnValue(true); click("Restart chapter");
+    click(intro.cta); vi.spyOn(window, "confirm").mockReturnValue(true); click("Restart Chapter 1");
     expect(saved()).toEqual(initialProgress);
     expect(screen.getByText(prologue.caption)).toBeInTheDocument();
   });

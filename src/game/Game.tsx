@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "finale";
 
 export function Game() {
-  const { p, setP, reset, loaded } = useProgress();
+  const { p, setP, resetChapterOne, resetChapterTwo, resetAdventure, loaded } = useProgress();
   const music = useBackgroundMusic(C.backgroundMusic.src);
   const [adventureActive, setAdventureActive] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
@@ -24,7 +24,7 @@ export function Game() {
   const view = viewedScreen(p);
   const inChapterTwo = p.activeChapter === 2 && chapterTwoUnlocked(p);
   const mainPage = inChapterTwo ? "chapter-two" : view === "prologue" || view === "intro" ? view : "room";
-  const activePanel = isRewardView(view) || view === "lock" ? "box" : panel;
+  const activePanel = panel === "chapters" ? "chapters" : isRewardView(view) || view === "lock" ? "box" : panel;
   const closePanel = () => {
     setPanel(null);
     if (activePanel === "box") update((x) => ({ ...x, viewedScreen: "room", lastRewardScreen: isRewardView(view) ? view : x.lastRewardScreen }));
@@ -47,13 +47,23 @@ export function Game() {
   }, [p.started, music.pause]);
 
   if (!loaded) return <div className="min-h-screen" />;
-  const enterChapterTwo = () => { if (chapterTwoUnlocked(p)) { stopNarration(); setPanel(null); update((x) => ({ ...x, activeChapter: 2 })); } };
+  const returnToChapterOne = () => {
+    stopNarration(); setPanel(null);
+    update((x) => ({ ...x, activeChapter: 1, viewedScreen: "room" }));
+  };
+  const enterChapterTwo = () => {
+    if (!chapterTwoUnlocked(p)) return;
+    stopNarration(); setPanel(null);
+    update((x) => ({ ...x, activeChapter: 2, ...(x.activeChapter === 2 ? { chapterTwo: { ...x.chapterTwo, started: true, screen: "desk" as const } } : {}) }));
+  };
+  const restartAll = () => { if (confirm(C.restartActions.confirmEntire)) { resetAdventure(); setPanel(null); } };
   if (inChapterTwo) return <>
     <ChapterTwo p={p.chapterTwo} update={(f) => update((x) => ({ ...x, chapterTwo: f(x.chapterTwo) }))}
-      onBack={() => { stopNarration(); setPanel(null); update((x) => ({ ...x, activeChapter: 1, viewedScreen: "complete" })); }}
-      onVoyage={() => setPanel("chapters")} Dialog={Modal}
+      onBack={returnToChapterOne} onVoyage={() => setPanel("chapters")} voyageOpen={panel === "chapters"}
+      onRestart={() => { if (confirm(C.restartActions.confirmTwo)) { resetChapterTwo(); setPanel(null); return true; } return false; }}
+      onRestartAdventure={restartAll} Dialog={Modal}
       controls={<div className="flex flex-wrap items-center gap-2"><MusicControls music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update((x) => ({ ...x, sound: !x.sound }))} aria-label="Toggle sound">{p.sound ? "🔊 Sound effects on" : "🔇 Sound effects off"}</Button></div>} />
-    {panel === "chapters" && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterTwo={() => setPanel(null)} onChapterOne={() => { setPanel(null); update((x) => ({ ...x, activeChapter: 1, viewedScreen: "room" })); }} /></Modal>}
+    {panel === "chapters" && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} /></Modal>}
   </>;
   if (view === "prologue") return <Prologue onContinue={() => update((x) => ({ ...x, prologueComplete: true, viewedScreen: "intro" }))} />;
   if (view === "intro") return <Intro onBack={() => update((x) => ({ ...x, viewedScreen: "prologue" }))} onStart={() => { setAdventureActive(true); music.start(); play("click"); update((x) => ({ ...x, started: true, viewedScreen: "room" })); }} />;
@@ -136,20 +146,23 @@ export function Game() {
             </span>
           ))}
         </div>
-        <button onClick={() => { if (confirm("Restart the chapter?")) { reset(); setPanel(null); } }}
-          className="restart-chapter mt-2 text-sm text-muted-foreground underline">Restart chapter</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => { if (confirm(C.restartActions.confirmOne)) { resetChapterOne(); setPanel(null); } }}
+            className="restart-chapter text-sm text-muted-foreground underline">{C.restartActions.chapterOne}</button>
+          <button onClick={restartAll} className="text-xs text-muted-foreground underline">{C.restartActions.entire}</button>
+        </div>
       </section>
 
       {activePanel && (
         <Modal onClose={closePanel} stage={activePanel === "box" ? view : activePanel}>
           {activePanel === "box" ? (
-            <LockPanel p={p} update={update} play={play} />
+            <LockPanel p={p} update={update} play={play} onEnterChapterTwo={enterChapterTwo} />
           ) : activePanel === "notebook" ? (
             <Notebook p={p} />
           ) : activePanel === "hints" ? (
             <Hints p={p} update={update} />
           ) : activePanel === "chapters" || activePanel === "finale" ? (
-            <Chapters p={p} onEnterChapterTwo={enterChapterTwo} onChapterOne={closePanel} />
+            <Chapters p={p} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} />
           ) : (
             <Dialogue id={activePanel} />
           )}
@@ -258,7 +271,12 @@ function Modal({ children, onClose, stage, imageView = false }: { children: Reac
       viewport?.removeEventListener("resize", fitViewport);
       viewport?.removeEventListener("scroll", fitViewport);
       window.removeEventListener("resize", fitViewport);
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      const canRestore = previousFocus?.isConnected && previousFocus !== document.body;
+      const target = canRestore ? previousFocus : document.querySelector<HTMLElement>("h1");
+      if (target) {
+        if (!canRestore) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
     };
   }, []);
   useEffect(() => {
@@ -346,12 +364,12 @@ function Hints({ p, update }: { p: Progress; update: (f: (x: Progress) => Progre
   );
 }
 
-function LockPanel({ p, update, play }: { p: Progress; update: (f: (x: Progress) => Progress) => void; play: (k: "click" | "good" | "bad" | "win") => void }) {
+function LockPanel({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (f: (x: Progress) => Progress) => void; play: (k: "click" | "good" | "bad" | "win") => void; onEnterChapterTwo: () => void }) {
   const [feedback, setFeedback] = useState<{ tone: "bad" | "good"; text: string } | null>(null);
   const [shake, setShake] = useState(false);
   const ids = Object.keys(C.symbols) as C.SymbolId[];
 
-  if (p.solved) return <Ending p={p} update={update} play={play} />;
+  if (p.solved) return <Ending p={p} update={update} play={play} onEnterChapterTwo={onEnterChapterTwo} />;
 
   const setSlot = (i: number, v: C.SymbolId | null) => {
     play("click");
@@ -409,7 +427,7 @@ function LockPanel({ p, update, play }: { p: Progress; update: (f: (x: Progress)
   );
 }
 
-function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) => Progress) => void; play: (k: "click" | "good" | "bad" | "win") => void }) {
+function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (f: (x: Progress) => Progress) => void; play: (k: "click" | "good" | "bad" | "win") => void; onEnterChapterTwo: () => void }) {
   const [value, setValue] = useState("");
   const [wrong, setWrong] = useState(false);
   const check = (e: React.FormEvent) => {
@@ -427,7 +445,7 @@ function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) =>
         <h2 data-stage-heading tabIndex={-1} className="font-display text-3xl">{C.chapterComplete.heading}</h2>
         <p className="mt-3">{C.chapterComplete.body}</p>
         <RecordedVoiceControls narration={C.narration.complete} />
-        {chapterTwoUnlocked(p) && <Button className="mt-4 w-full" onClick={() => { stopNarration(); update((x) => ({ ...x, activeChapter: 2 })); }}>{C.chapterTwo.enter}</Button>}
+        {chapterTwoUnlocked(p) && <Button className="mt-4 w-full" onClick={onEnterChapterTwo}>{C.chapterTwo.enter}</Button>}
         <BackButton onClick={() => go(answer ? "response" : "tease")} />
       </div>
     );
@@ -441,7 +459,7 @@ function Ending({ p, update, play }: { p: Progress; update: (f: (x: Progress) =>
           <>
             <p className="mt-3 font-semibold">{answer.label}</p>
             <p className="mt-2">{answer.response}</p>
-            <button onClick={() => { play("click"); update((x) => ({ ...x, chapterComplete: true, viewedScreen: "complete" })); }}
+            <button onClick={() => { play("click"); update((x) => ({ ...x, phraseAccepted: true, chapterComplete: true, viewedScreen: "complete" })); }}
               className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{C.tease.continue}</button>
             <BackButton onClick={() => go("tease")} />
           </>
@@ -530,20 +548,12 @@ function Chapters({ p, onEnterChapterTwo, onChapterOne }: { p: Progress; onEnter
           const complete = c.id === 1 ? p.chapterComplete : c.id === 2 && p.chapterTwo.complete;
           return <li key={c.id} className={`rounded-lg border-2 border-border p-3 ${locked ? "opacity-60" : ""}`}>
             {locked ? "🔒" : complete ? "✅" : "⚓"} {c.name}
-            {!locked && <Button variant="secondary" className="mt-2 w-full" onClick={c.id === 1 ? onChapterOne : onEnterChapterTwo}>{c.id === 1 ? "Chapter 1 mein wapas" : C.chapterTwo.enter}</Button>}
+            {!locked && <Button variant="secondary" className="mt-2 w-full" onClick={c.id === 1 ? onChapterOne : onEnterChapterTwo}>{c.id === 1 ? "Chapter 1 mein wapas" : p.activeChapter === 2 ? C.chapterTwo.resume : C.chapterTwo.enter}</Button>}
             {locked && <p className="text-sm text-muted-foreground">{c.id === 2 ? "Pehle Chapter 1 ka poora adventure, baby. 💙" : C.chapterTwo.next}</p>}
           </li>;
         })}
         <li className="rounded-lg border-2 border-gold p-3">
-          <p className="font-display text-xl">🔒 Finale: Messages from Your Crew</p>
-          <p className="text-sm text-muted-foreground">Unlocks after the last map fragment is found.</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {C.crewMessages.map((m) => (
-              <div key={m.from} className="flex aspect-video items-center justify-center rounded-md bg-ink/80 p-1 text-center text-xs text-parchment">
-                🎬 {m.from}
-              </div>
-            ))}
-          </div>
+          <p className="font-display text-xl">{C.lockedFinale}</p>
         </li>
       </ul>
     </div>

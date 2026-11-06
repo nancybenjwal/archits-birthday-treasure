@@ -9,6 +9,13 @@ export function isRewardView(view: unknown): view is RewardView {
   return rewardViews.some((stage) => stage === view);
 }
 
+export function isAdventureView(view: unknown): view is AdventureView {
+  return view === "prologue" || view === "intro" || view === "room" || view === "lock" || isRewardView(view);
+}
+export function isEarnedRewardView(p: Progress, view: unknown): view is RewardView {
+  return p.solved && isRewardView(view) && rewardViews.indexOf(view) <= rewardViews.indexOf(earnedRewardView(p));
+}
+
 export function hasSavedAnswer(p: Progress) {
   return tease.options.some((option) => option.id === p.teaseAnswer);
 }

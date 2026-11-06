@@ -77,13 +77,13 @@ describe("Background music", () => {
   });
 
   it("retains existing chapter progress and music preferences across restart", () => {
-    const progress = { ...initialProgress, started: true, phraseAccepted: true, teaseAnswer: 1, chapterComplete: true };
+    const progress = { ...initialProgress, started: true, solved: true, inventory: ["Map fragment I"], phraseAccepted: true, teaseAnswer: 1, chapterComplete: true };
     localStorage.setItem("pumba-progress-v1", JSON.stringify(progress));
     localStorage.setItem(key, JSON.stringify({ muted: true, volume: 0.2 }));
     render(<Game />);
     expect(JSON.parse(localStorage.getItem("pumba-progress-v1")!)).toEqual(progress);
     click("Resume adventure");
-    vi.spyOn(window, "confirm").mockReturnValue(true); click("Restart chapter");
+    vi.spyOn(window, "confirm").mockReturnValue(true); click("Restart Chapter 1");
     expect(audios[0]!.pause).toHaveBeenCalled();
     expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ muted: true, volume: 0.2 });
   });
