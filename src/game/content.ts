@@ -143,20 +143,20 @@ export const success: { heading: string; body: string; drawer: string; memoryPho
   body: "Halloween pe nikle the, LEGO store dikha aur hum andar chale gaye… phir apne chhote-chhote versions bana ke ghar le aaye. Baby, mujhe tumhare saath aise chhote moments bohot pyaare lagte hain. Iss baar socha, tiny hum bhi tumhare birthday surprise mein meri help karein. 💙",
   // Add memoryPhoto only after Nancy supplies a real LEGO-outing photo.
   // A planned physical handoff — the app does not verify this.
-  drawer: "Ab ek minute screen chhodo, Pumba. TV ke neeche drawer kholo—tumhare liye kuch meetha rakha hai. Note leke desk pe wapas aana. Aur haan, mere liye bhi thodi chocolate bachana. 😏",
+  drawer: "Ab screen se ek chhota sa break, Pumba. TV ke neeche drawers mein tumhare liye kuch meetha chhupa hai. Uske saath meri agli instruction milegi. Dhyaan se padhna, baby—sirf chocolate kha ke waapas mat aa jaana. 😂💙",
 };
 
 // EDIT ME: secret phrase step (the answer is never shown or narrated).
 export const rewardFlow = {
   memoryTitle: "Our little memory 💙",
   nextFromMemory: "Mera surprise kahan hai? 💙",
-  drawerConfirmed: "Mil gaya, Goomba! 🍫",
+  drawerConfirmed: "Chocolate aur chit mil gayi 💙",
 };
 
 export const phrase = {
   heading: "Aa gaye, Bubu? 💙",
-  prompt: "Chocolate mili? Ab note mein jo secret phrase likha hai, woh yahan daalo. Sirf chocolate kha ke aane se kaam nahi chalega. 😂",
-  label: "Note ka secret phrase",
+  prompt: "Chocolate bhi mil gayi aur doosre drawer wali chit bhi? Ab uss chit par likha secret phrase yahan daalo. Sirf chocolate khaane se mission complete nahi hota, baby. 😂",
+  label: "Chit ka secret phrase",
   button: "Check karo, Goomba 💙",
   answer: "GOOMBA IS THE CAPTAIN",
   wrong: "Pumbaaa… note padhna tha, chocolate ka wrapper nahi. 😭😂 Dobara dekho, baby.",

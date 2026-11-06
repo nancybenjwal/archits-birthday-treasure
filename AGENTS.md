@@ -76,6 +76,10 @@ games, and challenging problem-solving.
   drawer/chocolate love note → back-at-the-desk secret phrase → teasing
   question → selected response → completion. Only the active stage is shown.
   The drawer-confirmation button is the player's confirmation, not detection.
+  Nancy prepares chocolates and an instruction note in one of the six TV
+  drawers, with the secret-phrase chit in a different drawer. Do not show the
+  physical note or accepted phrase on screen. Drawer confirmation reads
+  “Chocolate aur chit mil gayi 💙”; the phrase screen refers to the other drawer.
   The secret answer stays in content config and is never shown or narrated.
 - rewardStage saves memory/drawer/phrase progress. Existing phraseAccepted,
   teaseAnswer and chapterComplete flags define earned access for legacy saves.
