@@ -81,4 +81,19 @@ describe("Chapter 2 playable flow", () => {
     expect(saved().chapterTwo.inventory).toEqual(["Map fragment II"]);
     expect(saved().chapterTwo.visited).toEqual(["keyboard"]);
   }, 15_000);
+  it("seals Goomba's letter on the opening note and opens it with her full wording", () => {
+    localStorage.setItem(key, JSON.stringify(earned));
+    render(<Game />);
+    click(C.enter);
+    expect(screen.getByText(C.dedication)).toBeInTheDocument();
+    expect(screen.queryByText(/meri taraf bhi dekh lo/)).not.toBeInTheDocument();
+    click(C.start);
+    click(C.monitor.label);
+    arrangeRoute(); vi.useFakeTimers(); click(C.run); advanceRoute(); vi.useRealTimers();
+    expect(screen.getByText(/Mujhe tumhari yeh baat bohot pyaari/)).toBeInTheDocument();
+    expect(screen.getByText(C.aside)).toBeInTheDocument();
+    expect(screen.getByText(/Aaj ka yeh chhota sa challenge sirf tumhare liye tha\./)).toBeInTheDocument();
+    expect(screen.getByText(C.signature)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: C.finishButton })).toBeEnabled();
+  });
 });
