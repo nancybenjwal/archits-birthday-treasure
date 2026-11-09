@@ -189,8 +189,15 @@ export const chapters = [
   { id: 3, name: "The next part of your voyage", locked: true },
 ];
 
+// The playful aside Nancy slipped into her delivery letter. Kept as one
+// source so `success` below always carries her exact wording.
+const deliveryAside = "baby, meri taraf bhi dekh lo. 😂";
+
 export const chapterTwo = {
   title: "Pikachu ki special delivery 💛",
+  dedication: "Mere Pumba ke liye, ek chhoti si delivery 💛",
+  aside: deliveryAside,
+  signature: "Tumhari Goomba 💙",
   enter: "Agla adventure, Baby? 💙",
   resume: "Desk pe wapas 💙",
   finishButton: "Chapter complete karein 💙",
