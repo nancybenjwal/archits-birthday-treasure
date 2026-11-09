@@ -4,6 +4,7 @@ import { chapterTwo as C, restartActions } from "./content";
 import { type ChapterTwoProgress } from "./chapterTwo";
 
 import { RoutePuzzle } from "./RoutePuzzle";
+import { OpenDeliveryLetter, SealedEnvelope } from "./LetterEnvelope";
 
 type DialogProps = { children: ReactNode; onClose: () => void; stage: string };
 export function ChapterTwo({ p, update, onBack, onVoyage, voyageOpen, onRestart, onRestartAdventure, controls, Dialog }: {

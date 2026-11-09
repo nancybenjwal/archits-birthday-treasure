@@ -35,6 +35,7 @@
   --color-ring: var(--ring);
   --font-display: "Pirata One", serif;
   --font-body: "Nunito", sans-serif;
+  --font-hand: "Caveat", cursive;
 }
 
 :root {
@@ -299,3 +300,99 @@
 }
 
 .route-current .route-landmark { z-index: 6; }
+
+/* Chapter 2: Goomba's birthday letter — sealed on the opening note, open on the
+   success card. Built from the existing parchment/gold/blush tokens only. */
+.letter-envelope { position: relative; }
+.letter-envelope__heart {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 3;
+  display: grid; place-items: center; color: var(--accent);
+  filter: drop-shadow(0 1px 1px oklch(0 0 0 / 0.3));
+}
+.letter-envelope__heart svg { width: 1.15rem; height: 1.15rem; }
+
+/* Sealed: flap folded down over the letter, blue heart as the seal. */
+.letter-envelope--sealed { display: block; flex: 0 0 auto; width: 5.5rem; height: 3.6rem; }
+.letter-envelope--sealed .letter-envelope__body {
+  position: absolute; inset: 0; border: 2px solid var(--gold); border-radius: 0.6rem;
+  background: color-mix(in oklab, var(--gold) 18%, var(--parchment));
+  box-shadow: 0 6px 14px -8px oklch(0 0 0 / 0.5);
+}
+.letter-envelope--sealed .letter-envelope__flap {
+  position: absolute; left: 5px; right: 5px; top: 3px; height: 1.95rem;
+  background: var(--gold); clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.letter-envelope--sealed .letter-envelope__flap::after {
+  content: ""; position: absolute; inset: 2px;
+  background: color-mix(in oklab, var(--gold) 40%, var(--parchment));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.letter-envelope--sealed .letter-envelope__heart { top: 1.3rem; }
+
+/* Open: flap lifted behind the letter, pocket holding the sheet from the front. */
+.letter-envelope--open { margin-block: 2.4rem 1.4rem; }
+.letter-envelope--open .letter-envelope__flap {
+  position: absolute; left: -4px; right: -4px; top: -2.05rem; height: 2.25rem; z-index: 0;
+  background: var(--gold); clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+.letter-envelope--open .letter-envelope__flap::after {
+  content: ""; position: absolute; inset: 2px;
+  background: color-mix(in oklab, var(--gold) 34%, var(--parchment));
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+.letter-envelope__sheet {
+  position: relative; z-index: 1;
+  border: 2px solid var(--gold); border-radius: 0.7rem; background: var(--parchment);
+  box-shadow: 0 14px 30px -18px oklch(0 0 0 / 0.55);
+  padding: 1.15rem 1.15rem 2.6rem;
+}
+.letter-envelope__sheet p { font-size: 1.05rem; line-height: 1.7; }
+.letter-envelope--open .letter-envelope__pocket {
+  position: absolute; left: -4px; right: -4px; bottom: -6px; height: 2.4rem; z-index: 2;
+  background: var(--gold);
+  clip-path: polygon(0 0.85rem, 50% 0, 100% 0.85rem, 100% 100%, 0 100%);
+}
+.letter-envelope--open .letter-envelope__pocket::after {
+  content: ""; position: absolute; inset: 2px;
+  background: color-mix(in oklab, var(--gold) 28%, var(--parchment));
+  clip-path: polygon(0 0.8rem, 50% 0, 100% 0.8rem, 100% 100%, 0 100%);
+}
+.letter-envelope--open .letter-envelope__heart { top: -1.15rem; }
+
+/* The aside Nancy slipped into the letter gets its own little note. */
+.letter-aside {
+  margin-block: 1.15rem; max-width: 26rem; padding: 0.6rem 0.85rem;
+  background: color-mix(in oklab, var(--blush) 32%, var(--parchment));
+  border: 1px dashed var(--blush-deep); border-radius: 0.55rem;
+  font-weight: 700; transform: rotate(-0.6deg);
+}
+.letter-signature {
+  margin-block-start: 1.15rem; text-align: right;
+  font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.2; color: var(--blush-deep);
+}
+.letter-dedication { display: flex; align-items: center; gap: 0.9rem; margin-block: 0.15rem 0.9rem; }
+.letter-dedication__text {
+  font-size: clamp(1.4rem, 5.5vw, 1.95rem); line-height: 1.25; color: var(--blush-deep);
+  overflow-wrap: anywhere;
+}
+.letter-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.letter-heading h2 { flex: 1 1 auto; }
+/* Same 96×96 sprite crop as .route-courier-sprite: visible 39×46 at x31, y24. */
+.letter-courier {
+  position: relative; flex: 0 0 auto; display: block; overflow: hidden; pointer-events: none;
+  width: clamp(2.6rem, 11vw, 3.4rem); aspect-ratio: 39 / 46;
+}
+.letter-courier img {
+  position: absolute; width: 246.153846%; height: auto; max-width: none;
+  left: -79.487179%; top: -52.173913%; object-fit: initial; image-rendering: pixelated;
+}
+.letter-footer { display: grid; gap: 0.5rem; }
+@media (max-width: 767px) {
+  .letter-footer {
+    position: sticky; bottom: 0; z-index: 4; margin-block-start: 0.9rem;
+    padding-block-start: 0.6rem;
+    background: color-mix(in oklab, var(--parchment) 95%, transparent);
+    border-block-start: 1px dashed color-mix(in oklab, var(--blush-deep) 45%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .letter-aside { transform: none; } }
