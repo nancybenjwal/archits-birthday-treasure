@@ -89,7 +89,7 @@ export function ChapterTwo({ p, update, onBack, onVoyage, voyageOpen, onRestart,
             <SealedEnvelope />
             <p className="font-hand letter-dedication__text">{C.dedication}</p>
           </div>
-          <h2 className="font-display text-3xl">{C.title}</h2>
+          <h2 className="font-display text-3xl text-balance">{C.title}</h2>
           <p className="mt-4 whitespace-pre-line leading-relaxed">{C.opening}</p>
           <div className="letter-footer mt-5">
             <Button className="w-full" onClick={() => update((x) => ({ ...x, started: true, screen: "desk" }))}>{C.start}</Button>
@@ -99,7 +99,7 @@ export function ChapterTwo({ p, update, onBack, onVoyage, voyageOpen, onRestart,
         </> : p.screen === "success" ? <>
           <div className="route-celebration" role="img" aria-label="Hearts celebrating the delivery">💛 ♥ 💛</div>
           <div className="letter-heading">
-            <h2 className="font-display text-3xl">{C.successHeading}</h2>
+            <h2 className="font-display text-3xl text-balance">{C.successHeading}</h2>
             {C.courier.image && <span className="letter-courier" role="img" aria-label={C.courier.alt}><img src={C.courier.image} alt="" /></span>}
           </div>
           <p role="status" className="mt-2 font-semibold text-success">{C.delivered}</p>

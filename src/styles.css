@@ -391,7 +391,7 @@
   .letter-footer {
     position: sticky; bottom: 0; z-index: 4; margin-block-start: 0.9rem;
     padding-block-start: 0.6rem;
-    background: color-mix(in oklab, var(--parchment) 95%, transparent);
+    background: var(--parchment);
     border-block-start: 1px dashed color-mix(in oklab, var(--blush-deep) 45%, transparent);
   }
 }
