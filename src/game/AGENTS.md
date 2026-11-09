@@ -1,8 +1,12 @@
 # Adventure structure
 - ChapterTwo renders under Game's existing music hook and receives its accessible Modal; chapter navigation must not mount a second music player.
 - Chapter 2 data is nested in the existing progress record and restored with defaults independently of Chapter 1, preserving legacy saves.
-- The delivery puzzle operates on constrained data, never evaluated JavaScript; only birthdayStop can change.
-- Chapter 2 is playable after the complete Chapter 1 ending, with desk clues, progressive hints, debugging, fragment II and rereadable completion. Chapter 3 and the video finale remain locked. Kitchen is a fictional destination, not a physical search.
+- Chapter 2 is the verified 4×4 route puzzle: five swappable/rotatable pieces (two straights, three corners); collect at D1, activate A3, pass C4, deliver to D4. Board/rules live in routePuzzle.ts; no arbitrary code execution.
+- Chapter 2 is playable after the complete Chapter 1 ending, with desk clues, progressive hints, route animation, fragment II and rereadable completion. Chapter 3 and the video finale remain locked. The inbox and entire mission are on-screen; no kitchen search.
 - Chapter-specific confirmed restarts preserve the other chapter and audio preferences; restarting Chapter 1 relocks retained Chapter 2 until its full ending is earned again. Entire-adventure restart is secondary. Use fresh reset factories and validated restoration under the existing storage key.
 - Both Chapter 2 Back and Voyage return to Chapter 1's room. Voyage always opens the map; completion opens that map after closing its card. Clear stale panels on chapter switches and keep one modal visible. The current Chapter 2 map entry returns to the desk.
-- Locked finale UI reveals no sender names or media. Desk discovery pulses disappear after visits/solving and respect reduced motion; selected code lines indicate selection, not correctness.
+- Locked finale UI reveals no sender names or media. Desk discovery pulses disappear after visits/solving and respect reduced motion; tile selection indicates editing, not correctness.
+
+- routeVersion 1 stores the five paths, preserving edits across close/refresh. Unfinished legacy code-puzzle saves get the starting board and fresh route hints; solved/completed saves retain earned rewards and access. Runs reset envelope/switch only; Stop/Close cancel pending animation without awarding. Reduced motion uses brief step highlights. Nancy’s supplied Pikachu sprite is imported locally from src/assets/pikachu-courier.png via content.ts.
+
+- Route presentation uses three short Hinglish steps plus native expandable “Kaise khelein?” rules. Landmark icons expose envelope/switch/gate state; fixed locks, numbered editable tiles, double selection outlines and failure crosses supplement colour. Pickup/switch highlights and success hearts disable animation under reduced motion. The supplied 96×96 PNG is unchanged: CSS frames its visible 39×46 area (x31, y24), uses pixelated rendering, and prevents pointer interception. Keep the A3 lightning marker and route geometry unchanged.

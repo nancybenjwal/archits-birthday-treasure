@@ -5,6 +5,7 @@
 import livingRoom from "@/assets/living-room.jpg";
 import crewFigures from "@/assets/crew-figures.png";
 import codingCorner from "@/assets/coding-corner.jpg";
+import pikachuCourier from "@/assets/pikachu-courier.png";
 
 export const images = { livingRoom, crewFigures };
 
@@ -184,39 +185,51 @@ export const chapterComplete = {
 
 export const chapters = [
   { id: 1, name: "Chapter 1: The Missing Treasure", locked: false },
-  { id: 2, name: "Pumba ka Coding Corner 💙", locked: true },
+  { id: 2, name: "Pikachu ki special delivery 💛", locked: true },
   { id: 3, name: "The next part of your voyage", locked: true },
 ];
 
 export const chapterTwo = {
-  title: "Pumba ka Coding Corner 💙",
+  title: "Pikachu ki special delivery 💛",
   enter: "Agla adventure, Baby? 💙",
   resume: "Desk pe wapas 💙",
   finishButton: "Chapter complete karein 💙",
   mapButton: "Apna map dekhein 💙",
-  selected: "Selected",
   image: codingCorner,
-  opening: "Welcome to your territory, mere clever baby. 😏💙\nYahan tum code likhte ho, games khelte ho aur apne naye-naye ideas ko life dete ho. Aaj tumhari Goomba ne tumhare liye ek chhota sa bug chhupaya hai.\nDekhein, mere engineer sahab ise pakad paate hain ya nahi.",
-  start: "Bug dhoondhein, baby? 💙",
-  puzzleTitle: "Goomba ka birthday delivery bug",
-  mission: "Birthday delivery kitchen mein chahiye, par program sofa pe bhej raha hai. Kaunsi line mein bug hai?",
-  destinations: ["desk", "kitchen", "sofa"],
-  lines: ['const destinations = ["desk", "kitchen", "sofa"];', 'const birthdayStop = 2;', 'const destination = destinations[birthdayStop];'],
+  opening: "Baby, meri chit tumhare inbox tak pahunchaani hai. 💛 Raasta jodo, chit uthao aur switch se gate kholo. Pikachu ready hai—ab tumhari baari! 😉",
+  start: "Raasta banayein, baby? 💛",
+  puzzleTitle: "Pikachu ki special delivery 💛",
+  run: "Chalo, Pikachu! ⚡",
+  mission: "Baby, meri chit tumhare inbox tak pahunchaani hai. 💛 Raasta jodo, chit uthao aur switch se gate kholo. Pikachu ready hai—ab tumhari baari! 😉",
+  steps: ["Numbered tiles ko rotate ya swap karke raasta jodo.", "Pehle chit collect karo, phir switch se gate kholo.", "‘Chalo, Pikachu!’ dabao aur delivery dekho. 💛"],
+  reassurance: "Sirf numbered tiles badlenge; fixed raaste wahi rahenge. Galat attempt ke baad bhi tumhara arrangement safe hai. 💛",
+  rules: [
+    "Tap a numbered tile to select it. Rotate 90° or choose Swap, then another tile. Two straights and three corners stay on the board.",
+    "Start A1 → east. Follow connected edges; enter one end, leave the other. Fixed paths stay put. No diagonals or steering.",
+    "D1 collects the envelope; A3 opens the gate for this run. C4 blocks you until then. Deliver to D4 with the envelope.",
+    "Run resets envelope/switch status, not your tiles. Stop or Close keeps your arrangement. No timer or penalties.",
+  ],
+  courier: { image: pikachuCourier, alt: "Pikachu, Goomba’s birthday courier" },
+  failures: {
+    connection: "Yahan raasta connect nahi ho raha, Pumba. Is tile ki entry aur exit dekho. 💛",
+    blocked: "Idhar raasta khatam, baby—wall ya board ka edge hai. Arrangement wahi hai; aaram se correct karo. 💛",
+    gate: "Baby, gate abhi locked hai. Switch tak pahunche bina shortcut nahi chalega. 😏💛",
+    loop: "Baby, hum isi jagah phir aa gaye. Route ko inbox ki taraf le chalo. 💛",
+    missing: "Inbox mil gaya, par delivery adhoori hai. Envelope aur switch dono check karo, baby. 💛",
+  },
   clues: [
-    { id: "keyboard", label: "Keyboard note", text: "Is program mein positions zero se count hoti hain. Pehli position 0 hai, phir 1, phir 2.", pos: [22, 48, 26, 11] },
-    { id: "duck", label: "Rubber duck", text: "Pumba, pehle mujhe samjhao—program ko karna kya tha, aur kar kya raha hai? 🦆", pos: [13, 49, 6, 10] },
-    { id: "note", label: "Nancy’s sticky note", text: "Delivery kitchen mein chahiye, baby. Sofa pe baith ke sirf wait mat karna. 😂💙", pos: [59, 46, 7, 7] },
+    { id: "keyboard", label: "Keyboard note", text: "Har tile ki do openings hain. Dono neighbouring edges connect honi chahiye. Numbered tiles rotate aur swap kar sakte ho; baaki paths fixed hain.", pos: [22, 48, 26, 11] },
+    { id: "duck", label: "Rubber duck", text: "Pumba, inbox se peeche ki taraf route trace karke dekho. Gate se pehle switch tak pahunchna zaroori hai. 🦆", pos: [13, 49, 6, 10] },
+    { id: "note", label: "Nancy’s sticky note", text: "D1 par meri sealed chit collect hogi. A3 ka switch gate kholta hai; phir C4 se D4 inbox tak delivery karna, baby. 💛", pos: [59, 46, 7, 7] },
   ],
-  monitor: { label: "Monitor: delivery bug", pos: [10, 12, 29, 29] },
+  monitor: { label: "Monitor: route puzzle", pos: [10, 12, 29, 29] },
   hints: [
-    "Delivery kitchen mein chahiye. Program abhi sofa choose kar raha hai—destination choose karne wala number dekho.",
-    "Array ki pehli position 0 hoti hai. Kitchen list mein doosra destination hai.",
-    "Line 2 select karo aur birthdayStop ko 1 karo. Phir program run karke dekho. 💙",
+    "Baby, gate tak pahunchna aur delivery complete karna alag baat hai. Switch tak jaane ka raasta pehle socho. 💛",
+    "Envelope ke baad seedha neeche jaoge toh gate jaldi aa jayega. D2 se left mudkar A3 wale switch tak pahunchna hai.",
+    "② aur ③ ki pieces swap karo. ① aur ② horizontal rakho; ③ aur ④ north–west corners honge. Ab ⑤ ko inbox se connect karo. 💛",
   ],
-  selectLine: "Baby, pehle woh line select karo jiska value badalna hai.",
-  wrongLine: "Yeh line sahi hai, baby. List aur lookup ko chhodo; birthdayStop wala number investigate karo. 💙",
-  wrong: "Abhi kitchen nahi pahuncha, Gappa. Keyboard ka note ek baar dekho. 💙",
-  successHeading: "Bug pakad liya, mere clever Bubu! 💙",
+  successHeading: "Chit pahunch gayi, mere clever Pumba! 💛",
+  delivered: "Pikachu ko raasta mil gaya… ab Goomba ki baat bhi sun lo.",
   success: "Mujhe tumhari yeh baat bohot pyaari lagti hai—koi problem aaye toh tum usse samajhne mein lag jaate ho. Aur kabhi-kabhi apne ideas mein itne kho jaate ho ki Goomba ko bolna padta hai: baby, meri taraf bhi dekh lo. 😂\nAaj ka yeh chhota sa challenge sirf tumhare liye tha.",
   reward: "Map fragment II",
   complete: "Chapter 2 complete 💙",

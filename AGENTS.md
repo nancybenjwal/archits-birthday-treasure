@@ -121,7 +121,22 @@ games, and challenging problem-solving.
   changes/dialogue close, and progress persistence before the audio change.
 - The game can continue in memory when browser storage is unavailable;
   unsupported sound effects do not block exploration.
-- Chapter 2 works; see src/game/AGENTS.md. Finale stays locked.
+- Chapter 2 uses “Pikachu ki special delivery 💛”: the verified 4×4 route
+  board has five swappable/rotatable tiles, envelope D1, switch A3, gate C4
+  and on-screen inbox D4. Two straights and three corners give exactly one
+  solution among 2,560 visually distinct configurations (exhaustively tested).
+  Runs animate route/failure location; Stop and Close retain the arrangement.
+  routeVersion 1 saves the board, migrates unfinished legacy code puzzles and
+  preserves solved/completed rewards. Legacy code hints reset for the new puzzle.
+  The courier uses Nancy’s supplied transparent src/assets/pikachu-courier.png.
+  Its transparent padding is framed in CSS, with crisp pixel edges and no tap
+  interception. The switch keeps its lightning marker; no physical search is involved.
+  Presentation uses three short steps and keyboard-accessible expandable help;
+  landmark states, fixed locks, double selection outlines and failure crosses
+  supplement colour. Pickup/switch highlights and success hearts respect reduced
+  motion. No implementation notes appear in gameplay. The original PNG pixels
+  and transparency are preserved; source image configuration lives in content.ts.
+  See src/game/AGENTS.md. Chapter 3 and the finale stay locked.
 - Restarts are explicitly confirmed: Chapter 1 resets only its own progress
   and temporarily relocks retained Chapter 2 progress; Chapter 2 resets only
   its own progress; the secondary entire-adventure action resets both.
@@ -134,7 +149,7 @@ games, and challenging problem-solving.
   Chapter 2 success leads to completion, whose map button opens Voyage with
   only one dialog visible. Chapter switches retain the single music player.
 - Unvisited desk clues and the unsolved monitor have discovery highlights,
-  respecting reduced motion. Code selection is neutral until Run program.
+  respecting reduced motion. Route tile selection indicates editing only.
   The locked finale shows only “Ek surprise abhi baaki hai… 🔒💙”, without
   sender names or media. Chapter 3 and the finale remain unavailable.
 - Treat the current code as authoritative; update this checkpoint

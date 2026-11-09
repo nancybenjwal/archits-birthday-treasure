@@ -221,3 +221,81 @@
   .hotspot-pulse { animation: none; box-shadow: none; outline-color: color-mix(in oklab, var(--gold) 45%, transparent); }
   .hotspot { transition: none; }
 }
+
+/* Chapter 2 only: shared scene and Chapter 1 layouts remain unchanged. */
+.game-dialog:has(.route-workspace) { max-width: 52rem; }
+.route-workspace { display: grid; gap: 1rem; }
+.route-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 22rem; margin-inline: auto; }
+.route-cell { position: relative; aspect-ratio: 1; min-width: 0; border: 2px solid var(--ink); border-radius: 0.5rem; background: var(--parchment); color: var(--ink); }
+.route-movable { background: color-mix(in oklab, var(--gold) 30%, var(--parchment)); cursor: pointer; }
+.route-cell[aria-pressed="true"] { outline: 3px solid var(--blush-deep); outline-offset: 0; }
+.route-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.route-fixed { border-style: dashed; }
+.route-wall { background: var(--ink); color: var(--parchment); }
+.route-path { width: 100%; height: 100%; position: absolute; inset: 0; stroke: var(--ink); stroke-width: 12; }
+.route-coordinate { position: absolute; left: 3px; top: 1px; font-size: 0.65rem; background: var(--parchment); color: var(--ink); z-index: 1; }
+.route-feature { position: absolute; bottom: 1px; left: 0; right: 0; font-size: 0.65rem; font-weight: bold; text-align: center; background: var(--parchment); color: var(--ink); z-index: 1; }
+.route-visited { box-shadow: inset 0 0 0 3px var(--gold); }
+.route-current { outline: 3px solid var(--gold); outline-offset: 0; }
+.route-failed { outline-color: var(--destructive); }
+.route-courier { position: absolute; inset: 24%; display: grid; place-items: center; background: #ffdc38; color: #202020; border: 2px solid #202020; border-radius: 50%; z-index: 2; font-size: 1rem; }
+.route-courier img { width: 100%; height: 100%; object-fit: contain; }
+.route-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.route-actions button { height: auto; min-height: 44px; white-space: normal; }
+@media (min-width: 640px) { .route-workspace { grid-template-columns: minmax(16rem, 1fr) 1fr; align-items: start; } }
+
+/* Scrapbook polish for the route board; no changes to its paths or rules. */
+.route-board { gap: 0; padding: 5px; background: color-mix(in oklab, var(--blush) 30%, var(--parchment)); border: 2px solid var(--gold); border-radius: 1rem; }
+.route-cell { border-width: 1px; border-radius: 0.4rem; }
+.route-path { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }
+.route-coordinate { font-size: 0.7rem; line-height: 1.2; padding: 1px 2px; border-radius: 3px; }
+.route-cell[aria-pressed="true"] { outline: 4px double var(--blush-deep); outline-offset: -4px; z-index: 3; }
+.route-feature { border-radius: 0 0 0.3rem 0.3rem; }
+.route-landmark { position: absolute; right: 3px; top: 4px; width: clamp(22px, 5vw, 29px); height: clamp(22px, 5vw, 29px); display: grid; place-items: center; color: var(--ink); background: var(--parchment); border-radius: 7px; z-index: 2; }
+.route-landmark svg { width: 90%; height: 90%; stroke-width: 2.2; }
+.route-gate-closed { right: 18%; top: 26%; width: 44%; height: 44%; background: var(--parchment); border: 2px solid var(--ink); border-radius: 4px; }
+.route-switch-on { background: #ffe477; box-shadow: 0 0 0 2px var(--gold); }
+.route-fixed-icon { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; }
+.route-error-mark { position: absolute; left: 24%; top: 24%; width: 52%; height: 52%; color: var(--destructive); background: var(--parchment); border-radius: 50%; z-index: 4; }
+.route-failed { outline: 3px dashed var(--destructive); outline-offset: -3px; }
+.route-courier { inset: auto -3px auto auto; top: -5px; width: 25px; height: 25px; font-size: 0.85rem; z-index: 5; }
+.route-steps li { display: flex; align-items: start; gap: 0.6rem; line-height: 1.5; }
+.route-step-number { display: grid; place-items: center; flex: 0 0 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: bold; }
+.route-help summary { min-height: 44px; display: list-item; padding-block: 0.6rem; }
+.route-help summary:focus-visible { outline: 2px solid var(--blush-deep); outline-offset: 3px; }
+.route-pop { animation: route-pop 0.45s ease-out; }
+.route-celebration { text-align: center; color: var(--blush-deep); font-size: 1.8rem; letter-spacing: 0.5rem; animation: route-hearts 0.65s ease-out both; }
+@keyframes route-pop { 50% { transform: scale(1.12); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 50%, transparent); } }
+@keyframes route-hearts { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .route-pop, .route-celebration { animation: none; } }
+.route-courier svg { width: 16px; height: 16px; fill: #202020; stroke: #202020; stroke-width: 1.5; }
+.route-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 6; }
+
+/* Supplied 96×96 sprite: alpha bounds x31–69, y24–69 (39×46).
+   Frame transparent padding without modifying the original PNG pixels. */
+.route-courier { pointer-events: none; }
+.route-courier.route-courier-sprite {
+  width: clamp(32px, 9vw, 39px);
+  height: auto;
+  aspect-ratio: 39 / 46;
+  top: -9px;
+  right: 26%;
+  display: block;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.route-courier-sprite img {
+  position: absolute;
+  width: 246.153846%; /* 96 / 39 */
+  height: auto;
+  max-width: none;
+  left: -79.487179%; /* -31 / 39 */
+  top: -52.173913%; /* -24 / 46 */
+  object-fit: initial;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.route-current .route-landmark { z-index: 6; }

@@ -1,3 +1,4 @@
+import { initialRoute, routeSolution } from "@/game/routePuzzle";
 import { describe, expect, it } from "vitest";
 import { createInitialProgress, restartAdventure, restartChapterOne, restartChapterTwo, restoreProgress } from "@/game/useProgress";
 import { createInitialChapterTwo, restoreChapterTwo } from "@/game/chapterTwo";
@@ -12,7 +13,7 @@ describe("Saved progress validation", () => {
   });
 
   it("preserves a valid two-chapter save and legacy Chapter 1 position", () => {
-    const valid = { ...earned(), activeChapter: 2, viewedScreen: "phrase", lastRewardScreen: "memory", chapterTwo: { ...createInitialChapterTwo(), started: true, screen: "puzzle", selectedLine: 1, birthdayStop: 0, visited: ["keyboard"], hintsUsed: 2 } };
+    const valid = { ...earned(), activeChapter: 2, viewedScreen: "phrase", lastRewardScreen: "memory", chapterTwo: { ...createInitialChapterTwo(), started: true, screen: "puzzle", board: [...routeSolution], visited: ["keyboard"], hintsUsed: 2 } };
     expect(restoreProgress(valid)).toEqual(valid);
     const legacy = restoreProgress({ started: true, visited: ["log"], clues: ["c-log"], inventory: ["Captain's log"], sound: true });
     expect(legacy).toMatchObject({ started: true, prologueComplete: true, visited: ["log"], clues: ["c-log"], inventory: ["Captain's log"], sound: true, activeChapter: 1, chapterTwo: createInitialChapterTwo() });
@@ -38,9 +39,9 @@ describe("Saved progress validation", () => {
   });
 
   it("validates Chapter 2 selections, booleans, clues, hints and earned fragments", () => {
-    expect(restoreChapterTwo({ screen: "complete", started: "yes", solved: false, complete: true, selectedLine: 3, birthdayStop: -1, hintsUsed: 9, visited: ["keyboard", "keyboard", "monitor", 1], inventory: [chapterTwo.reward] })).toEqual({ ...createInitialChapterTwo(), visited: ["keyboard"], hintsUsed: 3 });
-    expect(restoreChapterTwo({ solved: true, complete: true, started: false, screen: "complete", selectedLine: "1", birthdayStop: "1", inventory: ["junk", chapterTwo.reward, chapterTwo.reward] })).toMatchObject({ screen: "complete", solved: true, complete: true, started: true, selectedLine: null, birthdayStop: 2, inventory: [chapterTwo.reward] });
-    for (const value of [0, 1, 2]) expect(restoreChapterTwo({ selectedLine: value, birthdayStop: value })).toMatchObject({ selectedLine: value, birthdayStop: value });
+    expect(restoreChapterTwo({ screen: "complete", started: "yes", solved: false, complete: true, selectedLine: 3, birthdayStop: -1, hintsUsed: 9, routeVersion: 1, visited: ["keyboard", "keyboard", "monitor", 1], inventory: [chapterTwo.reward] })).toEqual({ ...createInitialChapterTwo(), visited: ["keyboard"], hintsUsed: 3 });
+    expect(restoreChapterTwo({ solved: true, complete: true, started: false, screen: "complete", selectedLine: "1", birthdayStop: "1", inventory: ["junk", chapterTwo.reward, chapterTwo.reward] })).toMatchObject({ screen: "complete", solved: true, complete: true, started: true, board: initialRoute(), inventory: [chapterTwo.reward] });
+    for (const board of [null, [], ["bad"], ["NE", "NE", "NE", "NE", "NE"]]) expect(restoreChapterTwo({ routeVersion: 1, board }).board).toEqual(initialRoute());
     expect(restoreChapterTwo({ screen: "success", solved: false }).screen).toBe("intro");
     expect(restoreChapterTwo({ solved: true, inventory: [] }).inventory).toEqual([chapterTwo.reward]);
     expect(restoreProgress({ solved: true, inventory: [rewardItem, rewardItem] }).inventory).toEqual([rewardItem]);

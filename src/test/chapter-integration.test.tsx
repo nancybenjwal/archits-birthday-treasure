@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { arrangeRoute, advanceRoute } from "./route-helpers";
 import { Game } from "@/game/Game";
 import { chapterTwo as C, crewMessages, intro, lockedFinale, phrase, prologue, restartActions as R, rewardFlow, rewardItem, tease } from "@/game/content";
 import { chapterTwoUnlocked, restoreChapterTwo } from "@/game/chapterTwo";
@@ -21,7 +22,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("Audio", vi.fn(function () { const audio = { play: vi.fn().mockResolvedValue(undefined), pause: vi.fn() }; audios.push(audio); return audio; }));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); audios.length = 0; });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); audios.length = 0; });
 
 describe("Chapter integration", () => {
   it("restarts Chapter 1 only, retaining but relocking Chapter 2 until the full ending is completed again", () => {
@@ -80,7 +81,7 @@ describe("Chapter integration", () => {
     click("← Chapter 1"); expect(saved().viewedScreen).toBe("room");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     click(/Voyage/); click(C.enter); expect(saved().chapterTwo).toEqual(two);
-    click("Monitor: delivery bug");
+    click(C.monitor.label);
     // Simulate Voyage while a persisted stage card is open: it must replace that card.
     fireEvent.click(screen.getByRole("button", { name: /Voyage/ }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
@@ -89,7 +90,7 @@ describe("Chapter integration", () => {
     expect(screen.queryByRole("button", { name: C.enter })).not.toBeInTheDocument();
     click("Chapter 1 mein wapas");
     expect(saved().viewedScreen).toBe("room"); expect(saved().chapterComplete).toBe(true);
-    expect(saved().chapterTwo.selectedLine).toBe(two.selectedLine);
+    expect(saved().chapterTwo.board).toEqual(two.board);
     expect(audios).toHaveLength(1); expect(audios[0]!.play).toHaveBeenCalledTimes(1); expect(audios[0]!.pause).not.toHaveBeenCalled();
   });
 
@@ -99,12 +100,10 @@ describe("Chapter integration", () => {
     click(C.clues[0]!.label); click("Close");
     expect(hotspot(C.clues[0]!.label)).not.toHaveClass("hotspot-pulse");
     expect(hotspot(C.monitor.label)).toHaveClass("hotspot-pulse");
-    click(C.monitor.label); click("Select line 1");
-    expect(screen.getByRole("button", { name: "Select line 1" })).toHaveTextContent(C.selected);
-    expect(screen.getByRole("button", { name: "Select line 1" })).not.toHaveTextContent("✓");
-    click("▶ Run program"); expect(saved().chapterTwo.solved).toBe(false);
-    expect(screen.getByRole("status")).toHaveTextContent(C.wrongLine);
-    click("Select line 2"); click("Set birthdayStop to 1"); click("▶ Run program");
+    click(C.monitor.label); vi.useFakeTimers();
+    click(C.run); advanceRoute(); expect(saved().chapterTwo.solved).toBe(false);
+    expect(screen.getByText(/gate abhi locked/)).toBeInTheDocument();
+    arrangeRoute(); click(C.run); advanceRoute(); vi.useRealTimers();
     expect(saved().chapterTwo.inventory).toEqual([C.reward]);
     expect(screen.queryByRole("button", { name: C.mapButton })).not.toBeInTheDocument();
     click(C.finishButton);
@@ -121,7 +120,7 @@ describe("Chapter integration", () => {
     click(C.monitor.label); click(C.finishButton); click("← Goomba ka note"); click("← Desk pe wapas");
     expect(saved().chapterTwo.inventory).toEqual([C.reward]);
     expect(saved().chapterTwo.visited).toEqual([C.clues[0]!.id]);
-  });
+  }, 15_000);
 
   it("reveals no finale sender names, previews or media in Voyage", () => {
     mount(ready()); click(/Voyage/);
