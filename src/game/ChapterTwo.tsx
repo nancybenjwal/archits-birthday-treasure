@@ -7,6 +7,11 @@ import { RoutePuzzle } from "./RoutePuzzle";
 import { OpenDeliveryLetter, SealedEnvelope } from "./LetterEnvelope";
 
 type DialogProps = { children: ReactNode; onClose: () => void; stage: string };
+// Nancy's letter, with the aside she slipped in lifted onto its own little note.
+const asideAt = C.success.indexOf(C.aside);
+const letterLead = asideAt < 0 ? C.success : C.success.slice(0, asideAt).replace(/\s+$/, "");
+const letterTail = asideAt < 0 ? "" : C.success.slice(asideAt + C.aside.length).replace(/^\s+/, "");
+
 export function ChapterTwo({ p, update, onBack, onVoyage, voyageOpen, onRestart, onRestartAdventure, controls, Dialog }: {
   p: ChapterTwoProgress;
   update: (f: (p: ChapterTwoProgress) => ChapterTwoProgress) => void;
@@ -80,19 +85,35 @@ export function ChapterTwo({ p, update, onBack, onVoyage, voyageOpen, onRestart,
         </> : clue ? <>
           <h2 className="font-display text-3xl">{clue.label}</h2><p className="mt-3">{clue.text}</p>
         </> : p.screen === "intro" ? <>
+          <div className="letter-dedication">
+            <SealedEnvelope />
+            <p className="font-hand letter-dedication__text">{C.dedication}</p>
+          </div>
           <h2 className="font-display text-3xl">{C.title}</h2>
           <p className="mt-4 whitespace-pre-line leading-relaxed">{C.opening}</p>
-          <Button className="mt-5 w-full" onClick={() => update((x) => ({ ...x, started: true, screen: "desk" }))}>{C.start}</Button>
+          <div className="letter-footer mt-5">
+            <Button className="w-full" onClick={() => update((x) => ({ ...x, started: true, screen: "desk" }))}>{C.start}</Button>
+          </div>
         </> : p.screen === "puzzle" ? <>
           <RoutePuzzle p={p} update={update} onBack={() => go("desk")} />
         </> : p.screen === "success" ? <>
           <div className="route-celebration" role="img" aria-label="Hearts celebrating the delivery">💛 ♥ 💛</div>
-          <h2 className="font-display text-3xl">{C.successHeading}</h2>
-          <p role="status" className="mt-3 font-semibold text-success">{C.delivered}</p>
-          <p className="mt-3 whitespace-pre-line leading-relaxed">{C.success}</p>
-          <p className="mt-4 font-semibold">🧩 {C.reward} added to inventory.</p>
-          <Button className="mt-4 w-full" onClick={() => update((x) => ({ ...x, complete: true, screen: "complete" }))}>{C.finishButton}</Button>
-          <Button variant="ghost" className="mt-2" onClick={() => go("desk")}>← Desk pe wapas</Button>
+          <div className="letter-heading">
+            <h2 className="font-display text-3xl">{C.successHeading}</h2>
+            {C.courier.image && <span className="letter-courier" role="img" aria-label={C.courier.alt}><img src={C.courier.image} alt="" /></span>}
+          </div>
+          <p role="status" className="mt-2 font-semibold text-success">{C.delivered}</p>
+          <OpenDeliveryLetter>
+            <p>{letterLead}</p>
+            <p className="letter-aside">{C.aside}</p>
+            {letterTail && <p>{letterTail}</p>}
+            <p className="font-hand letter-signature">{C.signature}</p>
+          </OpenDeliveryLetter>
+          <p className="font-semibold">🧩 {C.reward} added to inventory.</p>
+          <div className="letter-footer mt-4">
+            <Button className="w-full" onClick={() => update((x) => ({ ...x, complete: true, screen: "complete" }))}>{C.finishButton}</Button>
+            <Button variant="ghost" onClick={() => go("desk")}>← Desk pe wapas</Button>
+          </div>
         </> : p.screen === "complete" ? <>
           <h2 className="font-display text-3xl">{C.complete}</h2>
           <p className="mt-3 font-semibold">🧩 {C.reward}</p>
