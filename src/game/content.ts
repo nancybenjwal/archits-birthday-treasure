@@ -237,7 +237,7 @@ export const chapterTwo = {
   ],
   successHeading: "Chit pahunch gayi, mere clever Pumba! 💛",
   delivered: "Pikachu ko raasta mil gaya… ab Goomba ki baat bhi sun lo.",
-  success: "Mujhe tumhari yeh baat bohot pyaari lagti hai—koi problem aaye toh tum usse samajhne mein lag jaate ho. Aur kabhi-kabhi apne ideas mein itne kho jaate ho ki Goomba ko bolna padta hai: baby, meri taraf bhi dekh lo. 😂\nAaj ka yeh chhota sa challenge sirf tumhare liye tha.",
+  success: `Mujhe tumhari yeh baat bohot pyaari lagti hai—koi problem aaye toh tum usse samajhne mein lag jaate ho. Aur kabhi-kabhi apne ideas mein itne kho jaate ho ki Goomba ko bolna padta hai: ${deliveryAside}\nAaj ka yeh chhota sa challenge sirf tumhare liye tha.`,
   reward: "Map fragment II",
   complete: "Chapter 2 complete 💙",
   next: "Agla surprise abhi taiyaar ho raha hai 💙",
