@@ -189,8 +189,15 @@ export const chapters = [
   { id: 3, name: "The next part of your voyage", locked: true },
 ];
 
+// The playful aside Nancy slipped into her delivery letter. Kept as one
+// source so `success` below always carries her exact wording.
+const deliveryAside = "baby, meri taraf bhi dekh lo. 😂";
+
 export const chapterTwo = {
   title: "Pikachu ki special delivery 💛",
+  dedication: "Mere Pumba ke liye, ek chhoti si delivery 💛",
+  aside: deliveryAside,
+  signature: "Tumhari Goomba 💙",
   enter: "Agla adventure, Baby? 💙",
   resume: "Desk pe wapas 💙",
   finishButton: "Chapter complete karein 💙",
@@ -230,7 +237,7 @@ export const chapterTwo = {
   ],
   successHeading: "Chit pahunch gayi, mere clever Pumba! 💛",
   delivered: "Pikachu ko raasta mil gaya… ab Goomba ki baat bhi sun lo.",
-  success: "Mujhe tumhari yeh baat bohot pyaari lagti hai—koi problem aaye toh tum usse samajhne mein lag jaate ho. Aur kabhi-kabhi apne ideas mein itne kho jaate ho ki Goomba ko bolna padta hai: baby, meri taraf bhi dekh lo. 😂\nAaj ka yeh chhota sa challenge sirf tumhare liye tha.",
+  success: `Mujhe tumhari yeh baat bohot pyaari lagti hai—koi problem aaye toh tum usse samajhne mein lag jaate ho. Aur kabhi-kabhi apne ideas mein itne kho jaate ho ki Goomba ko bolna padta hai: ${deliveryAside}\nAaj ka yeh chhota sa challenge sirf tumhare liye tha.`,
   reward: "Map fragment II",
   complete: "Chapter 2 complete 💙",
   next: "Agla surprise abhi taiyaar ho raha hai 💙",
