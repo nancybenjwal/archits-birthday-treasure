@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Eye, RotateCcw, Undo2 } from "lucide-react";
 import { chapterThree as C } from "./content";
 import { finishLamps, restartDiyas, type ChapterThreeProgress } from "./chapterThree";
 import {
@@ -188,7 +189,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
           </Button>
         </div>
       </header>
-      <section className={`sangeet-card parchment ${p.stage === "melody" ? "sangeet-melody" : p.stage === "door" ? "sangeet-melody sangeet-opened" : ""}`}>
+      <section className={`sangeet-card parchment ${p.stage === "melody" ? "sangeet-melody" : p.stage === "door" ? "sangeet-melody sangeet-opened" : p.stage === "lamps" ? "diya-chamber" : ""}`}>
         <h2 ref={heading} tabIndex={-1} className={p.stage === "melody" ? "sr-only" : "font-display text-3xl"}>
           {p.stage === "melody"
             ? C.title
@@ -330,14 +331,22 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
         )}
         {p.stage === "lamps" && (
           <>
-            <p className="my-4">{C.rule}</p>
-            <p role="status">
-              {moves} {moves === 1 ? "move" : "moves"} left
-            </p>
-            <div className="sangeet-lamps">
+            <div className="diya-chamber-intro">
+              <p>{C.rule}</p>
+              <span className="diya-dedication">Tumhari Goomba ♡</span>
+            </div>
+            <div className="diya-chamber-stage">
+            <div className="diya-move-count" role="status">
+              <strong>{moves} {moves === 1 ? "move" : "moves"} left</strong>
+              <span className="diya-move-marks" aria-hidden="true">
+                {Array.from({length:4}, (_,i)=><span key={i} className={i < moves ? "available" : "used"}>✦</span>)}
+              </span>
+            </div>
+            <div className="sangeet-lamps diya-lamps">
               {p.lamps.lamps.map((on, i) => (
-                <button
+                <Button
                   key={i}
+                  variant="ghost"
                   disabled={done || spent}
                   aria-label={`Diya ${i + 1}: ${on ? "on" : "off"}`}
                   className={`${on ? "lit" : "unlit"} ${touched.includes(i) ? "sangeet-toggled" : ""} ${!spent && peek !== null && affected(peek).includes(i) ? "previewed" : ""}`}
@@ -350,13 +359,22 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
                   onClick={() => lampTap(i)}
                 >
                   <small>{i + 1}</small>
-                  <span aria-hidden>{on ? "🔥" : "◇"}</span>
-                  <span aria-hidden>🪔</span>
+                  <svg className="diya-art" viewBox="0 0 120 150" aria-hidden="true">
+                    <ellipse className="diya-shadow" cx="60" cy="132" rx="43" ry="7" />
+                    <path className="diya-flame" d="M60 12C58 36 39 47 44 66C48 86 76 86 79 65C82 47 66 37 60 12Z" />
+                    <path className="diya-flame-core" d="M60 47C58 59 51 65 53 73C56 83 68 81 69 72C70 63 63 58 60 47Z" />
+                    <path className="diya-wick" d="M61 92Q56 84 60 77" />
+                    <path className="diya-bowl" d="M16 96Q60 80 104 96Q95 128 60 128Q25 128 16 96Z" />
+                    <ellipse className="diya-rim" cx="60" cy="96" rx="44" ry="10" />
+                    <path className="diya-engraving" d="M31 111Q60 132 89 111M47 109L60 118L73 109" />
+                    <path className="diya-heart" d="M60 98C49 88 45 96 50 100L60 107L70 100C75 96 71 88 60 98Z" />
+                  </svg>
                   <b>{on ? "On" : "Off"}</b>
-                </button>
+                </Button>
               ))}
             </div>
-            <div className="sangeet-actions">
+            </div>
+            <div className="sangeet-actions diya-tools">
               <Button
                 variant="secondary"
                 disabled={spent}
@@ -366,7 +384,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
                   setPeek(null);
                 }}
               >
-                👀 Preview a move
+                <Eye aria-hidden="true" /> <span>👀 Preview a move</span>
               </Button>
               <Button
                 ref={undoButton}
@@ -377,26 +395,22 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
                   update((x) => ({ ...x, lamps: undo(x.lamps) }));
                 }}
               >
-                Undo
+                <Undo2 aria-hidden="true" /> Undo
               </Button>
               <Button variant="secondary" onClick={restart}>
-                {C.restartDiyas}
+                <RotateCcw aria-hidden="true" /> {C.restartDiyas}
               </Button>
             </div>
-            <p role="status">
+            <p role="status" className="diya-preview-note">
               {spent
                 ? C.exhausted
                 : peek === null
                   ? C.preview
-                  : `Tapping Diya ${peek + 1} would switch Diyas ${list} on or off. You still have ${moves} ${moves === 1 ? "move" : "moves"} left.`}
+                  : `Diya ${peek + 1} switches ${list} on or off. Preview is free.`}
             </p>
-            <details>
-              <summary tabIndex={0}>Need a hint? 💙</summary>
-              <p>{C.hint}</p>
-            </details>
             <Button
-              variant="secondary"
-              className="mt-4"
+              variant="ghost"
+              className="diya-back"
               onClick={() => {
                 setPeek(null);
                 setTouched([]);

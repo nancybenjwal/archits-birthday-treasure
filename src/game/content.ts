@@ -305,7 +305,7 @@ export const chapterThree = {
  successHeading: 'Saare diyas on ho gaye! 💙',
  rule: 'Can you light all six diyas in four moves, Pumba? 💙 When you tap a diya, it and the diyas directly beside it switch on or off.',
  hint: 'Pehle left wala diya dekh, bubu. Kaunse taps se woh on hoga?',
- preview: 'Turn on preview, then tap a diya to see which ones would change. Previewing is free.',
+ preview: 'Preview on: tap a diya to see what changes. No moves used.',
  exhausted: 'Four moves used. Undo your last move or restart the diyas. 💛',
  success: 'Pehle meri birthday tune bajayi, phir saare diyas bhi on kar diye. Ab toh surprise banta hai, Pumba. 💙',
  reward: 'Map fragment III',

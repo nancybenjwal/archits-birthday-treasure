@@ -634,3 +634,53 @@ fieldset:disabled button, fieldset:disabled input { cursor: default; }
 @media(min-width:900px){.melody-stage{align-items:start}.melody-stage>.melody-clues{margin-top:1.5rem}}
 @media(max-width:767px){.sangeet-opened{padding:1.5rem 1rem}.opened-door-layout{grid-template-columns:minmax(0,1fr);gap:.5rem}.opened-door-invitation .melody-note{max-width:30rem;margin:.5rem auto 1rem}}
 @media(prefers-reduced-motion:reduce){.sangeet-opened{animation:none}.melody-door.open .melody-door-panels span{transition:none}}
+
+/* Only the playable diya chamber; melody, invitation and endings are unchanged. */
+:root {
+  --chamber-night: oklch(0.22 0.055 245);
+  --chamber-wall: oklch(0.32 0.065 245);
+  --diya-brass: oklch(0.62 0.12 75);
+  --diya-flame: oklch(0.83 0.16 70);
+  --diya-core: oklch(0.98 0.06 95);
+  --chamber-shadow: oklch(0.12 0.03 245 / 0.65);
+  --diya-halo: color-mix(in oklab, var(--gold) 24%, transparent);
+  --chamber-edge: color-mix(in oklab, var(--gold) 45%, transparent);
+}
+.diya-chamber{position:relative;max-width:68rem;padding:2rem 2.5rem 1.25rem;background:radial-gradient(ellipse at 50% 70%,var(--chamber-wall),var(--chamber-night) 75%);color:var(--foreground);border:1px solid var(--chamber-edge);border-radius:8px;box-shadow:0 16px 40px var(--chamber-shadow),inset 0 0 0 6px var(--chamber-night),inset 0 0 0 7px var(--chamber-edge)}
+.diya-chamber::before{content:"✧ · ♡ · ✦ · ♡ · ✧";display:block;text-align:center;font-size:.9rem;color:var(--gold);opacity:.65;margin-bottom:.6rem;pointer-events:none}
+.diya-chamber>h2{text-align:center;color:var(--gold);font-size:2rem;line-height:1.2}
+.diya-chamber-intro{max-width:42rem;margin:.8rem auto 1rem;text-align:center;line-height:1.6;font-size:1rem}
+.diya-dedication{display:block;margin-top:.3rem;font-family:var(--font-hand);font-size:1.6rem;color:var(--blush)}
+.diya-chamber-stage{position:relative;padding:.8rem 0 1.4rem;border-block:1px solid var(--chamber-edge)}
+.diya-move-count{display:flex;align-items:center;justify-content:center;gap:1rem;color:var(--gold);font-size:1.1rem}
+.diya-move-marks{display:flex;gap:.35rem;font-size:1rem}
+.diya-move-marks .used{color:var(--foreground);opacity:.2}
+.diya-chamber .diya-lamps{gap:.8rem;margin:1.1rem 0 0;align-items:end}
+.diya-chamber .diya-lamps button{position:relative;isolation:isolate;min-height:218px;padding:.75rem .3rem;background:transparent;color:var(--foreground);border:1px solid var(--chamber-edge);border-radius:70px 70px 8px 8px;gap:.25rem;box-shadow:none;transition:background .2s,border-color .2s}
+.diya-chamber .diya-lamps button small{color:var(--gold);font-size:.875rem}
+.diya-chamber .diya-lamps button b{font-size:.85rem;line-height:1.2}
+.diya-chamber .diya-lamps button.lit{background:radial-gradient(ellipse at 50% 60%,var(--diya-halo),transparent 72%);border-color:var(--gold)}
+.diya-chamber .diya-lamps button.unlit{border-style:dashed}
+.diya-chamber .diya-lamps button:hover:not(:disabled){background-color:color-mix(in oklab,var(--gold) 7%,transparent)}
+.diya-chamber .diya-lamps .diya-art{display:block;width:100%;max-width:126px;height:150px;flex-shrink:0;overflow:visible}
+.diya-shadow{fill:var(--chamber-shadow)}
+.diya-flame{fill:var(--diya-flame);filter:drop-shadow(0 0 10px var(--gold))}
+.diya-flame-core{fill:var(--diya-core)}
+.diya-wick{fill:none;stroke:var(--diya-brass);stroke-width:4;stroke-linecap:round}
+.diya-bowl{fill:var(--diya-brass);stroke:var(--gold);stroke-width:2}
+.diya-rim{fill:var(--gold);stroke:var(--diya-core);stroke-width:1}
+.diya-engraving{fill:none;stroke:var(--diya-core);stroke-width:1.5}
+.diya-heart{fill:var(--blush-deep)}
+.unlit .diya-flame,.unlit .diya-flame-core{opacity:0}
+.unlit .diya-bowl{fill:var(--chamber-wall);stroke:var(--diya-brass)}
+.unlit .diya-rim{fill:var(--diya-brass);stroke:var(--gold)}
+.unlit .diya-engraving{stroke:var(--diya-brass)}
+.diya-chamber .diya-tools{justify-content:center;margin:1.2rem 0 .75rem;gap:.65rem}
+.diya-chamber .diya-tools button{background:var(--chamber-night);color:var(--foreground);border:1px solid var(--chamber-edge);border-radius:6px;box-shadow:none;padding:.6rem 1rem}
+.diya-chamber .diya-tools button[aria-pressed=true]{background:var(--secondary);outline:2px solid var(--blush);outline-offset:2px}
+.diya-chamber button:focus-visible,.diya-chamber .diya-lamps .previewed{outline:2px dashed var(--blush);outline-offset:4px}
+.diya-chamber .diya-lamps .sangeet-toggled{box-shadow:0 0 18px var(--diya-halo)}
+.diya-preview-note{min-height:3em;text-align:center;font-size:.9rem;line-height:1.5;max-width:38rem;margin:auto;color:var(--foreground)}
+.diya-chamber .diya-back{color:var(--gold);padding-left:0;margin-top:.4rem;background:transparent}
+@media(max-width:767px){.diya-chamber{padding:1.3rem 1rem 1rem}.diya-chamber>h2{font-size:1.75rem}.diya-chamber .diya-lamps{grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.diya-chamber .diya-lamps button{min-height:177px}.diya-chamber .diya-lamps .diya-art{height:116px;max-width:100px}.diya-chamber-intro{font-size:.95rem}.diya-chamber .diya-tools{gap:.5rem}.diya-chamber .diya-tools button{padding:.6rem .75rem;font-size:.85rem}.diya-preview-note{min-height:4.5em}}
+@media(prefers-reduced-motion:reduce){.diya-chamber .diya-lamps button{transition:none;animation:none}}
