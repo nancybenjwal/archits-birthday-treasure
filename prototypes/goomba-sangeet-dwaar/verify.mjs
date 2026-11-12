@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {symbols,clues,checks,permutations,wins,place} from './engine.mjs';
+const all=permutations(symbols.map(s=>s.id));
+const original=[...checks.slice(0,3),a=>a.indexOf('diya')<a.indexOf('bansuri')];
+const originalCount=all.filter(a=>original.every(c=>c(a))).length;
+const solutions=all.filter(wins);
+const removalCounts=checks.map((_,i)=>all.filter(a=>checks.every((c,j)=>i===j||c(a))).length);
+assert.equal(all.length,120);assert.equal(originalCount,3);assert.equal(solutions.length,1);assert(removalCounts.every(n=>n>1));
+assert(!wins(symbols.map(s=>s.id)));assert(!wins([null,null,null,null,null]));
+assert.deepEqual(place(['diya','chand',null,null,null],'diya',1),['chand','diya',null,null,null]);
+const names=a=>a.map(id=>symbols.find(s=>s.id===id).label).join(' → ');
+await writeFile(new URL('SPOILERS.md',import.meta.url),`# SPOILERS — Goomba ka Sangeet Dwaar\n\nDo not open before playtesting.\n\n## Verified clues\n${clues.map((c,i)=>`${i+1}. ${c}`).join('\n')}\n\n## Answer\n${names(solutions[0])}\n\n## Proof and reasoning\nAll 120 permutations were enumerated with the same checks used by Run. Exactly one passes. Removing clues 1–4 permits ${removalCounts.join(', ')} arrangements respectively: none is redundant.\n\nThe originally supplied clues allow 3 solutions, with no redundant clue. The fourth clue was changed from diya-before-bansuri to diya-before-chand.\n\nDiya precedes chand, which precedes damru, so damru cannot occupy slot 1 or 2. Bansuri must have room immediately after it for mor pankh. If damru were slot 3, bansuri would need slot 1 or 5: slot 1 leaves insufficient places before damru for diya and chand, and slot 5 leaves no room for mor pankh. Damru in slot 4 forces bansuri into slot 2, again leaving insufficient earlier places for diya and chand. Damru therefore occupies slot 5; bansuri is slot 3, mor pankh slot 4, leaving diya then chand in slots 1 and 2.\n\nRun: node prototypes/goomba-sangeet-dwaar/verify.mjs\n`);
+console.log('PASS: 120 permutations; original clues allow 3; revised clues allow exactly 1; all four necessary. Placement/swap and invalid answers pass. Solution only in SPOILERS.md.');

@@ -1,12 +1,14 @@
+import {chapterThreeUnlocked,createInitialChapterThree,restoreChapterThree,type ChapterThreeProgress} from './chapterThree';
 import { useEffect, useState } from "react";
 import { hints, hotspots, rewardItem, solution, symbols, tease, type SymbolId } from "./content";
 import { isAdventureView, isEarnedRewardView, viewedScreen, type AdventureView, type RewardView } from "./navigation";
-import { chapterTwoUnlocked, createInitialChapterTwo, restoreChapterTwo, type ChapterTwoProgress } from "./chapterTwo";
+import { chapterTwoUnlocked, createInitialChapterTwo, restoreChapterTwo, serializeChapterTwo, type ChapterTwoProgress } from "./chapterTwo";
 
 import { boolean, hintCount, recognizedItems, record } from "./savedData";
 
 export type Progress = {
-  activeChapter: 1 | 2;
+  activeChapter: 1 | 2 | 3;
+  chapterThree: ChapterThreeProgress;
   chapterTwo: ChapterTwoProgress;
   viewedScreen: AdventureView | null;
   lastRewardScreen: RewardView | null;
@@ -28,7 +30,7 @@ export type Progress = {
 const KEY = "pumba-progress-v1";
 export function createInitialProgress(): Progress {
   return {
-    activeChapter: 1, chapterTwo: createInitialChapterTwo(), viewedScreen: null,
+    activeChapter: 1, chapterThree: createInitialChapterThree(), chapterTwo: createInitialChapterTwo(), viewedScreen: null,
     lastRewardScreen: null, prologueComplete: false, started: false,
     visited: [], clues: [], inventory: [], hintsUsed: 0,
     slots: [null, null, null, null], solved: false, sound: false,
@@ -68,12 +70,13 @@ export function restoreProgress(saved: unknown): Progress {
   p.viewedScreen = isAdventureView(data['viewedScreen']) ? data['viewedScreen'] : null;
   if (p.viewedScreen !== null && viewedScreen(p) !== p.viewedScreen) p.viewedScreen = null;
   p.chapterTwo = restoreChapterTwo(data['chapterTwo']);
-  p.activeChapter = data['activeChapter'] === 2 && chapterTwoUnlocked(p) ? 2 : 1;
+  p.chapterThree = restoreChapterThree(data['chapterThree']);
+  p.activeChapter = data['activeChapter'] === 3 && chapterThreeUnlocked(p) ? 3 : data['activeChapter'] === 2 && chapterTwoUnlocked(p) ? 2 : 1;
   return p;
 }
 
 export function restartChapterOne(p: Progress): Progress {
-  return { ...createInitialProgress(), sound: p.sound, chapterTwo: restoreChapterTwo(p.chapterTwo) };
+  return { ...createInitialProgress(), sound: p.sound, chapterTwo: restoreChapterTwo(p.chapterTwo), chapterThree: restoreChapterThree(p.chapterThree) };
 }
 export function restartChapterTwo(p: Progress): Progress {
   return { ...p, activeChapter: chapterTwoUnlocked(p) ? 2 : 1, chapterTwo: createInitialChapterTwo() };
@@ -97,7 +100,7 @@ export function useProgress() {
   useEffect(() => {
     if (loaded) {
       try {
-        localStorage.setItem(KEY, JSON.stringify(p));
+        localStorage.setItem(KEY, JSON.stringify({ ...p, chapterTwo: serializeChapterTwo(p.chapterTwo) }));
       } catch { /* Continue playing in memory if browser storage is unavailable. */ }
     }
   }, [p, loaded]);

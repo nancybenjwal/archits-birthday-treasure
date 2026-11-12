@@ -29,7 +29,7 @@ describe("Optional personal recordings", () => {
   it("keeps all Chapter 1 text and the ending flow without TTS controls or automatic speech", () => {
     render(<Game />);
     expect(screen.queryByRole("button", { name: /narration|message/i })).not.toBeInTheDocument();
-    click(prologue.continue); click(intro.cta); click("Nancy figure");
+    click(prologue.continue); click(prologue.startAdventure); click(intro.cta); click("Nancy figure");
     expect(screen.getByText("First Mate Nancy (figure)")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /narration|message/i })).not.toBeInTheDocument();
     click("Close"); cleanup();
@@ -65,7 +65,7 @@ describe("Optional personal recordings", () => {
   it("stops a recording when its dialogue closes", () => {
     narration.nancy.audio = "/nancy.mp3";
     try {
-      render(<Game />); click(prologue.continue); click(intro.cta); click("Nancy figure"); click("Play message"); click("Close");
+      render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta); click("Nancy figure"); click("Play message"); click("Close");
       expect(audios[0]!.pause).toHaveBeenCalled();
     } finally { delete narration.nancy.audio; }
   });

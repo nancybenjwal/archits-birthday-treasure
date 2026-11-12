@@ -6,6 +6,15 @@ const defaults = { muted: false, volume: 0.15 };
 /** One music player per game, with preferences separate from chapter progress. */
 export function useBackgroundMusic(src: string) {
   const audio = useRef<HTMLAudioElement | null>(null);
+  const cue = useRef<{timer: ReturnType<typeof setTimeout>; position:number} | null>(null);
+  const cancelCue = useCallback(() => {
+    if (!cue.current) return;
+    clearTimeout(cue.current.timer);
+    const position = cue.current.position;
+    cue.current = null;
+    audio.current?.pause();
+    try { if(audio.current) audio.current.currentTime = position; } catch { /* Optional seek. */ }
+  }, []);
   const requested = useRef(false);
   const generation = useRef(0);
   const resumeOnVisible = useRef(false);
@@ -39,15 +48,17 @@ export function useBackgroundMusic(src: string) {
   }, [preferences, loaded]);
 
   const pause = useCallback(() => {
+    cancelCue();
     generation.current++;
     resumeOnVisible.current = false;
     requested.current = false;
     audio.current?.pause();
     setPlaying(false);
-  }, []);
+  }, [cancelCue]);
 
   useEffect(() => {
     return () => {
+      cancelCue();
       generation.current++;
       resumeOnVisible.current = false;
       requested.current = false;
@@ -58,6 +69,22 @@ export function useBackgroundMusic(src: string) {
       }
     };
   }, [src]);
+
+  // A bounded victory excerpt uses the same player; never a second loop.
+  const playCue = useCallback((seconds: number) => {
+    if (!src || latestPreferences.current.muted || latestPreferences.current.volume <= 0 || document.hidden) return;
+    cancelCue();
+    try {
+      if (!audio.current) { audio.current = new Audio(); audio.current.src = src; audio.current.preload = "metadata"; }
+      const player = audio.current, position = player.currentTime || 0;
+      requested.current = false; resumeOnVisible.current = false;
+      player.loop = false; player.muted = false; player.volume = latestPreferences.current.volume;
+      player.currentTime = 0;
+      cue.current = { position, timer: setTimeout(() => { cancelCue(); setPlaying(false); }, seconds * 1000) };
+      setPlaying(true);
+      void player.play().catch(() => { cancelCue(); setPlaying(false); setUnavailable(true); });
+    } catch { cancelCue(); setPlaying(false); }
+  }, [src, cancelCue]);
 
   // Initial playback requires a click; visibility can resume a previously active player.
   const start = useCallback(() => {
@@ -106,7 +133,7 @@ export function useBackgroundMusic(src: string) {
   }, [pause, start]);
 
   return {
-    playing, unavailable, start, pause,
+    playing, unavailable, start, pause, playCue,
     muted: preferences.muted,
     volume: preferences.volume,
     toggleMute: () => setPreferences((p) => ({ ...p, muted: !p.muted })),

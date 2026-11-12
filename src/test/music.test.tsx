@@ -8,7 +8,13 @@ import { initialProgress } from "@/game/useProgress";
 const audios: { src?: string; preload?: string; play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn>; loop: boolean; muted: boolean; volume: number; onerror: (() => void) | null }[] = [];
 const track = backgroundMusic.src;
 const key = "pumba-music-v1";
-const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const click = (name: string | RegExp) => {
+  if(typeof name === "string" && name.startsWith("Restart") && !screen.queryByRole("button",{name})) {
+    if(screen.queryByRole("dialog")) fireEvent.click(screen.getByRole("button",{name:"Close"}));
+    fireEvent.click(screen.getByRole("button",{name:"⋯ Options"}));
+  }
+  fireEvent.click(screen.getByRole("button", { name }));
+};
 beforeEach(() => {
   localStorage.clear();
   backgroundMusic.src = track;
@@ -20,23 +26,39 @@ beforeEach(() => {
 afterEach(() => { cleanup(); backgroundMusic.src = track; vi.unstubAllGlobals(); vi.restoreAllMocks(); audios.length = 0; });
 
 describe("Background music", () => {
+  it("uses one player for a bounded victory cue and restores its background position", async () => {
+    vi.useFakeTimers();
+    try {
+      const {result}=renderHook(()=>useBackgroundMusic(track));
+      act(()=>result.current.start());
+      const player=audios[0]! as typeof audios[number] & {currentTime:number};player.currentTime=12;
+      act(()=>result.current.pause());act(()=>result.current.playCue(5));
+      expect(audios).toHaveLength(1);expect(player.loop).toBe(false);expect(player.currentTime).toBe(0);
+      await act(async()=>{await vi.advanceTimersByTimeAsync(5000);});
+      expect(result.current.playing).toBe(false);expect(player.currentTime).toBe(12);
+      act(()=>result.current.start());expect(player.loop).toBe(true);expect(audios).toHaveLength(1);
+      act(()=>result.current.toggleMute());act(()=>result.current.pause());
+      const count=player.play.mock.calls.length;act(()=>result.current.playCue(5));expect(player.play).toHaveBeenCalledTimes(count);
+    } finally {vi.useRealTimers();}
+  });
+
   it("starts one looping track only on mission click, then pauses and resumes the same player", () => {
     render(<Game />);
     expect(Audio).not.toHaveBeenCalled();
-    click(prologue.continue); click(intro.cta);
+    click(prologue.continue); click(prologue.startAdventure); click(intro.cta);
     expect(audios).toHaveLength(1);
     expect(audios[0]!.loop).toBe(true);
     expect(audios[0]!.volume).toBe(0.15);
     expect(audios[0]!.preload).toBe("metadata");
     expect(audios[0]!.src).toBe("/audio/emotional_piano.ogg");
     expect(audios[0]!.play).toHaveBeenCalledTimes(1);
-    click("Pause music"); expect(audios[0]!.pause).toHaveBeenCalled();
+    click("🔊 Sound"); click("Pause music"); expect(audios[0]!.pause).toHaveBeenCalled();
     click("Start / Resume music");
     expect(audios).toHaveLength(1); expect(audios[0]!.play).toHaveBeenCalledTimes(2);
   });
 
   it("saves mute and volume separately from sound effects and restores without autoplay", () => {
-    const view = render(<Game />); click(prologue.continue); click(intro.cta); click("Mute music");
+    const view = render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta); click("🔊 Sound"); click("Mute music");
     fireEvent.change(screen.getByRole("slider", { name: "Music volume" }), { target: { value: "0.65" } });
     expect(audios[0]!.muted).toBe(true); expect(audios[0]!.volume).toBe(0.65);
     expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ muted: true, volume: 0.65 });
@@ -45,9 +67,10 @@ describe("Background music", () => {
     view.unmount(); expect(audios[0]!.pause).toHaveBeenCalled();
     render(<Game />);
     expect(audios).toHaveLength(1);
+    click("🔊 Sound");
     expect(screen.getByRole("button", { name: "Mute music" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("slider")).toHaveValue("0.65");
-    click("Resume adventure");
+    click("Start / Resume music");
     expect(audios[1]!.volume).toBe(0.65); expect(audios[1]!.muted).toBe(true);
   });
 
@@ -70,10 +93,11 @@ describe("Background music", () => {
 
   it("never requests an unconfigured track and still allows Chapter 1 exploration", () => {
     backgroundMusic.src = "";
-    render(<Game />); click(prologue.continue); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta);
+    click("🔊 Sound");
     expect(screen.getByRole("button", { name: "Start / Resume music" })).toBeDisabled();
     expect(Audio).not.toHaveBeenCalled();
-    click("Nancy figure"); expect(screen.getByText("First Mate Nancy (figure)")).toBeInTheDocument();
+    click("Close"); click("Nancy figure"); expect(screen.getByText("First Mate Nancy (figure)")).toBeInTheDocument();
   });
 
   it("retains existing chapter progress and music preferences across restart", () => {
@@ -82,14 +106,14 @@ describe("Background music", () => {
     localStorage.setItem(key, JSON.stringify({ muted: true, volume: 0.2 }));
     render(<Game />);
     expect(JSON.parse(localStorage.getItem("pumba-progress-v1")!)).toEqual(progress);
-    click("Resume adventure");
+    click("🔊 Sound"); click("Start / Resume music"); click("Close");
     vi.spyOn(window, "confirm").mockReturnValue(true); click("Restart Chapter 1");
     expect(audios[0]!.pause).toHaveBeenCalled();
     expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ muted: true, volume: 0.2 });
   });
 
   it("keeps one track through room interactions and all ending transitions", () => {
-    render(<Game />); click(prologue.continue); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta);
     click("Nancy figure"); click("Close"); click(/Notebook/); click("Close");
     click(/Hints/); click("Reveal hint 1"); click("Close"); click("Locked chest");
     ["Red flower", "Yellow duck", "Red mug", "White cat"].forEach((name) => click(new RegExp(name)));
@@ -131,20 +155,21 @@ describe("Background music", () => {
   });
 
   it("uses only the piano track and has no visible credits panel", () => {
-    render(<Game />); click(prologue.continue); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta);
     expect(audios.map((audio) => audio.src)).toEqual(["/audio/emotional_piano.ogg"]);
     expect(screen.queryByText("Credits")).not.toBeInTheDocument();
   });
 
   it("offers a user-initiated retry after rejected playback", async () => {
-    render(<Game />); click(prologue.continue); click(intro.cta);
+    render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta);
     await act(async () => audios[0]!.onerror?.());
+    click("🔊 Sound");
     expect(screen.getByText(/Music unavailable/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry music" })).toBeEnabled();
     click("Retry music");
     expect(audios).toHaveLength(1);
     expect(audios[0]!.play).toHaveBeenCalledTimes(2);
-    click("Nancy figure"); expect(screen.getByText("First Mate Nancy (figure)")).toBeInTheDocument();
+    click("Close"); click("Nancy figure"); expect(screen.getByText("First Mate Nancy (figure)")).toBeInTheDocument();
   });
 
   it("clamps saved volume and tolerates unavailable storage", () => {

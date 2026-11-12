@@ -7,13 +7,17 @@ import { initialProgress, type Progress } from "@/game/useProgress";
 const key = "pumba-progress-v1";
 const saved = (): Progress => JSON.parse(localStorage.getItem(key)!);
 const click = (name: string | RegExp) => {
+  if(typeof name === "string" && name.startsWith("Restart") && !screen.queryByRole("button",{name})) {
+    if(screen.queryByRole("dialog")) fireEvent.click(screen.getByRole("button",{name:"Close"}));
+    fireEvent.click(screen.getByRole("button",{name:"⋯ Options"}));
+  }
   const dialog = screen.queryByRole("dialog");
   fireEvent.click((dialog ? within(dialog) : screen).getByRole("button", { name }));
 };
-const back = () => click(navigation.back);
+const back = () => click(/^Back to/);
 const refresh = () => { cleanup(); render(<Game />); };
 const earned = () => { const { viewedScreen: _, lastRewardScreen: __, ...progress } = saved(); return progress; };
-const start = () => { render(<Game />); click(prologue.continue); click(intro.cta); };
+const start = () => { render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta); };
 const audios: { play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> }[] = [];
 beforeEach(() => {
   localStorage.clear();
@@ -41,7 +45,7 @@ describe("Revisiting earlier screens", () => {
     const view = saved().viewedScreen;
     click(prologue.readChat); click("Close"); expect(saved().viewedScreen).toBe(view);
     expect(screen.getByText(prologue.caption)).toBeInTheDocument();
-    click(prologue.continue); click(intro.cta);
+    click(prologue.continue); click(prologue.startAdventure); click(intro.cta);
     expect(earned()).toEqual(before);
     expect(audios).toHaveLength(1); expect(audios[0]!.play).toHaveBeenCalledTimes(1); expect(audios[0]!.pause).not.toHaveBeenCalled();
     expect(screen.queryByText(futureMemories.yourCare.title)).not.toBeInTheDocument();
@@ -63,7 +67,7 @@ describe("Revisiting earlier screens", () => {
     back(); expect(screen.getByText(success.drawer)).toBeInTheDocument();
     back(); expect(screen.getByText(success.body)).toBeInTheDocument();
     expect(earned()).toEqual({ ...before, teaseAnswer: 2 });
-    click(navigation.room);
+    click("Back to room");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(saved().inventory.filter((item) => item === rewardItem)).toHaveLength(1);
     click("Open chest"); expect(screen.getByText(success.body)).toBeInTheDocument();
@@ -114,9 +118,9 @@ describe("Revisiting earlier screens", () => {
   });
 
   it("restores earlier page revisits and restarts only through the explicit restart action", () => {
-    start(); solve(); click(navigation.room); back(); back();
+    start(); solve(); click("Back to room"); back(); back();
     refresh(); expect(screen.getByText(prologue.caption)).toBeInTheDocument(); expect(saved().solved).toBe(true);
-    click(prologue.continue); refresh(); expect(screen.getByRole("heading", { name: intro.heading })).toHaveFocus();
+    click(prologue.continue); click(prologue.startAdventure); refresh(); expect(screen.getByRole("heading", { name: intro.heading })).toHaveFocus();
     click(intro.cta); vi.spyOn(window, "confirm").mockReturnValue(true); click("Restart Chapter 1");
     expect(saved()).toEqual(initialProgress);
     expect(screen.getByText(prologue.caption)).toBeInTheDocument();

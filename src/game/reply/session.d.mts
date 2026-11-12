@@ -1,0 +1,18 @@
+import type {BoardSpec,Session,SavedSession} from './types';
+export const storageKey:string;
+export function specFor(s:Session):BoardSpec;
+export function locked(s:Session):boolean;
+export function editable(s:Session):boolean;
+export function shuffled(rng?:()=>number,previous?:string|null):string[];
+export function newSession(rng?:()=>number):Session;
+export function nextBoard(s:Session,rng?:()=>number):Session;
+export function rotateTile(s:Session,index:number|null,cw?:boolean):Session;
+export function swapTiles(s:Session,a:number,b:number):Session;
+export function resetTiles(s:Session):Session;
+export function begin(s:Session):Session;
+export function reply(s:Session):Session;
+export function advance(s:Session):Session;
+export function finish(s:Session):Session;
+export function stop(s:Session):Session;
+export function serialize(s:Session):SavedSession;
+export function restore(value:unknown,rng?:()=>number):Session;

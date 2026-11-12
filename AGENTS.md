@@ -121,22 +121,37 @@ games, and challenging problem-solving.
   changes/dialogue close, and progress persistence before the audio change.
 - The game can continue in memory when browser storage is unavailable;
   unsupported sound effects do not block exploration.
-- Chapter 2 uses “Pikachu ki special delivery 💛”: the verified 4×4 route
-  board has five swappable/rotatable tiles, envelope D1, switch A3, gate C4
-  and on-screen inbox D4. Two straights and three corners give exactly one
-  solution among 2,560 visually distinct configurations (exhaustively tested).
-  Runs animate route/failure location; Stop and Close retain the arrangement.
-  routeVersion 1 saves the board, migrates unfinished legacy code puzzles and
-  preserves solved/completed rewards. Legacy code hints reset for the new puzzle.
-  The courier uses Nancy’s supplied transparent src/assets/pikachu-courier.png.
-  Its transparent padding is framed in CSS, with crisp pixel edges and no tap
-  interception. The switch keeps its lightning marker; no physical search is involved.
-  Presentation uses three short steps and keyboard-accessible expandable help;
-  landmark states, fixed locks, double selection outlines and failure crosses
-  supplement colour. Pickup/switch highlights and success hearts respect reduced
-  motion. No implementation notes appear in gameplay. The original PNG pixels
-  and transparency are preserved; source image configuration lives in content.ts.
-  See src/game/AGENTS.md. Chapter 3 and the finale stay locked.
+- Chapter 2 now integrates the playtested “Chit ka jawaab” two-letter puzzle.
+  Gulmohar Gali, Chaand Wali Gali and Patang Wali Gali use six editable tiles
+  (four corners, two straights), fixed roads and a visible letter-specific fork.
+  All 15,360 configurations per map are solver-tested: three outbound routes,
+  exactly one round-trip winner, at least two edited route tiles before any
+  first delivery, and a first-delivery witness with two or three total edits.
+- Main game and prototype share src/game/reply/{boards,engine,session}.mjs;
+  declarations/types support the React UI. Do not fork their movement logic.
+  The original single-delivery route engine is retired. No switches/gates or
+  physical searches remain in Chapter 2; Chapter 1's puzzle stays unchanged.
+- Two chances cover each whole round trip. Failure spends one; Stop/Close of
+  moving runs and editing/hints/traces are free. Pumba's handoff locks the same
+  arrangement until reply, failure or Stop; refresh preserves that pause.
+  Exhaustion hides controls/badge and shows “Dono chances khatam, Pumba. 💛”
+  plus “Phir khelein? ⚡”. It silently deals the next map, once each per shuffled
+  cycle with no immediate cycle-boundary repeat. Never reveal the shuffle in
+  player copy. Final traces stay in collapsed “Aakhri raasta dekhein”.
+- routeVersion 2 stores a serialized delivery session inside existing chapterTwo
+  progress under the unchanged game storage key. It preserves chances, map/order,
+  arrangements and traces. A moving run reloads stopped for free. Legacy earned
+  solved/complete flags and fragment rewards are preserved; unfinished old code
+  or single-delivery saves receive the new puzzle without resetting Chapter 1.
+- Only the reply's connected arrival at Goomba wins. Hide puzzle controls and
+  remaining chances immediately and show “Dono chithiyan pahunch gayi 💌” on
+  the existing opened handwritten letter, followed by the original note, aside,
+  “Tumhari Goomba 💙” signature and unique Map fragment II reward. Existing
+  completion → map → Voyage navigation remains. Chapter 3 unlocks after Chapter 2; the finale stays locked.
+- Nancy's src/assets/pikachu-courier.png remains unchanged, rendered with its
+  transparent padding framed in CSS, pixelated edges and no tap interception.
+  Main music remains one shared player. Rules/help/hints/history are optional,
+  keyboard accessible and compact; mobile dialogs scroll vertically as needed.
 - Restarts are explicitly confirmed: Chapter 1 resets only its own progress
   and temporarily relocks retained Chapter 2 progress; Chapter 2 resets only
   its own progress; the secondary entire-adventure action resets both.
@@ -151,7 +166,7 @@ games, and challenging problem-solving.
 - Unvisited desk clues and the unsolved monitor have discovery highlights,
   respecting reduced motion. Route tile selection indicates editing only.
   The locked finale shows only “Ek surprise abhi baaki hai… 🔒💙”, without
-  sender names or media. Chapter 3 and the finale remain unavailable.
+  sender names or media. Chapter 3 is now available after Chapter 2; the finale remains unavailable.
 - Treat the current code as authoritative; update this checkpoint
   when functionality changes.
 
@@ -171,3 +186,41 @@ games, and challenging problem-solving.
 - Family videos must be genuine supplied recordings.
 - Run relevant tests and the production build after code changes.
 - Do not commit, push, or publish unless Nancy requests it.
+
+- Chapter 2 desk header has one gold title below “Chapter 2 · Chit ka jawaab”, aligned with the scene. Notebook, Hints, Voyage and Sound form its compact control group. Sound contains the existing music controls/audio recovery and independent effects toggle; opening it preserves playback and Escape restores trigger focus. The secondary desk Resume action reopens an unfinished puzzle or personal note and is hidden after chapter completion. Chapter 1 remains reachable through Voyage.
+
+## Chapter 3 integration checkpoint
+- Feature branch: feature/chapter-three-sangeet-dwaar. Main Chapter 3 is “Goomba ka Sangeet Dwaar”, available in Voyage after Chapter 2 completion or its already-earned Map fragment II. Legacy saves default only the new chapter fields; the original storage key and earlier progress remain unchanged.
+- Both the standalone prototype and main game share src/game/sangeet/{engine,lamps}.mjs. The first puzzle retains the verified four clues (including diya before chand), five-symbol arrangement, original click-initiated synthesised melody and visual playback. The first puzzle hides its editing/hints on success; the approved invitation and “Dwaar ke andar chalein? 💙” explicitly reveal the diya puzzle.
+- “Chaar taal, chhe diye” retains the fixed six-lamp start, four moves, free preview, Undo (including after exhaustion), fixed retry and English instructions. All 64 tap sets confirm one winning four-tap set; every order is accepted. Exhaustion removes only preview feedback/highlights and keeps the unlit dashed borders and keyboard focus. No solution is printed in the interface.
+- Chapter 3 persists slots, unlocked door, hint count, stage and diya tap history. Validation replays the history instead of trusting saved lamp bits; refresh never autoplays a melody or cue. Success awards Map fragment III once, then uses Chapter complete → Apna map → Voyage, with completion saved. Earlier chapter restarts retain later earned progress but relock entry until the prerequisite is regained; entire-adventure restart clears all chapters.
+- Chapter 3 uses the main Sound settings, with no independent standalone Sound on control. Synthesised melody respects main music mute/volume. Background music is paused while solving the silent diya challenge. A five-second excerpt of the supplied /audio/emotional_piano.ogg is played only on winning, when music is enabled, through the existing player; no extra Audio player or WAV preload is created. The battle WAV remains ignored/unconverted and unused. Missing/blocked sound never prevents play. The finale remains locked.
+- Chapter 3 card navigation: “← Back to door” preserves the diya pattern/moves; “Restart diyas” is always beside Undo and replaces the exhausted retry action. “Play diyas again” on success/completion starts a fresh attempt directly. Earned diyasSolved, complete and unique Map fragment III survive replay and refresh independently of the viewed stage or current lamp history. The melody remains solved; no restart/replay adds a duplicate reward.
+- The unlocked Chapter 3 door has “← Back to melody”. It recalls the saved solvedMelody arrangement; “Return to door” continues without changing the diya attempt. “Restart melody” clears only editable melody slots and its hints, leaving the earned door, saved solved arrangement, diya history, completion and fragment intact. Legacy unlocked saves derive solvedMelody from their winning slots. Refresh during an empty/unfinished melody replay preserves the door and earned rewards.
+- Chapter 1 gameplay header is measured against the room artwork, with title left and Notebook/Hints dynamic counts, Voyage and shared Sound controls right. On phones the title is above a compact four-control row. The text Back link, chapter name and short instruction sit directly above the scene. Music mute/volume, independent effects and click-to-start/resume audio live in Sound; there is no permanent audio row. The secondary room Resume adventure action appears only for an unfinished lock arrangement or solved-but-unfinished reward flow and reopens that saved step without resetting progress. Completed Chapter 1 hides it. Header/dialog changes retain one shared music player.
+- Chapter 1's compact parchment inventory aligns with the room artwork and uses a subtle brass border. Captain’s log has a local book SVG and reopens the existing log through the same deduplicating action; Map fragment I has a torn-map SVG and stays non-interactive until a real fragment view exists. Stored item IDs are unchanged. Restart Chapter 1 and Restart entire adventure are inside the far-right Options disclosure; existing confirmations/reset semantics are unchanged. Escape returns focus to Options, outside click dismisses it, and the popup stays within desktop/phone viewports.
+
+## Welcome and Chapters 1–2 review checkpoint
+- Welcome/first-chat now use the approved smart-baby paragraph, Ready Captain Pumba action, two memory paragraphs, original hello/screenshot, “Pehli chat dekh 💌” and “Chal baby, wahin se shuru karein 💙”. The shared pink dedication appears once. Read current content.ts for exact copy.
+- Welcome and Chapters 1–2 use compact destination-labelled, titled back arrows. Chapter 1 reward-stage Back is top-left outside the scrolling body; Close stays top-right and returns to the room. The secret-phrase field has an accessible label only. The four keepsake choices/slots use local colour-specific SVGs (yellow duck, white cat, red mug, red flower) with accessible names/tooltips; stored symbols and the solution remain unchanged.
+- All four clickable Chapter 1 objects and Chapter 2's left monitor/keyboard/duck/sticky note have steady small gold sparkles, full object hit areas, hover glow and keyboard focus outlines. Revisitable objects keep their sparkle. The right monitor is decorative and intentionally unmarked. No pulsing rectangles remain on these scenes.
+- Chapter 2 removes the duplicate desk Resume action and all player-facing hint controls; saved hints data remains compatible and other chapters' hints are unchanged. The left monitor opens/resumes the existing saved puzzle or delivered note. Both footers use the same compact inventory/Options component; Chapter 2's Opening note and original confirmed restarts are inside Options.
+- Chapter 2 uses three concise How to play instructions and visibly marks failed cells. Pumba's handoff hides rotate/swap/start controls but keeps Reply and free Stop; same-board lock, chances, traces and refresh persistence are unchanged. Success/desk heading is “Pumba, tera reply mil gaya 💌”; the opened letter keeps its personal paragraph, aside and signature and ends with the approved pending-kiss tease. Completion has Back to Goomba's note and Close to desk, no duplicate desk link. Its next-chapter message uses exactly the same availability state as Voyage. Reopening never duplicates the fragment.
+- Chapter 3's implementation, music/diya puzzles, replay controls and saved progress were not changed by this pass; only its availability is read for the Chapter 2 completion/map display.
+- First-chat flow: the memory card's main action and clickable screenshot thumbnail
+  both open the enlarged chat; no separate screenshot text button is shown.
+  Back to memory (or Close) returns without completing the prologue. The gold
+  “Chal, adventure shuru karein? 💙” action below the scrollable image completes
+  the prologue and opens the existing birthday welcome; music still waits for
+  the mission-start action.
+- Voyage reveals chapters progressively: Chapter 1 initially shows only itself
+  and locked Chapter 2. Unlocking Chapter 2 reveals locked Chapter 3; unlocking
+  Chapter 3 reveals the locked finale placeholder. Locked chapter copy names
+  the prerequisite explicitly. Existing unlock checks, legacy rewards and
+  available chapter revisit actions remain unchanged.
+- Chapter 3 melody-door polish: navy/gold arched music door, compact numbered
+  slots and labelled symbol tokens, unchanged four clues in a parchment card,
+  and collapsed English How to play. No melody hint controls or shared melody
+  hint entry are exposed; legacy saved hint fields remain compatible. Diya
+  hints, rules, visuals and replay behavior are unchanged. Decorative shimmer
+  respects reduced motion; all placement, swap and music logic is retained.

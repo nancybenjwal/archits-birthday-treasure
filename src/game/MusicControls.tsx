@@ -1,13 +1,13 @@
 import type { useBackgroundMusic } from "./useBackgroundMusic";
 
 type Music = ReturnType<typeof useBackgroundMusic>;
-export function MusicControls({ music, configured, resumeAdventure }: { music: Music; configured: boolean; resumeAdventure?: (() => void) | undefined }) {
+export function MusicControls({ music, configured, resumeAdventure, resumeLabel = "Resume adventure" }: { music: Music; configured: boolean; resumeAdventure?: (() => void) | undefined; resumeLabel?: string }) {
   return (
     <div className="music-controls flex flex-wrap items-center justify-center gap-2">
       <button type="button" disabled={!configured}
         onClick={resumeAdventure ?? (music.playing ? music.pause : music.start)}
         className="rounded-full border-2 border-gold bg-secondary px-3 py-1.5 text-sm font-semibold text-secondary-foreground disabled:opacity-40">
-        {resumeAdventure ? "Resume adventure" : music.playing ? "Pause music" : music.unavailable ? "Retry music" : "Start / Resume music"}
+        {resumeAdventure ? resumeLabel : music.playing ? "Pause music" : music.unavailable ? "Retry music" : "Start / Resume music"}
       </button>
       <button type="button" onClick={music.toggleMute} aria-pressed={music.muted} aria-label="Mute music"
         className="rounded-full border-2 border-gold bg-secondary px-3 py-1.5 text-sm font-semibold text-secondary-foreground">

@@ -29,3 +29,5 @@ ffprobe -v error -show_entries format=duration,size,bit_rate -of json public/aud
 
 Preserve the full duration and record the resulting MP3 size after conversion.
 Do not wire the battle track into Chapter 1 or add preload references for it.
+
+Chapter 3 victory uses a five-second excerpt of the existing CC0 Emotional Piano asset through the shared player, respecting mute/volume and restoring its prior position. No new track is downloaded, and the local unconverted battle WAV is not requested or deployed. Chapter 3’s first puzzle uses original local sine-wave notes; the diya puzzle is silent.

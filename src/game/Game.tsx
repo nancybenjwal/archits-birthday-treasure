@@ -1,3 +1,6 @@
+import {BackArrow,Sparkle,KeepsakeIcon,InventoryIcon,InventoryOptions} from "./AdventureControls";
+import { ChapterThree } from './ChapterThree';
+import {chapterThreeUnlocked} from './chapterThree';
 import { useEffect, useRef, useState } from "react";
 import * as C from "./content";
 import { checkArrangement } from "./puzzle";
@@ -12,7 +15,7 @@ import { ChapterTwo } from "./ChapterTwo";
 import { chapterTwoUnlocked } from "./chapterTwo";
 import { Button } from "@/components/ui/button";
 
-type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "finale";
+type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "finale" | "sound";
 
 export function Game() {
   const { p, setP, resetChapterOne, resetChapterTwo, resetAdventure, loaded } = useProgress();
@@ -23,7 +26,26 @@ export function Game() {
   const update = (f: (x: Progress) => Progress) => setP(f);
   const view = viewedScreen(p);
   const inChapterTwo = p.activeChapter === 2 && chapterTwoUnlocked(p);
-  const mainPage = inChapterTwo ? "chapter-two" : view === "prologue" || view === "intro" ? view : "room";
+  const inChapterThree = p.activeChapter === 3 && chapterThreeUnlocked(p);
+  const mainPage = inChapterThree ? 'chapter-three' : inChapterTwo ? "chapter-two" : view === "prologue" || view === "intro" ? view : "room";
+  const roomScene = useRef<HTMLDivElement>(null);
+  const roomHeader = useRef<HTMLElement>(null);
+  const roomInventory = useRef<HTMLElement>(null);
+  const roomInstructions = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const align = () => {
+      if (!roomScene.current) return;
+      const width = `${roomScene.current.getBoundingClientRect().width}px`;
+      if (roomHeader.current) roomHeader.current.style.width = width;
+      if (roomInstructions.current) roomInstructions.current.style.width = width;
+      if (roomInventory.current) roomInventory.current.style.width = width;
+    };
+    align();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
+    if (roomScene.current) observer?.observe(roomScene.current);
+    window.addEventListener("resize", align);
+    return () => { observer?.disconnect(); window.removeEventListener("resize", align); };
+  }, [mainPage, loaded]);
   const activePanel = panel === "chapters" ? "chapters" : isRewardView(view) || view === "lock" ? "box" : panel;
   const closePanel = () => {
     setPanel(null);
@@ -56,14 +78,24 @@ export function Game() {
     stopNarration(); setPanel(null);
     update((x) => ({ ...x, activeChapter: 2, ...(x.activeChapter === 2 ? { chapterTwo: { ...x.chapterTwo, started: true, screen: "desk" as const } } : {}) }));
   };
+  const enterChapterThree = () => {
+    if (!chapterThreeUnlocked(p)) return;
+    stopNarration(); setPanel(null);
+    update(x=>({...x,activeChapter:3}));
+  };
+  const audioControls = <div className="flex flex-wrap items-center gap-2"><MusicControls resumeLabel="Start / Resume music" music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update(x=>({...x,sound:!x.sound}))} aria-label="Toggle sound">{p.sound?'🔊 Sound effects on':'🔇 Sound effects off'}</Button></div>;
+  if (inChapterThree) return <>
+    <ChapterThree p={p.chapterThree} update={f=>update(x=>({...x,chapterThree:f(x.chapterThree)}))} music={music} controls={audioControls} Dialog={Modal} onVoyage={()=>setPanel('chapters')} />
+    {panel==='chapters'&&<Modal stage="chapters" onClose={()=>setPanel(null)}><Chapters p={p} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne}/></Modal>}
+  </>;
   const restartAll = () => { if (confirm(C.restartActions.confirmEntire)) { resetAdventure(); setPanel(null); } };
   if (inChapterTwo) return <>
     <ChapterTwo p={p.chapterTwo} update={(f) => update((x) => ({ ...x, chapterTwo: f(x.chapterTwo) }))}
-      onBack={returnToChapterOne} onVoyage={() => setPanel("chapters")} voyageOpen={panel === "chapters"}
+      nextAvailable={chapterThreeUnlocked(p)} onVoyage={() => setPanel("chapters")} voyageOpen={panel === "chapters"}
       onRestart={() => { if (confirm(C.restartActions.confirmTwo)) { resetChapterTwo(); setPanel(null); return true; } return false; }}
       onRestartAdventure={restartAll} Dialog={Modal}
-      controls={<div className="flex flex-wrap items-center gap-2"><MusicControls music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update((x) => ({ ...x, sound: !x.sound }))} aria-label="Toggle sound">{p.sound ? "🔊 Sound effects on" : "🔇 Sound effects off"}</Button></div>} />
-    {panel === "chapters" && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} /></Modal>}
+      controls={<div className="flex flex-wrap items-center gap-2"><MusicControls resumeLabel="Start / Resume music" music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update((x) => ({ ...x, sound: !x.sound }))} aria-label="Toggle sound">{p.sound ? "🔊 Sound effects on" : "🔇 Sound effects off"}</Button></div>} />
+    {panel === "chapters" && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} /></Modal>}
   </>;
   if (view === "prologue") return <Prologue onContinue={() => update((x) => ({ ...x, prologueComplete: true, viewedScreen: "intro" }))} />;
   if (view === "intro") return <Intro onBack={() => update((x) => ({ ...x, viewedScreen: "prologue" }))} onStart={() => { setAdventureActive(true); music.start(); play("click"); update((x) => ({ ...x, started: true, viewedScreen: "room" })); }} />;
@@ -82,26 +114,26 @@ export function Game() {
   };
 
   return (
-    <div className="game-layout">
-      <header className="game-header flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl text-gold md:text-4xl">{C.title}</h1>
-        <div className="game-tools flex flex-wrap gap-2">
-          <ToolBtn onClick={() => update((x) => ({ ...x, viewedScreen: "intro" }))}>{C.navigation.back}</ToolBtn>
-          <ToolBtn onClick={() => setPanel("notebook")}>📓 Notebook ({p.clues.length})</ToolBtn>
-          <ToolBtn onClick={() => setPanel("hints")}>💡 Hints ({p.hintsUsed}/3)</ToolBtn>
-          <ToolBtn onClick={() => setPanel("chapters")}>🗺️ Voyage</ToolBtn>
-          <ToolBtn onClick={() => update((x) => ({ ...x, sound: !x.sound }))} aria-label="Toggle sound">
-            {p.sound ? "🔊 Sound effects on" : "🔇 Sound effects off"}
-          </ToolBtn>
+    <div className="game-layout chapter-one-layout">
+      <header ref={roomHeader} className="chapter-one-header">
+        <div className="chapter-one-title">
+          <BackArrow label="Back to birthday welcome" onClick={() => update(x=>({...x,viewedScreen:"intro"}))} className="chapter-one-title-back"/>
+          <h1 className="font-display text-gold">{C.title}</h1>
+        </div>
+        <div className="chapter-one-tools">
+          <ToolBtn onClick={() => setPanel("notebook")}>Notebook ({p.clues.length})</ToolBtn>
+          <ToolBtn onClick={() => setPanel("hints")}>Hints ({p.hintsUsed}/3)</ToolBtn>
+          <ToolBtn onClick={() => setPanel("chapters")}>Voyage</ToolBtn>
+          <Button variant="secondary" aria-haspopup="dialog" aria-expanded={panel === "sound"} onClick={() => setPanel("sound")}>🔊 Sound</Button>
         </div>
       </header>
-      <MusicControls music={music} configured={Boolean(C.backgroundMusic.src)}
-        resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} />
-
-      <p className="game-instructions text-sm text-foreground/80">Chapter 1: The Missing Treasure. Tap glowing things in the room to investigate.</p>
+      <div ref={roomInstructions} className="chapter-one-instructions">
+        <p>Chapter 1 · The Missing Treasure · Tap anything that sparkles.</p>
+        {p.started && !p.chapterComplete && (p.solved || p.slots.some(Boolean)) && <button type="button" className="chapter-one-back" onClick={()=>open("box")}>Resume adventure</button>}
+      </div>
 
       <div className="scene-space">
-      <div className="room-scene relative overflow-hidden rounded-2xl border-4 border-gold/70 shadow-2xl">
+      <div ref={roomScene} className="room-scene relative overflow-hidden rounded-2xl border-4 border-gold/70 shadow-2xl">
         <img src={C.images.livingRoom} alt="The captain's living room" className="absolute inset-0 h-full w-full object-cover" />
         <img src={C.images.crewFigures} alt="" className="pointer-events-none absolute" style={{ left: "7%", top: "53%", width: "28%" }} />
         <div className="pointer-events-none absolute parchment scene-log-label flex items-center justify-center rounded-md font-display leading-none" style={{ left: "78%", top: "82%", width: "12%", height: "8%", transform: "rotate(-6deg)" }}>
@@ -112,8 +144,8 @@ export function Game() {
           const seen = p.visited.includes(id);
           return (
             <button key={id} aria-label={C.hotspots[id].label} onClick={() => open(id)}
-              className={`hotspot absolute ${seen ? "" : "hotspot-pulse"}`}
-              style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` }} />
+              className="hotspot object-hotspot absolute"
+              style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` }}><Sparkle/></button>
           );
         })}
         {p.solved && (
@@ -136,33 +168,35 @@ export function Game() {
         ))}
       </nav>
 
-      <section className="game-inventory parchment rounded-xl p-3">
+      <section ref={roomInventory} className="game-inventory chapter-one-inventory parchment">
         <h2 className="font-display text-xl">Inventory</h2>
-        <div className="mt-1 flex flex-wrap gap-2">
+        <div className="chapter-one-items">
           {p.inventory.length === 0 && <span className="text-sm text-muted-foreground">Empty. Go explore, Captain.</span>}
-          {p.inventory.map((i) => (
-            <span key={i} className="rounded-lg border border-border bg-muted px-3 py-1 text-sm font-semibold">
-              {i === C.rewardItem ? "🧩 " : "📜 "}{i}
-            </span>
+          {p.inventory.map(item=>item==="Captain's log" ? (
+            <button type="button" key={item} className="inventory-item inventory-readable" onClick={()=>open("log")}>
+              <InventoryIcon kind="book"/> <span>Captain’s log</span>
+            </button>
+          ) : (
+            <span key={item} className="inventory-item"><InventoryIcon kind="map"/><span>{item}</span></span>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button onClick={() => { if (confirm(C.restartActions.confirmOne)) { resetChapterOne(); setPanel(null); } }}
-            className="restart-chapter text-sm text-muted-foreground underline">{C.restartActions.chapterOne}</button>
-          <button onClick={restartAll} className="text-xs text-muted-foreground underline">{C.restartActions.entire}</button>
-        </div>
+        <InventoryOptions onRestartChapter={()=>{if(confirm(C.restartActions.confirmOne)){resetChapterOne();setPanel(null);}}} onRestartAdventure={restartAll}/>
       </section>
 
       {activePanel && (
-        <Modal onClose={closePanel} stage={activePanel === "box" ? view : activePanel}>
+        <Modal onClose={closePanel} stage={activePanel === "box" ? view : activePanel}
+          {...(activePanel === "box" ? {backLabel: ({lock:"Back to room",memory:"Back to room",drawer:"Back to LEGO memory",phrase:"Back to drawer instruction",tease:"Back to secret phrase",response:"Back to question",complete:"Back to your answer"} as Record<string,string>)[view] ?? "Back to room",
+            onBack:()=>{const target=({lock:"room",memory:"room",drawer:"memory",phrase:"drawer",tease:"phrase",response:"tease",complete:p.teaseAnswer!==null?"response":"tease"} as Record<string,AdventureView>)[view] ?? "room";setPanel(null);update(x=>({...x,viewedScreen:target,lastRewardScreen:target==="room"&&isRewardView(view)?view:x.lastRewardScreen}));}} : {})}>
           {activePanel === "box" ? (
             <LockPanel p={p} update={update} play={play} onEnterChapterTwo={enterChapterTwo} />
+          ) : activePanel === "sound" ? (
+            <section className="chapter-one-sound"><h2 className="font-display text-3xl">Sound</h2><div className="mt-4">{audioControls}</div></section>
           ) : activePanel === "notebook" ? (
             <Notebook p={p} />
           ) : activePanel === "hints" ? (
             <Hints p={p} update={update} />
           ) : activePanel === "chapters" || activePanel === "finale" ? (
-            <Chapters p={p} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} />
+            <Chapters p={p} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} />
           ) : (
             <Dialogue id={activePanel} />
           )}
@@ -172,50 +206,46 @@ export function Game() {
   );
 }
 
+
 function ToolBtn(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button {...props} className="rounded-full border-2 border-gold bg-secondary px-3 py-1.5 text-sm font-semibold text-secondary-foreground transition hover:bg-accent" />;
 }
 
-function BackButton({ onClick, room = false }: { onClick: () => void; room?: boolean }) {
-  return <button type="button" onClick={onClick}
-    className="mt-3 rounded-full border-2 border-border bg-card px-4 py-2 text-sm font-semibold">{room ? C.navigation.room : C.navigation.back}</button>;
-}
 
 function Prologue({ onContinue }: { onContinue: () => void }) {
   const [viewChat, setViewChat] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const openChat = () => { setZoom(1); setViewChat(true); };
   return (
     <div className="game-intro flex items-center justify-center p-4">
       <article className="prologue-card parchment love-letter relative w-full max-w-2xl rounded-2xl p-7 text-center md:p-10">
         <p className="text-sm text-blush-deep">{C.prologue.caption}</p>
         <h1 className="mt-3 font-display text-3xl leading-tight md:text-4xl">{C.prologue.heading}</h1>
         <p className="mt-3 font-semibold text-blush-deep">{C.prologue.openingLine}</p>
-        <figure className="polaroid mx-auto my-4 w-fit -rotate-2">
+        <button type="button" onClick={openChat} aria-label={C.prologue.readChat} title={C.prologue.readChat} className="polaroid mx-auto my-4 block w-fit -rotate-2">
           <img src={C.prologue.image} alt={C.prologue.imageAlt} className="chat-preview" />
-        </figure>
-        <button type="button" onClick={() => { setZoom(1); setViewChat(true); }}
-          className="rounded-full border-2 border-blush-deep bg-card px-4 py-2 font-semibold">{C.prologue.readChat}</button>
+        </button>
         <div className="mt-4 space-y-3 text-left leading-relaxed">
           {C.prologue.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
-        <button type="button" onClick={onContinue}
+        <button type="button" onClick={openChat}
           className="mt-5 rounded-full bg-primary px-6 py-3 font-display text-2xl text-primary-foreground shadow-lg">{C.prologue.continue}</button>
       </article>
       {viewChat && (
-        <Modal onClose={() => setViewChat(false)} stage="first-chat" imageView>
+        <Modal onClose={() => setViewChat(false)} onBack={() => setViewChat(false)} backLabel="Back to memory" stage="first-chat" imageView>
+          <div className="chat-viewer-heading">
           <h2 data-stage-heading tabIndex={-1} className="font-display text-2xl">{C.prologue.readChat}</h2>
-          <div className="my-3 flex flex-wrap items-center gap-2">
+          <div className="chat-zoom-controls">
             <button type="button" disabled={zoom <= 1} onClick={() => setZoom((x) => Math.max(1, x - 0.5))}
               className="rounded-full border-2 border-border bg-card px-3 py-2 disabled:opacity-40">{C.prologue.zoomOut}</button>
             <button type="button" disabled={zoom >= 3} onClick={() => setZoom((x) => Math.min(3, x + 0.5))}
               className="rounded-full border-2 border-border bg-card px-3 py-2 disabled:opacity-40">{C.prologue.zoomIn}</button>
-            <button type="button" onClick={() => setZoom(1)}
-              className="rounded-full border-2 border-border bg-card px-3 py-2">{C.prologue.fitImage}</button>
-            <a href={C.prologue.image} target="_blank" rel="noopener noreferrer" className="chat-original-link underline">{C.prologue.openOriginal}</a>
+          </div>
           </div>
           <div className="chat-image-scroll" tabIndex={0} role="region" aria-label={C.prologue.imageRegion}>
             <img src={C.prologue.image} alt={C.prologue.imageAlt} className="chat-full-image" style={{ width: `${zoom * 100}%` }} />
           </div>
+          <button type="button" onClick={onContinue} className="mt-5 rounded-full bg-primary px-6 py-3 font-display text-2xl text-primary-foreground shadow-lg">{C.prologue.startAdventure}</button>
         </Modal>
       )}
     </div>
@@ -236,13 +266,13 @@ function Intro({ onStart, onBack }: { onStart: () => void; onBack: () => void })
         <button onClick={onStart} className="mt-6 rounded-full bg-primary px-8 py-3 font-display text-2xl text-primary-foreground shadow-lg transition hover:scale-105">
           {C.intro.cta}
         </button>
-        <BackButton onClick={onBack} />
+        <BackArrow label="Back to first chat" className="card-back-arrow" onClick={onBack}/>
       </div>
     </div>
   );
 }
 
-function Modal({ children, onClose, stage, imageView = false }: { children: React.ReactNode; onClose: () => void; stage: string; imageView?: boolean }) {
+function Modal({ children, onClose, stage, imageView = false, onBack, backLabel }: { children: React.ReactNode; onClose: () => void; stage: string; imageView?: boolean; onBack?:()=>void; backLabel?:string }) {
   const scrollPanel = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -305,7 +335,8 @@ function Modal({ children, onClose, stage, imageView = false }: { children: Reac
         }
       }}>
       <div role="dialog" aria-modal="true" aria-labelledby="game-dialog-title" className={`game-dialog parchment relative w-full rounded-2xl ${imageView ? "chat-image-dialog" : "max-w-lg"}`} onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Close" className="dialog-close absolute right-2 top-1 z-10 flex items-center justify-center text-2xl">×</button>
+        {onBack&&<BackArrow className="dialog-back-arrow" label={backLabel??"Back"} onClick={onBack}/>}
+        <button onClick={onClose} title="Close" aria-label="Close" className="dialog-close absolute right-2 top-1 z-10 flex items-center justify-center text-2xl">×</button>
         <div ref={scrollPanel} data-panel-scroll className="game-dialog-scroll overflow-y-auto">
           {children}
         </div>
@@ -407,17 +438,17 @@ function LockPanel({ p, update, play, onEnterChapterTwo }: { p: Progress; update
           <button key={i} onClick={() => s && setSlot(i, null)}
             className="flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted text-4xl"
             aria-label={`Slot ${i + 1}${s ? `: ${C.symbols[s].label}, tap to remove` : ", empty"}`}>
-            {s ? C.symbols[s].emoji : ""}
+            {s ? <KeepsakeIcon id={s}/> : ""}
             <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
           </button>
         ))}
       </div>
       <p className="mt-3 text-sm text-muted-foreground">Tap a keepsake to place it in the next empty slot. Tap a slot to clear it.</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="keepsake-choices">
         {ids.map((id) => (
-          <button key={id} onClick={() => nextFree(id)} disabled={p.slots.includes(id)}
-            className="rounded-full border-2 border-border bg-card px-3 py-1 text-sm font-semibold disabled:opacity-40">
-            {C.symbols[id].emoji} {C.symbols[id].label}
+          <button key={id} onClick={() => nextFree(id)} disabled={p.slots.includes(id)} title={C.symbols[id].label} aria-label={C.symbols[id].label}
+            className="keepsake-choice rounded-xl border-2 border-border bg-card disabled:opacity-40">
+            <KeepsakeIcon id={id}/>
           </button>
         ))}
       </div>
@@ -446,7 +477,7 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
         <p className="mt-3">{C.chapterComplete.body}</p>
         <RecordedVoiceControls narration={C.narration.complete} />
         {chapterTwoUnlocked(p) && <Button className="mt-4 w-full" onClick={onEnterChapterTwo}>{C.chapterTwo.enter}</Button>}
-        <BackButton onClick={() => go(answer ? "response" : "tease")} />
+
       </div>
     );
   }
@@ -461,7 +492,7 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
             <p className="mt-2">{answer.response}</p>
             <button onClick={() => { play("click"); update((x) => ({ ...x, phraseAccepted: true, chapterComplete: true, viewedScreen: "complete" })); }}
               className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{C.tease.continue}</button>
-            <BackButton onClick={() => go("tease")} />
+
           </>
         ) : (
           <>
@@ -475,7 +506,7 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
                 </button>
               ))}
             </div>
-            <BackButton onClick={() => go("phrase")} />
+
           </>
         )}
       </div>
@@ -492,10 +523,10 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
           <p className="font-display text-lg text-blush-deep">{C.rewardFlow.memoryTitle}</p>
           <p className="mt-1 leading-relaxed">{C.success.body}</p>
         </div>
-        <p className="mt-3 font-semibold">🎒 {C.rewardItem} added to inventory.</p>
+        <p className="mt-3 font-semibold">{C.rewardFlow.rewardMessage}</p>
         <button onClick={() => { play("click"); update((x) => ({ ...x, rewardStage: x.rewardStage === "phrase" ? "phrase" : "drawer", viewedScreen: "drawer" })); }}
           className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{C.rewardFlow.nextFromMemory}</button>
-        <BackButton room onClick={() => go("room")} />
+
       </div>
     );
   }
@@ -508,7 +539,7 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
         </div>
         <button onClick={() => { play("click"); update((x) => ({ ...x, rewardStage: "phrase", viewedScreen: "phrase" })); }}
           className="mt-4 w-full rounded-full bg-primary py-3 font-display text-2xl text-primary-foreground">{p.rewardStage === "phrase" || hasPhraseProgress(p) ? C.navigation.continue : C.rewardFlow.drawerConfirmed}</button>
-        <BackButton onClick={() => go("memory")} />
+
       </div>
     );
   }
@@ -519,7 +550,7 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
         <p role="status" className="mt-3 rounded-lg bg-muted p-2 font-semibold">{C.phrase.right}</p>
         <button type="button" onClick={() => go("tease")}
           className="mt-3 w-full rounded-full bg-primary py-2 font-display text-xl text-primary-foreground">{C.navigation.continue}</button>
-        <BackButton onClick={() => go("drawer")} />
+
       </div>
     );
   }
@@ -527,34 +558,33 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
     <form onSubmit={check} className="text-left">
       <h2 data-stage-heading tabIndex={-1} className="font-display text-xl">{C.phrase.heading}</h2>
       <p className="mt-1 text-sm">{C.phrase.prompt}</p>
-      <label htmlFor="secret-phrase" className="mt-1 block text-sm">{C.phrase.label}</label>
       <input id="secret-phrase" aria-label={C.phrase.label} value={value} autoComplete="off"
         onChange={(e) => { setValue(e.target.value); setWrong(false); }}
         className="mt-2 w-full rounded-lg border-2 border-border bg-card px-3 py-2" />
       {wrong && <p role="status" className="mt-2 rounded-lg bg-destructive/15 p-2 text-sm font-semibold text-destructive">{C.phrase.wrong}</p>}
       <button type="submit" className="mt-3 w-full rounded-full bg-primary py-2 font-display text-xl text-primary-foreground">{C.phrase.button}</button>
-      <BackButton onClick={() => go("drawer")} />
+
     </form>
   );
 }
 
-function Chapters({ p, onEnterChapterTwo, onChapterOne }: { p: Progress; onEnterChapterTwo: () => void; onChapterOne: () => void }) {
+function Chapters({ p, onEnterChapterTwo, onEnterChapterThree, onChapterOne }: { p: Progress; onEnterChapterTwo: () => void; onEnterChapterThree: () => void; onChapterOne: () => void }) {
   return (
     <div>
       <h2 className="font-display text-3xl">The Voyage</h2>
       <ul className="mt-3 space-y-2">
-        {C.chapters.map((c) => {
-          const locked = c.id === 2 ? !chapterTwoUnlocked(p) : c.locked;
-          const complete = c.id === 1 ? p.chapterComplete : c.id === 2 && p.chapterTwo.complete;
+        {C.chapters.filter((c) => c.id <= 2 || chapterTwoUnlocked(p) || chapterThreeUnlocked(p) || p.chapterThree.complete).map((c) => {
+          const locked = c.id === 3 ? !chapterThreeUnlocked(p) : c.id === 2 ? !chapterTwoUnlocked(p) : c.locked;
+          const complete = c.id === 1 ? p.chapterComplete : c.id === 2 ? p.chapterTwo.complete : p.chapterThree.complete;
           return <li key={c.id} className={`rounded-lg border-2 border-border p-3 ${locked ? "opacity-60" : ""}`}>
             {locked ? "🔒" : complete ? "✅" : "⚓"} {c.name}
-            {!locked && <Button variant="secondary" className="mt-2 w-full" onClick={c.id === 1 ? onChapterOne : onEnterChapterTwo}>{c.id === 1 ? "Chapter 1 mein wapas" : p.activeChapter === 2 ? C.chapterTwo.resume : C.chapterTwo.enter}</Button>}
-            {locked && <p className="text-sm text-muted-foreground">{c.id === 2 ? "Pehle Chapter 1 ka poora adventure, baby. 💙" : C.chapterTwo.next}</p>}
+            {!locked && <Button variant="secondary" className="mt-2 w-full" onClick={c.id === 1 ? onChapterOne : c.id===3 ? onEnterChapterThree : onEnterChapterTwo}>{c.id === 3 ? C.chapterThree.title : c.id === 1 ? "Chapter 1 mein wapas" : p.activeChapter === 2 ? C.chapterTwo.resume : C.chapterTwo.enter}</Button>}
+            {locked && <p className="text-sm text-muted-foreground">{c.lockedMessage}</p>}
           </li>;
         })}
-        <li className="rounded-lg border-2 border-gold p-3">
+        {chapterThreeUnlocked(p) && <li className="rounded-lg border-2 border-gold p-3">
           <p className="font-display text-xl">{C.lockedFinale}</p>
-        </li>
+        </li>}
       </ul>
     </div>
   );

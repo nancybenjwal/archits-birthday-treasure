@@ -6,7 +6,13 @@ import { initialProgress, type Progress } from "@/game/useProgress";
 
 const key = "pumba-progress-v1";
 const saved = (): Progress => JSON.parse(localStorage.getItem(key)!);
-const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const click = (name: string | RegExp) => {
+  if(typeof name === "string" && name.startsWith("Restart") && !screen.queryByRole("button",{name})) {
+    if(screen.queryByRole("dialog")) fireEvent.click(screen.getByRole("button",{name:"Close"}));
+    fireEvent.click(screen.getByRole("button",{name:"⋯ Options"}));
+  }
+  fireEvent.click(screen.getByRole("button", { name }));
+};
 // A real legacy shape: no reward-stage or later-ending fields.
 const oldSolved = { started: true, visited: ["box"], clues: [], inventory: ["Captain's log", rewardItem], hintsUsed: 0, slots: solution, solved: true, sound: false };
 function openChest() { localStorage.setItem(key, JSON.stringify(oldSolved)); render(<Game />); click("Locked chest"); }

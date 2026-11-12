@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { initialRoute, routeSolution } from "@/game/routePuzzle";
-import { arrangeRoute, advanceRoute } from "./route-helpers";
+import * as D from "@/game/reply/session.mjs";
+import { initialBoard } from "@/game/reply/engine.mjs";
+import { arrangeRoute, advanceRoute, completeRoundTrip, completedSession, currentDelivery } from "./route-helpers";
 import { Game } from "@/game/Game";
 import { chapterTwo as C, rewardItem } from "@/game/content";
 import { chapterTwoUnlocked, initialChapterTwo, restoreChapterTwo, solveDelivery } from "@/game/chapterTwo";
@@ -33,7 +34,7 @@ describe("Chapter 2 delivery rules", () => {
   });
   it("awards fragment II exactly once, never on incorrect attempts", () => {
     expect(solveDelivery(initialChapterTwo).inventory).toEqual([]);
-    const solved = solveDelivery({ ...initialChapterTwo, board: [...routeSolution] });
+    const solved = solveDelivery({ ...initialChapterTwo, delivery: completedSession(D.newSession(()=>0)) });
     expect(solved.inventory).toEqual(["Map fragment II"]);
     expect(solveDelivery(solved).inventory).toEqual(["Map fragment II"]);
     expect(solved.solved).toBe(true);
@@ -42,7 +43,7 @@ describe("Chapter 2 delivery rules", () => {
     expect(restoreChapterTwo()).toEqual(initialChapterTwo);
     expect(restoreChapterTwo({ screen: "complete", started: true }).screen).toBe("intro");
     expect(restoreChapterTwo({ screen: "success", solved: false }).screen).toBe("intro");
-    expect(restoreChapterTwo({ started: true, selectedLine: 1, birthdayStop: 0, screen: "puzzle" })).toMatchObject({ screen: "puzzle", board: initialRoute() });
+    expect(restoreChapterTwo({ started: true, selectedLine: 1, birthdayStop: 0, screen: "puzzle" })).toMatchObject({ screen: "puzzle", delivery: null });
   });
 });
 
@@ -62,8 +63,8 @@ describe("Chapter 2 playable flow", () => {
     click(C.monitor.label); vi.useFakeTimers(); click(C.run); advanceRoute();
     expect(saved().chapterTwo.solved).toBe(false); vi.useRealTimers();
     cleanup(); render(<Game />);
-    expect(saved().chapterTwo.board).toEqual(initialRoute());
-    arrangeRoute(); vi.useFakeTimers(); click(C.run); advanceRoute(); vi.useRealTimers();
+    expect(currentDelivery().remaining).toBe(1);
+    arrangeRoute(); vi.useFakeTimers(); completeRoundTrip(); vi.useRealTimers();
     expect(saved().chapterTwo.solved).toBe(true);
     expect(saved().chapterTwo.inventory).toEqual(["Map fragment II"]);
     click(C.finishButton);
@@ -71,9 +72,9 @@ describe("Chapter 2 playable flow", () => {
     cleanup(); render(<Game />);
     expect(saved().chapterTwo.screen).toBe("complete");
     const countBeforeRevisit = audio.mock.calls.length;
-    click("← Goomba ka note"); click("← Desk pe wapas");
-    click(C.monitor.label); click("← Desk pe wapas");
-    click("← Chapter 1"); click("🗺️ Voyage"); click(C.enter);
+    click("Back to Goomba’s note"); click("Close");
+    click(C.monitor.label); click("Close");
+    click("🗺️ Voyage"); click("Chapter 1 mein wapas"); click("Voyage"); click(C.enter);
     expect(audio.mock.calls.length).toBe(countBeforeRevisit);
     expect(saved().inventory).toEqual([rewardItem]);
     expect(saved().phraseAccepted).toBe(true);
@@ -89,10 +90,10 @@ describe("Chapter 2 playable flow", () => {
     expect(screen.queryByText(/meri taraf bhi dekh lo/)).not.toBeInTheDocument();
     click(C.start);
     click(C.monitor.label);
-    arrangeRoute(); vi.useFakeTimers(); click(C.run); advanceRoute(); vi.useRealTimers();
-    expect(screen.getByText(/Mujhe tumhari yeh baat bohot pyaari/)).toBeInTheDocument();
+    arrangeRoute(); vi.useFakeTimers(); completeRoundTrip(); vi.useRealTimers();
+    expect(screen.getByText(/Mujhe teri yeh baat bohot pyaari/)).toBeInTheDocument();
     expect(screen.getByText(C.aside)).toBeInTheDocument();
-    expect(screen.getByText(/Aaj ka yeh chhota sa challenge sirf tumhare liye tha\./)).toBeInTheDocument();
+    expect(screen.getByText(/Waise Pumba ji, Pikachu ko toh aapne reply de diya/)).toBeInTheDocument();
     expect(screen.getByText(C.signature)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: C.finishButton })).toBeEnabled();
   });
