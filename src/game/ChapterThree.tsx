@@ -202,7 +202,17 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
         </h2>
         {p.stage === "melody" && (
           <>
-            <p className="my-3">{C.opening}</p>
+            <div className="melody-note">
+              <span className="melody-note-hearts" aria-hidden="true">♡ ♪ ♡</span>
+              <p>{C.opening}</p>
+            </div>
+            <div className="melody-stage">
+              <div className="melody-scene">
+                <div className="melody-door-wrap">
+                  <span className="melody-float n1" aria-hidden="true">♪</span>
+                  <span className="melody-float n2" aria-hidden="true">♡</span>
+                  <span className="melody-float n3" aria-hidden="true">♫</span>
+                  <span className="melody-float n4" aria-hidden="true">✦</span>
             <div
               className={`sangeet-door melody-door ${p.doorOpen ? "open" : ""}`}
               role="img"
@@ -212,6 +222,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
               <div className="melody-door-panels" aria-hidden="true"><span>☾</span><span>♪</span></div>
               <div className="melody-door-seal" aria-hidden="true">♡</div>
             </div>
+                </div>
             <div className="sangeet-slots">
               {p.slots.map((id, i) => {
                 const s = symbols.find((s) => s.id === id);
@@ -254,14 +265,6 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
                 ? `${symbols.find((s) => s.id === selected)?.label} selected — tap a slot.`
                 : ""}
             </p>
-            <details className="melody-help">
-              <summary>How to play</summary>
-              <p>Choose a symbol, then tap a numbered slot. To swap, tap an occupied slot, then another slot. Each symbol is used once. Fill all five slots, then play your tune.</p>
-            </details>
-            <section className="melody-clues" aria-labelledby="melody-clues-title">
-              <h3 id="melody-clues-title" className="font-display text-xl">{C.cluesHeading}</h3>
-              <ol>{clues.map((clue) => <li key={clue}>{clue}</li>)}</ol>
-            </section>
             <div className="sangeet-actions">
               <Button disabled={!complete(p.slots) || note !== null} onClick={run}>
                 {C.run}
@@ -302,7 +305,16 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
                 ? feedback
                 : `Note ${note + 1} / 5 · ${symbols.find((s) => s.id === p.slots[note])?.label}`}
             </p>
-
+            <details className="melody-help">
+              <summary>How to play</summary>
+              <p>Choose a symbol, then tap a numbered slot. To swap, tap an occupied slot, then another slot. Each symbol is used once. Fill all five slots, then play your tune.</p>
+            </details>
+              </div>
+            <section className="melody-clues" aria-labelledby="melody-clues-title">
+              <h3 id="melody-clues-title" className="font-display text-xl">{C.cluesHeading}</h3>
+              <ol>{clues.map((clue) => <li key={clue}>{clue}</li>)}</ol>
+            </section>
+            </div>
           </>
         )}
         {p.stage === "door" && (
