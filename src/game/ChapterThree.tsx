@@ -188,7 +188,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
           </Button>
         </div>
       </header>
-      <section className={`sangeet-card parchment ${p.stage === "melody" ? "sangeet-melody" : ""}`}>
+      <section className={`sangeet-card parchment ${p.stage === "melody" ? "sangeet-melody" : p.stage === "door" ? "sangeet-melody sangeet-opened" : ""}`}>
         <h2 ref={heading} tabIndex={-1} className={p.stage === "melody" ? "sr-only" : "font-display text-3xl"}>
           {p.stage === "melody"
             ? C.title
@@ -208,21 +208,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
             </div>
             <div className="melody-stage">
               <div className="melody-scene">
-                <div className="melody-door-wrap">
-                  <span className="melody-float n1" aria-hidden="true">♪</span>
-                  <span className="melody-float n2" aria-hidden="true">♡</span>
-                  <span className="melody-float n3" aria-hidden="true">♫</span>
-                  <span className="melody-float n4" aria-hidden="true">✦</span>
-            <div
-              className={`sangeet-door melody-door ${p.doorOpen ? "open" : ""}`}
-              role="img"
-              aria-label={p.doorOpen ? "Open moonlit doorway" : "Closed moonlit doorway"}
-            >
-              <div className="melody-door-stars" aria-hidden="true">✧ · ♬ · ✧</div>
-              <div className="melody-door-panels" aria-hidden="true"><span>☾</span><span>♪</span></div>
-              <div className="melody-door-seal" aria-hidden="true">♡</div>
-            </div>
-                </div>
+                <MusicDoor open={p.doorOpen} />
             <div className="sangeet-slots">
               {p.slots.map((id, i) => {
                 const s = symbols.find((s) => s.id === id);
@@ -318,11 +304,10 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
           </>
         )}
         {p.stage === "door" && (
-          <>
-            <div className="sangeet-door open" role="img" aria-label="Open moonlit doorway">
-              ☾<span>✧</span>
-            </div>
-            <p className="my-4">{C.invitation}</p>
+          <div className="opened-door-layout">
+            <MusicDoor open />
+            <div className="opened-door-invitation">
+            <div className="melody-note"><p>{C.invitation}</p></div>
             <div className="sangeet-actions">
               <Button onClick={() => update((x) => ({ ...x, stage: "lamps" }))}>{C.enter}</Button>
               <Button
@@ -340,7 +325,8 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
                 {C.backToMelody}
               </Button>
             </div>
-          </>
+            </div>
+          </div>
         )}
         {p.stage === "lamps" && (
           <>
@@ -467,6 +453,26 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
           {controls}
         </Dialog>
       )}
+    </div>
+  );
+}
+
+function MusicDoor({ open }: { open: boolean }) {
+  return (
+    <div className="melody-door-wrap">
+      <span className="melody-float n1" aria-hidden="true">♪</span>
+      <span className="melody-float n2" aria-hidden="true">♡</span>
+      <span className="melody-float n3" aria-hidden="true">♫</span>
+      <span className="melody-float n4" aria-hidden="true">✦</span>
+      <div
+        className={`sangeet-door melody-door ${open ? "open" : ""}`}
+        role="img"
+        aria-label={open ? "Open moonlit doorway" : "Closed moonlit doorway"}
+      >
+        <div className="melody-door-stars" aria-hidden="true">✧ · ♬ · ✧</div>
+        <div className="melody-door-panels" aria-hidden="true"><span>☾</span><span>♪</span></div>
+        <div className="melody-door-seal" aria-hidden="true">♡</div>
+      </div>
     </div>
   );
 }

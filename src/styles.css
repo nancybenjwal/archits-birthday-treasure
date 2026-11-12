@@ -573,7 +573,7 @@ fieldset:disabled button, fieldset:disabled input { cursor: default; }
 .melody-stage{display:grid;gap:1.5rem;align-items:center}
 .melody-scene{display:flex;flex-direction:column;align-items:center}
 .melody-door-wrap{position:relative;padding:1.5rem 3.5rem .5rem}
-.melody-door-wrap::before{content:"";position:absolute;inset:8% 15% -4%;background:radial-gradient(ellipse,#f2cd6f40,transparent 68%);filter:blur(6px);animation:melody-glow 5s ease-in-out infinite;pointer-events:none}
+.melody-door-wrap::before{content:"";position:absolute;inset:8% 15% -4%;background:radial-gradient(ellipse,#f2cd6f26,transparent 68%);filter:blur(6px);animation:melody-glow 5s ease-in-out infinite;pointer-events:none}
 .melody-float{position:absolute;color:#f1d58e;font-size:1.3rem;animation:melody-drift 6s ease-in-out infinite;pointer-events:none}
 .melody-float.n1{top:18%;left:6%}.melody-float.n2{top:44%;right:4%;color:#f0a7bf;animation-delay:-2s}.melody-float.n3{bottom:12%;left:12%;animation-delay:-4s}.melody-float.n4{top:4%;right:20%;font-size:.9rem;animation-delay:-1s}
 .sangeet-melody .melody-door{position:relative;width:200px;height:240px;margin:0 auto;border:4px solid #d1ad5e;border-radius:110px 110px 10px 10px;background:radial-gradient(ellipse at 50% 12%,#2c5a79,#0a2a40 68%);box-shadow:0 0 40px #e2b9554d,0 0 0 6px #0a2236,0 0 0 7px #c4a05a88,inset 0 0 30px #000a;isolation:isolate}
@@ -581,7 +581,7 @@ fieldset:disabled button, fieldset:disabled input { cursor: default; }
 .melody-door-stars{position:absolute;top:30px;left:0;right:0;color:#f3dc9d;font-size:20px;letter-spacing:4px;animation:melody-shimmer 4s ease-in-out infinite}
 .melody-door-panels{position:absolute;inset:74px 20px 14px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .sangeet-door .melody-door-panels span{display:flex;align-items:center;justify-content:center;border:1px solid #c4a05a99;border-radius:30px 30px 3px 3px;font-size:34px;color:#e8cc88;background:linear-gradient(140deg,#ffffff10,transparent 60%),repeating-linear-gradient(90deg,transparent 0 14px,#ffffff06 14px 15px);text-shadow:0 0 10px #f2cd6f88}
-.melody-door-seal{position:absolute;left:calc(50% - 14px);bottom:44px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d98b,#b98b35);color:#5a1f33;font-size:16px;line-height:28px;text-align:center;box-shadow:0 0 14px #f2cd6fa0;animation:melody-glow 3.5s ease-in-out infinite}
+.melody-door-seal{position:absolute;left:calc(50% - 14px);bottom:44px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d98b,#b98b35);color:#5a1f33;font-size:16px;line-height:28px;text-align:center;box-shadow:0 0 10px #f2cd6f66;animation:melody-glow 3.5s ease-in-out infinite}
 .sangeet-melody .melody-door.open{background:radial-gradient(ellipse,#fff4b9,#38596c);box-shadow:0 0 60px #f3d37caa,0 0 0 6px #0a2236,0 0 0 7px #c4a05a}
 .sangeet-melody .sangeet-slots{width:100%;max-width:30rem;margin:1rem auto .3rem;gap:.5rem;padding:.6rem;border-radius:1rem;background:#0614224d;border:1px solid #c4a05a55}
 .sangeet-melody .sangeet-slots button{position:relative;min-height:74px;padding:14px 2px 5px;border:1px solid #c9a865;background:linear-gradient(160deg,#fffaf0,#eddcb9);color:#3b2a1c;box-shadow:inset 0 0 0 3px #fff9e7,0 3px 8px #0005;border-radius:.7rem;transition:transform .2s,box-shadow .2s}
@@ -614,3 +614,23 @@ fieldset:disabled button, fieldset:disabled input { cursor: default; }
 @media(max-width:479px){.sangeet-melody{padding:1.2rem .7rem 1rem}.melody-note{padding:.8rem 1rem}.melody-note p{font-size:1.25rem}.melody-door-wrap{padding:1.2rem 2.5rem .3rem}.sangeet-melody .melody-door{width:160px;height:195px}.melody-door-panels{inset:60px 16px 12px}.sangeet-door .melody-door-panels span{font-size:26px}.melody-door-seal{bottom:34px}.sangeet-melody .sangeet-slots{gap:.3rem;padding:.4rem}.melody-tokens{gap:.3rem}.sangeet-melody .sangeet-slots button{min-height:68px}.melody-clues{padding:1.4rem 1rem 1.2rem;transform:none}.melody-clues ol{font-size:1.15rem}}
 @media(prefers-reduced-motion:reduce){.melody-door-stars,.melody-float,.melody-door-wrap::before,.melody-door-seal{animation:none}.sangeet-melody .melody-tokens button,.sangeet-melody .sangeet-slots button{transition:none}}
 @media(min-width:900px){.melody-stage{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2.5rem}.melody-clues{margin-right:.5rem}}
+
+/* Continue Lovable's magical music-door design into its unlocked invitation. */
+.sangeet-melody .melody-door.open{background:radial-gradient(ellipse at 50% 65%,#ffe7a5,#b68942 55%,#24465c);box-shadow:0 0 32px #f3d37c66,0 0 0 6px #0a2236,0 0 0 7px #c4a05a}
+.melody-door.open .melody-door-panels{perspective:500px}
+.melody-door.open .melody-door-panels span{background:linear-gradient(140deg,#254f69,#0a2a40);transition:transform .8s ease;backface-visibility:hidden}
+.melody-door.open .melody-door-panels span:first-child{transform-origin:left;transform:rotateY(-58deg)}
+.melody-door.open .melody-door-panels span:last-child{transform-origin:right;transform:rotateY(58deg)}
+.sangeet-opened{max-width:60rem;padding:2rem;animation:opened-door-reveal .8s ease-out}
+.sangeet-opened>h2{text-align:center;color:#f1d58e;font-size:clamp(1.6rem,3vw,2rem);margin:.25rem 0 1rem}
+.opened-door-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:1.5rem;max-width:49rem;margin:auto}
+.opened-door-layout .melody-door-wrap{justify-self:center}
+.opened-door-invitation{min-width:0}
+.opened-door-invitation .melody-note{margin:.75rem 0 1.25rem}
+.opened-door-invitation .sangeet-actions{justify-content:center;gap:.75rem}
+.sangeet-melody .sangeet-actions>button:not(:first-child){box-shadow:none;background:transparent;color:#f4dfaa;border:1px solid #c4a05a66}
+.sangeet-melody .sangeet-actions>button:not(:first-child):hover{background:#d1ad5e18}
+@keyframes opened-door-reveal{from{opacity:.5}to{opacity:1}}
+@media(min-width:900px){.melody-stage{align-items:start}.melody-stage>.melody-clues{margin-top:1.5rem}}
+@media(max-width:767px){.sangeet-opened{padding:1.5rem 1rem}.opened-door-layout{grid-template-columns:minmax(0,1fr);gap:.5rem}.opened-door-invitation .melody-note{max-width:30rem;margin:.5rem auto 1rem}}
+@media(prefers-reduced-motion:reduce){.sangeet-opened{animation:none}.melody-door.open .melody-door-panels span{transition:none}}
