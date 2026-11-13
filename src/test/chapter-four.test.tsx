@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Game } from '@/game/Game';
 import { ChapterFour } from '@/game/ChapterFour';
 import { chapterFour as C } from '@/game/content';
@@ -16,11 +16,12 @@ function mount(m=music(), initial=createInitialChapterFour()) {
   const Harness=()=>{const [p,setP]=useState(initial);latest=p;return <ChapterFour p={p} update={setP} music={m} controls={null} onVoyage={vi.fn()} Dialog={({children}:{children:ReactNode})=><div>{children}</div>}/>;};
   render(<Harness/>);return {m,progress:()=>latest};
 }
+beforeEach(()=>{vi.spyOn(window,'matchMedia').mockImplementation(q=>({matches:q.includes('reduce'),media:q} as MediaQueryList));});
 afterEach(()=>{cleanup();C.sections.forEach(s=>delete s.src);vi.restoreAllMocks();});
 describe('Chapter 4 birthday recordings',()=>{
   it('opens placeholders in any order without earning watched status; development ending preview is unsaved',()=>{
     const h=mount();
-    for(const section of [...C.sections].reverse()){click(section.title);expect(screen.getByText('Video coming soon')).toBeInTheDocument();expect(document.querySelector('video')).toBeNull();click('← Back to messages');}
+    for(const section of [...C.sections].reverse()){click(section.title);expect(screen.getByText('Video coming soon')).toBeInTheDocument();expect(document.querySelector('video')).toBeNull();click('Back to messages');}
     expect(h.progress().watched).toEqual([]);expect(h.progress().complete).toBe(false);
     click('Preview final message');expect(screen.getByText(C.finalHeading)).toBeInTheDocument();click(C.continue);expect(screen.getByText(C.waiting)).toBeInTheDocument();
     expect(h.progress()).toEqual(createInitialChapterFour());
@@ -33,7 +34,7 @@ describe('Chapter 4 birthday recordings',()=>{
       video.currentTime=12;fireEvent.timeUpdate(video);expect(h.progress().positions[section.id]).toBe(12);
       fireEvent.pause(video);expect(h.m.start).toHaveBeenCalled();expect(h.progress().watched).not.toContain(section.id);
       fireEvent.ended(video);
-      if(section.id!=='friends'){click('← Back to messages');}
+      if(section.id!=='friends'){click('Back to messages');}
     }
     expect(h.progress().watched).toEqual(['parents','family','friends']);expect(h.progress().complete).toBe(true);expect(screen.getByText(C.finalHeading)).toBeInTheDocument();
     const restored=restoreChapterFour(h.progress());expect(restored).toEqual(h.progress());

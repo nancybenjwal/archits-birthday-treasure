@@ -735,3 +735,39 @@ fieldset:disabled button, fieldset:disabled input { cursor: default; }
 .messages-dev{margin:1.5rem auto 0;max-width:34rem;font-size:.8rem;border-top:1px dashed #c5a56b66;padding-top:.5rem;color:#d8c8ae}.messages-dev summary{min-height:44px;padding:.6rem}.messages-dev p{margin:.75rem 0}.messages-preview-label{display:block;font-family:var(--font-sans);font-size:.8rem;color:#e5cd9b}
 @media(max-width:639px){.messages-header{align-items:flex-start}.messages-header>div:last-child{width:100%}.messages-envelopes{grid-template-columns:minmax(0,1fr);max-width:22rem;margin:1.5rem auto;gap:.25rem}.message-envelope{padding:.85rem 0;gap:.7rem}.envelope-art{max-width:210px}.messages-salon{padding:1.5rem 1rem}.messages-salon>.navigation-arrow~h2{margin-top:1rem}.messages-intro{margin-bottom:1rem}.message-video-frame{margin-inline:-.25rem}.messages-flourish{letter-spacing:.1em}}
 @media(prefers-reduced-motion:reduce){.message-envelope{transition:none}.message-envelope:hover{transform:none}}
+/* Chapter 4 romantic polish */
+.messages-salon{overflow:hidden;padding-block:clamp(1.75rem,3.5vw,2.5rem)}
+.messages-salon::before{content:'';position:absolute;inset:14px;border:1px solid #e9d6ad40;border-radius:.7rem;pointer-events:none}
+.messages-salon::after{margin-top:1rem}
+.messages-corner{position:absolute;font-size:clamp(1.6rem,3vw,2.3rem);color:var(--message-rose);opacity:.55;text-shadow:0 0 18px #efb0c466;pointer-events:none;animation:msgFloat 6s ease-in-out infinite}
+.messages-corner--tl{top:1.4rem;left:3.4rem}.messages-corner--tr{top:1.4rem;right:1.6rem;animation-delay:-2s}
+.messages-corner--bl{bottom:1.2rem;left:1.6rem;color:var(--message-gold);animation-delay:-3s}.messages-corner--br{bottom:1.2rem;right:1.6rem;color:var(--message-gold);animation-delay:-1s}
+.messages-sparkle{position:absolute;top:.9rem;left:50%;transform:translateX(-50%);font-size:.7rem;letter-spacing:.4em;color:var(--message-gold);opacity:.6;animation:msgTwinkle 3.5s ease-in-out infinite;pointer-events:none}
+.messages-salon h2{text-wrap:balance}
+.messages-intro{margin:.75rem auto 1.25rem}
+.messages-envelopes{margin:1.5rem auto 1rem}
+.messages-stage{animation:msgFade .5s ease both}
+.envelope-art>span{width:48px;height:48px;background:radial-gradient(circle at 35% 28%,#e48aa6,#9c4466 55%,#6f2b46);border:2px solid #f8c6ca99;box-shadow:0 3px 8px #49273866,inset 0 -2px 4px #0003,inset 0 2px 3px #fff4;transition:transform .35s}
+.envelope-art::before{transform-origin:top;transition:transform .5s ease,filter .3s}
+.message-envelope--parents .envelope-art{background:linear-gradient(145deg,#fff9ed,#f1dccf)}
+.message-envelope--family .envelope-art{background:linear-gradient(145deg,#fff9ed,#e5d9be)}
+.message-envelope--family .envelope-art>span{background:radial-gradient(circle at 35% 28%,#e9cf8f,#b88a3c 55%,#7d5a20);color:#fff4dc}
+.message-envelope--friends .envelope-art{background:linear-gradient(145deg,#fff9ed,#d9e5df)}
+.message-envelope--friends .envelope-art>span{background:radial-gradient(circle at 35% 28%,#8fc2cc,#3c7d8a 55%,#21535d);color:#eaf8f9}
+.envelope-title{color:var(--message-gold);text-shadow:0 2px 8px #0006}
+.message-envelope{transition:transform .3s ease}
+.message-envelope:hover .envelope-art>span{transform:scale(1.08) rotate(-6deg)}
+.message-envelope:hover .envelope-art::before{transform:perspective(400px) rotateX(18deg)}
+.message-envelope.is-opening .envelope-art::before{transform:perspective(400px) rotateX(180deg);filter:none}
+.message-envelope.is-opening .envelope-art>span{transform:scale(.6);opacity:0;transition:transform .3s,opacity .3s}
+.message-envelope.is-opening{transform:translateY(-8px) scale(1.04)}
+.message-video-frame,.message-placeholder{position:relative;outline:1px solid #e9d6ad55;outline-offset:6px;box-shadow:0 0 45px #efb0c422,0 18px 40px #0005}
+.message-placeholder{aspect-ratio:16/9;width:100%;min-height:0;max-width:52rem;background:radial-gradient(ellipse at 50% 40%,#efb0c41f,transparent 60%),radial-gradient(ellipse,#83b5c029,transparent 75%)}
+.message-placeholder>span:not(.frame-bloom){animation:msgFloat 4s ease-in-out infinite}
+.frame-bloom{position:absolute;top:-1.1rem;font-size:1.6rem;color:var(--message-rose);text-shadow:0 0 14px #efb0c466;pointer-events:none;z-index:1}
+.frame-bloom--l{left:-.9rem}.frame-bloom--r{right:-.9rem}
+@keyframes msgFloat{50%{transform:translateY(-5px)}}
+@keyframes msgTwinkle{50%{opacity:.25}}
+@keyframes msgFade{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:639px){.messages-corner{font-size:1.3rem}.messages-corner--tl{left:2.8rem;top:1rem}.messages-corner--tr{top:1rem;right:1rem}.messages-placeholder p{font-size:1.25rem}.message-placeholder p{font-size:1.2rem}.frame-bloom{font-size:1.2rem}}
+@media(prefers-reduced-motion:reduce){.messages-corner,.messages-sparkle,.messages-stage,.message-placeholder>span{animation:none}.message-envelope,.envelope-art::before,.envelope-art>span{transition:none}}

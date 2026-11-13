@@ -45,6 +45,14 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
   };
   const stopVideo = () => { video.current?.pause(); setVideoPlaying(false); releaseMusic(); };
   const back = () => { stopVideo(); setDevScreen(null); update(x => ({ ...x, screen: 'envelopes' })); };
+  const [opening, setOpening] = useState<MessageId | null>(null);
+  const openSection = (id: MessageId) => {
+    if (opening) return;
+    if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { update(x => ({ ...x, screen: id })); return; }
+    setOpening(id);
+    window.setTimeout(() => { setOpening(null); update(x => ({ ...x, screen: id })); }, 520);
+  };
+  const keepTogether = (t: string) => { const i = t.lastIndexOf(' '); return i < 0 ? t : `${t.slice(0, i)}\u00A0${t.slice(i + 1)}`; };
   const showFinal = screen === 'final' && (devScreen !== null || allMessagesWatched(p));
   return (
     <div className="messages-chapter">
@@ -56,15 +64,20 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
         </div>
       </header>
       <section className="messages-salon">
+        <span className="messages-corner messages-corner--tl" aria-hidden="true">❀</span>
+        <span className="messages-corner messages-corner--tr" aria-hidden="true">❀</span>
+        <span className="messages-corner messages-corner--bl" aria-hidden="true">✿</span>
+        <span className="messages-corner messages-corner--br" aria-hidden="true">✿</span>
+        <span className="messages-sparkle" aria-hidden="true">✦ · ✧ · ✦</span>
         <div className="messages-flourish" aria-hidden="true">❀ ── ♡ ── ❀</div>
         {screen !== 'envelopes' && <BackArrow label="Back to messages" onClick={back} />}
         <h2 ref={heading} tabIndex={-1} className="font-display">
-          {showFinal ? C.finalHeading : screen === 'continuation' ? C.waitingHeading : section?.title ?? C.heading}
+          {showFinal ? C.finalHeading : screen === 'continuation' ? C.waitingHeading : section?.title ?? keepTogether(C.heading)}
         </h2>
-        {screen === 'envelopes' && <>
+        {screen === 'envelopes' && <div className="messages-stage" key="envelopes">
           <p className="messages-intro">{C.opening}</p>
           <div className="messages-envelopes">
-            {C.sections.map(s => <button key={s.id} className="message-envelope" onClick={() => update(x => ({ ...x, screen: s.id }))}>
+            {C.sections.map(s => <button key={s.id} className={`message-envelope message-envelope--${s.id}${opening === s.id ? ' is-opening' : ''}`} onClick={() => openSection(s.id)}>
               <span className="envelope-art" aria-hidden="true"><span>{s.icon}</span></span>
               <span className="envelope-title">{s.title}</span>
               {p.watched.includes(s.id) && <small>Watched ✓</small>}
@@ -75,9 +88,9 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
             <p>Preview the ending without marking any videos watched. This is not saved.</p>
             <Button variant="secondary" onClick={() => setDevScreen('final')}>Preview final message</Button>
           </details>}
-        </>}
-        {section && <>
-          {section.src ? <div className="message-video-frame">
+        </div>}
+        {section && <div className="messages-stage" key={section.id}>
+          {section.src ? <div className="message-video-frame"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span>
             <video key={`${section.id}:${section.src}`} ref={video} controls playsInline preload="metadata" poster={section.poster}
               aria-label={section.title} src={section.src}
               onLoadedMetadata={e => { const v = e.currentTarget; const saved = p.positions[section.id] ?? 0; if (Number.isFinite(v.duration)) v.currentTime = Math.min(saved, Math.max(0, v.duration - .25)); }}
@@ -88,15 +101,14 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
               onError={() => { setFailed(true); setVideoPlaying(false); releaseMusic(); }}>
               {section.captions && <track kind="captions" src={section.captions} srcLang="en" label="Captions" default />}
             </video>
-          </div> : <div className="message-placeholder"><span aria-hidden="true">♡</span><p>{C.placeholder}</p><small>Video coming soon</small></div>}
+          </div> : <div className="message-placeholder"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span><span aria-hidden="true">♡</span><p>{C.placeholder}</p><small>Video coming soon</small></div>}
           {failed && <p role="alert">{C.unavailable}</p>}
           <div className="messages-actions">
             {section.src && <Button variant="secondary" onClick={() => { const v = video.current; if (!v) return; v.currentTime = 0; void v.play().catch(() => setFailed(true)); }}>↻ Replay video</Button>}
             {failed && <Button variant="secondary" onClick={() => { setFailed(false); video.current?.load(); }}>Retry video</Button>}
-            <button className="messages-text-link" onClick={back}>← Back to messages</button>
           </div>
           {p.watched.includes(section.id) && <p className="messages-watched">Watched ✓</p>}
-        </>}
+        </div>}
         {showFinal && <div className="messages-love-letter">
           {devScreen && <small className="messages-preview-label">Development preview — no viewing progress saved</small>}
           {C.finalParagraphs.map(line => <p key={line}>{line}</p>)}
