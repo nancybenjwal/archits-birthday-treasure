@@ -224,3 +224,45 @@ games, and challenging problem-solving.
   hint entry are exposed; legacy saved hint fields remain compatible. Diya
   hints, rules, visuals and replay behavior are unchanged. Decorative shimmer
   respects reduced motion; all placement, swap and music logic is retained.
+
+## Token Efficiency & Working Rules
+
+These instructions apply to all future tasks in this repository unless I explicitly request otherwise.
+
+1. **Minimise token consumption.** Be concise in reasoning summaries, explanations and final responses.
+2. **Inspect only relevant files.** Use targeted searches instead of reading the entire codebase unnecessarily.
+3. **Avoid unnecessary testing.** Do not run exhaustive browser automation, large test suites or full end-to-end QA unless explicitly requested.
+4. **Run focused validation.** Use the smallest relevant checks needed to verify changes. Don't skip essential checks.
+5. **Avoid unrelated changes.** Do not refactor or redesign working functionality outside the requested scope.
+6. **Reuse existing code.** Prefer existing components, utilities, styles and patterns over creating duplicate implementations.
+7. **Keep changes minimal.** Make targeted edits rather than rewriting entire files.
+8. **Avoid repetitive explanations.** Don't repeat task requirements or provide lengthy implementation reports.
+9. **Preserve completed chapters.** Don't modify Chapters 1–3 unless required for integration or explicitly requested.
+10. **Keep final responses brief.** Include only:
+    - What changed
+    - Which files were modified
+    - Any important remaining issues
+
+These are default working preferences, not restrictions that prevent necessary investigation or validation.
+
+## Chapter 4 — Messages for Pumba
+- Available in Voyage after Chapter 3 is complete. Future chapter names and
+  chapter totals are not revealed. Existing chapter progress/replays remain intact.
+- Three envelopes (Aai & Baba, Family, Friends) use optional real local videos
+  configured in chapterFour.sections. No recordings are supplied yet; placeholders
+  do not make media requests and never count as watched. Only a configured
+  video's ended event earns that section; all three reveal the approved final
+  message. Replays deduplicate completion. No puzzle, hint or new map reward.
+- Open envelope, approximate video position, watched IDs and completion persist
+  under the original progress key. Legacy saves default the new chapter only.
+  Earlier chapter restarts retain Chapter 4; entire-adventure restart clears it.
+- One shared background player pauses while videos play and restores its prior
+  enabled playback state afterward. Refresh never autoplays. Native video
+  controls, Back, Replay, media errors and Sound remain accessible.
+- Development-only final-message preview never changes earned/saved progress;
+  it is omitted in production. Continue leads to a neutral awaiting-surprise
+  screen and Voyage until later content exists. See VIDEO_MESSAGES.md.
+- Chapter 4's palette follows Nancy's supplied couple photo: Archit's soft
+  teal-blue kurta, ivory/champagne waistcoat, and rose-pink garlands. Use deeper
+  teal surfaces for readable ivory text, with ivory envelopes and pink seals.
+  The yourCare memory remains future-only; do not insert it into this video chapter.

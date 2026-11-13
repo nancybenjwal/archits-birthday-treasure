@@ -1,3 +1,4 @@
+import {chapterFourUnlocked,createInitialChapterFour,restoreChapterFour,type ChapterFourProgress} from './chapterFour';
 import {chapterThreeUnlocked,createInitialChapterThree,restoreChapterThree,type ChapterThreeProgress} from './chapterThree';
 import { useEffect, useState } from "react";
 import { hints, hotspots, rewardItem, solution, symbols, tease, type SymbolId } from "./content";
@@ -7,7 +8,8 @@ import { chapterTwoUnlocked, createInitialChapterTwo, restoreChapterTwo, seriali
 import { boolean, hintCount, recognizedItems, record } from "./savedData";
 
 export type Progress = {
-  activeChapter: 1 | 2 | 3;
+  activeChapter: 1 | 2 | 3 | 4;
+  chapterFour: ChapterFourProgress;
   chapterThree: ChapterThreeProgress;
   chapterTwo: ChapterTwoProgress;
   viewedScreen: AdventureView | null;
@@ -30,7 +32,7 @@ export type Progress = {
 const KEY = "pumba-progress-v1";
 export function createInitialProgress(): Progress {
   return {
-    activeChapter: 1, chapterThree: createInitialChapterThree(), chapterTwo: createInitialChapterTwo(), viewedScreen: null,
+    activeChapter: 1, chapterFour: createInitialChapterFour(), chapterThree: createInitialChapterThree(), chapterTwo: createInitialChapterTwo(), viewedScreen: null,
     lastRewardScreen: null, prologueComplete: false, started: false,
     visited: [], clues: [], inventory: [], hintsUsed: 0,
     slots: [null, null, null, null], solved: false, sound: false,
@@ -71,12 +73,13 @@ export function restoreProgress(saved: unknown): Progress {
   if (p.viewedScreen !== null && viewedScreen(p) !== p.viewedScreen) p.viewedScreen = null;
   p.chapterTwo = restoreChapterTwo(data['chapterTwo']);
   p.chapterThree = restoreChapterThree(data['chapterThree']);
-  p.activeChapter = data['activeChapter'] === 3 && chapterThreeUnlocked(p) ? 3 : data['activeChapter'] === 2 && chapterTwoUnlocked(p) ? 2 : 1;
+  p.chapterFour = restoreChapterFour(data['chapterFour']);
+  p.activeChapter = data['activeChapter'] === 4 && chapterFourUnlocked(p) ? 4 : data['activeChapter'] === 3 && chapterThreeUnlocked(p) ? 3 : data['activeChapter'] === 2 && chapterTwoUnlocked(p) ? 2 : 1;
   return p;
 }
 
 export function restartChapterOne(p: Progress): Progress {
-  return { ...createInitialProgress(), sound: p.sound, chapterTwo: restoreChapterTwo(p.chapterTwo), chapterThree: restoreChapterThree(p.chapterThree) };
+  return { ...createInitialProgress(), sound: p.sound, chapterTwo: restoreChapterTwo(p.chapterTwo), chapterThree: restoreChapterThree(p.chapterThree), chapterFour: restoreChapterFour(p.chapterFour) };
 }
 export function restartChapterTwo(p: Progress): Progress {
   return { ...p, activeChapter: chapterTwoUnlocked(p) ? 2 : 1, chapterTwo: createInitialChapterTwo() };

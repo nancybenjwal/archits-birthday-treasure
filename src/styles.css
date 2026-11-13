@@ -684,3 +684,54 @@ fieldset:disabled button, fieldset:disabled input { cursor: default; }
 .diya-chamber .diya-back{color:var(--gold);padding-left:0;margin-top:.4rem;background:transparent}
 @media(max-width:767px){.diya-chamber{padding:1.3rem 1rem 1rem}.diya-chamber>h2{font-size:1.75rem}.diya-chamber .diya-lamps{grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.diya-chamber .diya-lamps button{min-height:177px}.diya-chamber .diya-lamps .diya-art{height:116px;max-width:100px}.diya-chamber-intro{font-size:.95rem}.diya-chamber .diya-tools{gap:.5rem}.diya-chamber .diya-tools button{padding:.6rem .75rem;font-size:.85rem}.diya-preview-note{min-height:4.5em}}
 @media(prefers-reduced-motion:reduce){.diya-chamber .diya-lamps button{transition:none;animation:none}}
+
+/* Only the diya victory card: reuse the chamber palette and lamp artwork. */
+.diya-celebration{max-width:60rem;text-align:center;padding:1.75rem 2rem}
+.diya-celebration::before{content:"✦ · ♡ · ✧ · ♡ · ✦";color:#efbbd0}
+.diya-celebration-lamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem;max-width:45rem;margin:1.25rem auto;background:radial-gradient(ellipse at center,var(--diya-halo),transparent 70%)}
+.diya-celebration-lamps>span{min-width:0}
+.diya-celebration-lamps .diya-art{display:block;width:100%;height:auto;max-height:150px;overflow:visible}
+.diya-celebration-message{max-width:39rem;margin:1rem auto;white-space:pre-line;font-family:var(--font-hand);font-size:clamp(1.35rem,2.7vw,1.8rem);line-height:1.4;color:#ffe8ed}
+.diya-celebration-reward{display:inline-block;margin:.25rem auto .75rem;padding:.6rem 1rem;border:1px solid var(--chamber-edge);border-radius:999px;color:var(--gold);background:#061e3155;font-size:.95rem}
+.diya-celebration .sangeet-ending-actions{justify-content:center;align-items:center;gap:16px}
+.diya-celebration .sangeet-replay-link{color:#f2d9b0}
+.diya-celebration .sangeet-replay-link:focus-visible{outline-color:var(--gold)}
+@media(max-width:479px){.diya-celebration{padding:1.3rem 1rem}.diya-celebration-lamps{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.8rem auto;max-width:19rem}.diya-celebration-lamps .diya-art{max-height:105px}.diya-celebration-reward{border-radius:.75rem}.diya-celebration .sangeet-ending-actions{flex-direction:column}}
+
+/* Final Chapter 3 card shares the victory palette, with a compact footprint. */
+.diya-complete{max-width:44rem;padding:1.75rem 1.5rem}
+.diya-complete .diya-celebration-reward{margin:1.1rem auto .5rem}
+.diya-complete .sangeet-ending-actions{margin-top:1rem}
+
+/* Chapter 4: Archit's teal-blue kurta, ivory/champagne waistcoat and pink garlands. */
+.messages-chapter{--message-ink:#fff6e8;--message-gold:#e9d6ad;--message-rose:#efb0c4;--message-teal:#83b5c0;max-width:72rem;margin:auto;padding:1rem clamp(.75rem,3vw,2rem) 2rem;color:var(--message-ink);min-height:100svh}
+.messages-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
+.messages-header p{font-size:.8rem;opacity:.8}.messages-header h1{font-size:clamp(1.5rem,3vw,2rem)}
+.messages-salon{position:relative;text-align:center;padding:clamp(1.5rem,4vw,3rem);border:1px solid #d9ccab;border-radius:1rem;background:radial-gradient(ellipse at 50% 0,#8bbbc64d,transparent 60%),radial-gradient(ellipse at 50% 75%,#efb0c41a,transparent 65%),linear-gradient(140deg,#285968,#173f4c 65%,#244f5b);box-shadow:0 16px 45px #0004,inset 0 0 0 6px #214b57,inset 0 0 0 7px #ead9b366}
+.messages-salon::after{content:'❀';display:block;margin-top:1.5rem;color:var(--message-rose);font-size:1.6rem;opacity:.7;pointer-events:none}
+.messages-flourish{color:var(--message-rose);letter-spacing:.2em;margin-bottom:.75rem;text-shadow:0 0 16px #f0b0c544}
+.messages-salon>.navigation-arrow{position:absolute;left:.75rem;top:.75rem;color:var(--message-gold)}
+.messages-salon h2{font-size:clamp(1.6rem,3.5vw,2.5rem);line-height:1.25;color:var(--message-gold);max-width:46rem;margin:.5rem auto}
+.messages-salon h2:focus{outline:none}
+.messages-intro{font-family:var(--font-hand);font-size:clamp(1.3rem,2.7vw,1.75rem);line-height:1.4;max-width:39rem;margin:1rem auto 2rem;color:#f6d2d9}
+.messages-envelopes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2rem);max-width:57rem;margin:2.5rem auto}
+.message-envelope{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;gap:1.1rem;padding:1rem .25rem;background:none;border:0;color:var(--message-ink);border-radius:.75rem;transition:transform .2s}
+.envelope-art{position:relative;display:grid;place-items:center;width:100%;max-width:230px;aspect-ratio:1.5;background:linear-gradient(145deg,#fff9ed,#e5d9be);border:1px solid #e7d5ac;border-radius:5px;box-shadow:0 12px 22px #0005,inset 0 0 0 5px #fff2da44;isolation:isolate}
+.envelope-art::before{content:'';position:absolute;inset:0;background:linear-gradient(145deg,#fffaf0,#ecdfc7);clip-path:polygon(0 0,100% 0,50% 57%);filter:drop-shadow(0 2px 2px #714b40)}
+.envelope-art::after{content:'';position:absolute;inset:0;border-radius:4px;background:linear-gradient(30deg,#83b5c026,transparent);pointer-events:none}
+.envelope-art>span{z-index:1;display:grid;place-items:center;margin-top:14%;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#d67a97,#803b57);color:#ffe3d5;border:1px solid #f8c6ca88;box-shadow:0 3px 6px #49273855;font-size:1.5rem}
+.envelope-title{font-family:var(--font-display);font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.25}
+.message-envelope small,.messages-watched{font-size:.8rem;color:#e8d6a5}
+.message-envelope:hover{transform:translateY(-4px)}.message-envelope:hover .envelope-art{box-shadow:0 12px 26px #0005,0 0 24px #ecb8b333}
+.messages-chapter :is(button,summary):focus-visible{outline:3px solid var(--message-rose);outline-offset:4px}
+.messages-text-link{min-height:44px;padding:.5rem;background:transparent;border:0;color:#f1d7ad}.messages-text-link:hover{text-decoration:underline}
+.message-video-frame{margin:1.5rem auto 1rem;padding:clamp(.35rem,1vw,.75rem);max-width:60rem;border:1px solid var(--message-gold);border-radius:.7rem;background:#050e18;box-shadow:0 0 35px #e2b57917}
+.message-video-frame video{display:block;width:100%;max-height:68svh;object-fit:contain;background:#050e18;border-radius:.25rem}
+.message-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:clamp(220px,35vh,380px);max-width:48rem;margin:1.5rem auto;border:1px solid #e2bc7944;border-radius:.75rem;background:radial-gradient(ellipse,#83b5c029,transparent 70%)}
+.message-placeholder>span{font-size:4rem;color:var(--message-rose);text-shadow:0 0 24px #e8adbb55}.message-placeholder p{font-family:var(--font-hand);font-size:1.6rem;max-width:30rem;padding:0 1rem}.message-placeholder small{opacity:.7}
+.messages-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem;margin:1rem 0}
+.messages-love-letter{max-width:40rem;margin:1.5rem auto .5rem;font-family:var(--font-hand);font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.45;color:#f9dce0}
+.messages-love-letter p{margin:1.2rem 0}.messages-love-letter button{margin-top:1rem}
+.messages-dev{margin:1.5rem auto 0;max-width:34rem;font-size:.8rem;border-top:1px dashed #c5a56b66;padding-top:.5rem;color:#d8c8ae}.messages-dev summary{min-height:44px;padding:.6rem}.messages-dev p{margin:.75rem 0}.messages-preview-label{display:block;font-family:var(--font-sans);font-size:.8rem;color:#e5cd9b}
+@media(max-width:639px){.messages-header{align-items:flex-start}.messages-header>div:last-child{width:100%}.messages-envelopes{grid-template-columns:minmax(0,1fr);max-width:22rem;margin:1.5rem auto;gap:.25rem}.message-envelope{padding:.85rem 0;gap:.7rem}.envelope-art{max-width:210px}.messages-salon{padding:1.5rem 1rem}.messages-salon>.navigation-arrow~h2{margin-top:1rem}.messages-intro{margin-bottom:1rem}.message-video-frame{margin-inline:-.25rem}.messages-flourish{letter-spacing:.1em}}
+@media(prefers-reduced-motion:reduce){.message-envelope{transition:none}.message-envelope:hover{transform:none}}

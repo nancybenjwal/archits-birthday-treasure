@@ -1,3 +1,5 @@
+import { ChapterFour } from './ChapterFour';
+import { chapterFourUnlocked } from './chapterFour';
 import {BackArrow,Sparkle,KeepsakeIcon,InventoryIcon,InventoryOptions} from "./AdventureControls";
 import { ChapterThree } from './ChapterThree';
 import {chapterThreeUnlocked} from './chapterThree';
@@ -27,7 +29,8 @@ export function Game() {
   const view = viewedScreen(p);
   const inChapterTwo = p.activeChapter === 2 && chapterTwoUnlocked(p);
   const inChapterThree = p.activeChapter === 3 && chapterThreeUnlocked(p);
-  const mainPage = inChapterThree ? 'chapter-three' : inChapterTwo ? "chapter-two" : view === "prologue" || view === "intro" ? view : "room";
+  const inChapterFour = p.activeChapter === 4 && chapterFourUnlocked(p);
+  const mainPage = inChapterFour ? 'chapter-four' : inChapterThree ? 'chapter-three' : inChapterTwo ? "chapter-two" : view === "prologue" || view === "intro" ? view : "room";
   const roomScene = useRef<HTMLDivElement>(null);
   const roomHeader = useRef<HTMLElement>(null);
   const roomInventory = useRef<HTMLElement>(null);
@@ -83,10 +86,19 @@ export function Game() {
     stopNarration(); setPanel(null);
     update(x=>({...x,activeChapter:3}));
   };
+  const enterChapterFour = () => {
+    if (!chapterFourUnlocked(p)) return;
+    stopNarration(); setPanel(null);
+    update(x => ({ ...x, activeChapter: 4 }));
+  };
   const audioControls = <div className="flex flex-wrap items-center gap-2"><MusicControls resumeLabel="Start / Resume music" music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update(x=>({...x,sound:!x.sound}))} aria-label="Toggle sound">{p.sound?'🔊 Sound effects on':'🔇 Sound effects off'}</Button></div>;
+  if (inChapterFour) return <>
+    <ChapterFour p={p.chapterFour} update={f => update(x => ({ ...x, chapterFour: f(x.chapterFour) }))} music={music} controls={audioControls} Dialog={Modal} onVoyage={() => setPanel('chapters')} />
+    {panel === 'chapters' && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne}/></Modal>}
+  </>;
   if (inChapterThree) return <>
     <ChapterThree p={p.chapterThree} update={f=>update(x=>({...x,chapterThree:f(x.chapterThree)}))} music={music} controls={audioControls} Dialog={Modal} onVoyage={()=>setPanel('chapters')} />
-    {panel==='chapters'&&<Modal stage="chapters" onClose={()=>setPanel(null)}><Chapters p={p} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne}/></Modal>}
+    {panel==='chapters'&&<Modal stage="chapters" onClose={()=>setPanel(null)}><Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne}/></Modal>}
   </>;
   const restartAll = () => { if (confirm(C.restartActions.confirmEntire)) { resetAdventure(); setPanel(null); } };
   if (inChapterTwo) return <>
@@ -95,7 +107,7 @@ export function Game() {
       onRestart={() => { if (confirm(C.restartActions.confirmTwo)) { resetChapterTwo(); setPanel(null); return true; } return false; }}
       onRestartAdventure={restartAll} Dialog={Modal}
       controls={<div className="flex flex-wrap items-center gap-2"><MusicControls resumeLabel="Start / Resume music" music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update((x) => ({ ...x, sound: !x.sound }))} aria-label="Toggle sound">{p.sound ? "🔊 Sound effects on" : "🔇 Sound effects off"}</Button></div>} />
-    {panel === "chapters" && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} /></Modal>}
+    {panel === "chapters" && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} /></Modal>}
   </>;
   if (view === "prologue") return <Prologue onContinue={() => update((x) => ({ ...x, prologueComplete: true, viewedScreen: "intro" }))} />;
   if (view === "intro") return <Intro onBack={() => update((x) => ({ ...x, viewedScreen: "prologue" }))} onStart={() => { setAdventureActive(true); music.start(); play("click"); update((x) => ({ ...x, started: true, viewedScreen: "room" })); }} />;
@@ -196,7 +208,7 @@ export function Game() {
           ) : activePanel === "hints" ? (
             <Hints p={p} update={update} />
           ) : activePanel === "chapters" || activePanel === "finale" ? (
-            <Chapters p={p} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} />
+            <Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} />
           ) : (
             <Dialogue id={activePanel} />
           )}
@@ -568,21 +580,21 @@ function Ending({ p, update, play, onEnterChapterTwo }: { p: Progress; update: (
   );
 }
 
-function Chapters({ p, onEnterChapterTwo, onEnterChapterThree, onChapterOne }: { p: Progress; onEnterChapterTwo: () => void; onEnterChapterThree: () => void; onChapterOne: () => void }) {
+function Chapters({ p, onEnterChapterTwo, onEnterChapterThree, onEnterChapterFour, onChapterOne }: { p: Progress; onEnterChapterFour: () => void; onEnterChapterTwo: () => void; onEnterChapterThree: () => void; onChapterOne: () => void }) {
   return (
     <div>
       <h2 className="font-display text-3xl">The Voyage</h2>
       <ul className="mt-3 space-y-2">
-        {C.chapters.filter((c) => c.id <= 2 || chapterTwoUnlocked(p) || chapterThreeUnlocked(p) || p.chapterThree.complete).map((c) => {
-          const locked = c.id === 3 ? !chapterThreeUnlocked(p) : c.id === 2 ? !chapterTwoUnlocked(p) : c.locked;
-          const complete = c.id === 1 ? p.chapterComplete : c.id === 2 ? p.chapterTwo.complete : p.chapterThree.complete;
+        {C.chapters.filter((c) => c.id <= 2 || (c.id === 3 ? chapterTwoUnlocked(p) || chapterThreeUnlocked(p) || p.chapterThree.complete : chapterFourUnlocked(p) || p.chapterFour.complete)).map((c) => {
+          const locked = c.id === 4 ? !chapterFourUnlocked(p) : c.id === 3 ? !chapterThreeUnlocked(p) : c.id === 2 ? !chapterTwoUnlocked(p) : c.locked;
+          const complete = c.id === 1 ? p.chapterComplete : c.id === 2 ? p.chapterTwo.complete : c.id === 3 ? p.chapterThree.complete : p.chapterFour.complete;
           return <li key={c.id} className={`rounded-lg border-2 border-border p-3 ${locked ? "opacity-60" : ""}`}>
             {locked ? "🔒" : complete ? "✅" : "⚓"} {c.name}
-            {!locked && <Button variant="secondary" className="mt-2 w-full" onClick={c.id === 1 ? onChapterOne : c.id===3 ? onEnterChapterThree : onEnterChapterTwo}>{c.id === 3 ? C.chapterThree.title : c.id === 1 ? "Chapter 1 mein wapas" : p.activeChapter === 2 ? C.chapterTwo.resume : C.chapterTwo.enter}</Button>}
+            {!locked && <Button variant="secondary" className="mt-2 w-full" onClick={c.id === 1 ? onChapterOne : c.id===3 ? onEnterChapterThree : c.id===4 ? onEnterChapterFour : onEnterChapterTwo}>{c.id === 4 ? C.chapterFour.title : c.id === 3 ? C.chapterThree.title : c.id === 1 ? "Chapter 1 mein wapas" : p.activeChapter === 2 ? C.chapterTwo.resume : C.chapterTwo.enter}</Button>}
             {locked && <p className="text-sm text-muted-foreground">{c.lockedMessage}</p>}
           </li>;
         })}
-        {chapterThreeUnlocked(p) && <li className="rounded-lg border-2 border-gold p-3">
+        {chapterFourUnlocked(p) && <li className="rounded-lg border-2 border-gold p-3">
           <p className="font-display text-xl">{C.lockedFinale}</p>
         </li>}
       </ul>

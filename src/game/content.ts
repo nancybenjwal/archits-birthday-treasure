@@ -188,6 +188,7 @@ export const chapters = [
   { id: 1, name: "Chapter 1: The Missing Treasure", locked: false, lockedMessage: "" },
   { id: 2, name: "Pikachu ki special delivery 💛", locked: true, lockedMessage: "Pehle Chapter 1 complete kar, baby 💙" },
   { id: 3, name: "Goomba ki birthday tune 🎵", locked: true, lockedMessage: "Pehle Chapter 2 complete kar, baby 💙" },
+  { id: 4, name: "Messages for Pumba 💌", locked: true, lockedMessage: "Pehle Chapter 3 complete kar, baby 💙" },
 ];
 
 // The playful aside Nancy slipped into her delivery letter. Kept as one
@@ -303,11 +304,13 @@ export const chapterThree = {
  wrong: 'The door is still closed. Check the clues together and try again.',
  lampTitle: '6 diyas, 4 moves 🪔',
  successHeading: 'Saare diyas on ho gaye! 💙',
- rule: 'Can you light all six diyas in four moves, Pumba? 💙 When you tap a diya, it and the diyas directly beside it switch on or off.',
+ lampOpening: 'Pumba ji, 6 diyas aur sirf 4 moves! Dekhte hain aap kitne smart ho. 😉💙',
+ rule: 'When you tap a diya, it and the diyas directly beside it switch on or off.',
  hint: 'Pehle left wala diya dekh, bubu. Kaunse taps se woh on hoga?',
  preview: 'Preview on: tap a diya to see what changes. No moves used.',
  exhausted: 'Four moves used. Undo your last move or restart the diyas. 💛',
- success: 'Pehle meri birthday tune bajayi, phir saare diyas bhi on kar diye. Ab toh surprise banta hai, Pumba. 💙',
+ success: 'Arreee Pumba! Phir se solve kar diya?! 😘\n\nTu itna smart kaise hai, baby? Teri smartness pe toh main jaan hi de du! 🥹💙',
+ rewardMessage: '🗺️ Map ka teesra piece mil gaya! 💙',
  reward: 'Map fragment III',
  finish: 'Chapter complete karein 💙',
  map: 'Apna map dekhein 💙',
@@ -319,4 +322,32 @@ export const chapterThree = {
  backToMelody: '← Back to melody',
  returnToDoor: 'Return to door',
  restartMelody: 'Restart melody',
+};
+
+// Add only genuine supplied recordings here. Empty sources render placeholders
+// without requesting media; optional captions are local WebVTT files.
+export type BirthdayMessage = {
+  id: 'parents' | 'family' | 'friends'; title: string; icon: string;
+  src?: string; poster?: string; captions?: string;
+};
+export const chapterFour = {
+  title: 'Messages for Pumba 💌',
+  heading: 'Pumba, tumhare liye kuch messages aaye hain... 💌',
+  opening: 'Aaj sirf Goomba hi nahi... kuch aur log bhi hain jo aapse kuch kehna chahte hain. ❤️',
+  sections: [
+    { id: 'parents', title: 'Aai & Baba ❤️', icon: '♡' },
+    { id: 'family', title: 'Family Ka Pyaar 💝', icon: '❀' },
+    { id: 'friends', title: 'Dost Log Ki Bakbak 😄', icon: '✧' },
+  ] as BirthdayMessage[],
+  placeholder: 'Yahan tere liye ek pyaara sa message aayega. 💌',
+  unavailable: 'Message abhi play nahi ho paaya. Dobara try kar sakta hai, baby. 💙',
+  finalHeading: 'Pumbaaa! ❤️',
+  finalParagraphs: [
+    'Dekha, kitne saare log aapse pyaar karte hain?',
+    'Aur un sab mein ek Goomba bhi hai, jo aapse bahuuuut zyada pyaar karti hai. Hehehe! 🥹💙',
+    'Lekin Bubu... abhi ek aur surprise baaki hai.',
+  ],
+  continue: 'Chalo, mere saath? ❤️',
+  waitingHeading: 'Bas thoda sa intezaar, baby 💙',
+  waiting: 'Goomba tera agla surprise taiyaar kar rahi hai. 💌',
 };

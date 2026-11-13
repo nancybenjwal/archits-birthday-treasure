@@ -44,7 +44,7 @@ describe("Chapter integration", () => {
     cleanup(); mount({...ready(),chapterTwo:retained()}); click(/Voyage/);
     expect(screen.getByRole("button",{name:"Goomba ki birthday tune 🎵"})).toBeEnabled();
     expect(screen.getByRole("button",{name:C.enter})).toBeEnabled();
-    expect(screen.getByText(lockedFinale)).toBeInTheDocument();
+    expect(screen.queryByText(lockedFinale)).not.toBeInTheDocument();
   });
 
   it("keeps the desk free of duplicate resume/hints and puts Opening note under Options",()=>{
@@ -193,7 +193,7 @@ describe("Chapter integration", () => {
 
   it("reveals no finale sender names, previews or media in Voyage", () => {
     mount({...ready(), chapterTwo:retained()}); click(/Voyage/);
-    expect(screen.getByText(lockedFinale)).toBeInTheDocument();
+    expect(screen.queryByText(lockedFinale)).not.toBeInTheDocument();
     crewMessages.forEach((message) => expect(screen.queryByText(message.from)).not.toBeInTheDocument());
     expect(screen.queryByText(/Messages from Your Crew/)).not.toBeInTheDocument();
     expect(screen.getByRole("dialog").querySelector("video, iframe, img")).toBeNull();
