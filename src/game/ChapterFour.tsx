@@ -63,7 +63,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
           <Button variant="secondary" onClick={() => setSound(true)}>🔊 Sound</Button>
         </div>
       </header>
-      <section className="messages-salon">
+      <section className={`messages-salon${screen === 'envelopes' ? ' messages-salon--letters' : ''}`}>
         <span className="messages-corner messages-corner--tl" aria-hidden="true">❀</span>
         <span className="messages-corner messages-corner--tr" aria-hidden="true">❀</span>
         <span className="messages-corner messages-corner--bl" aria-hidden="true">✿</span>
@@ -75,10 +75,16 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
           {showFinal ? C.finalHeading : screen === 'continuation' ? C.waitingHeading : section?.title ?? keepTogether(C.heading)}
         </h2>
         {screen === 'envelopes' && <div className="messages-stage" key="envelopes">
-          <p className="messages-intro">{C.opening}</p>
+          <div className="letters-note">
+            <span className="letters-sprig letters-sprig--l" aria-hidden="true"><Sprig /></span>
+            <span className="letters-sprig letters-sprig--r" aria-hidden="true"><Sprig /></span>
+            {C.opening.map(line => <p key={line} className="messages-intro">{line}</p>)}
+            <span className="letters-sign" aria-hidden="true">— with love, Goomba</span>
+          </div>
+          <div className="letters-ribbon" aria-hidden="true"><span /></div>
           <div className="messages-envelopes">
             {C.sections.map(s => <button key={s.id} className={`message-envelope message-envelope--${s.id}${opening === s.id ? ' is-opening' : ''}`} onClick={() => openSection(s.id)}>
-              <span className="envelope-art" aria-hidden="true"><span>{s.icon}</span></span>
+              <span className="envelope-art" aria-hidden="true"><i className="envelope-flap" /><Seal icon={s.icon} /><span className="envelope-petal" /></span>
               <span className="envelope-title">{s.title}</span>
               {p.watched.includes(s.id) && <small>Watched ✓</small>}
             </button>)}
@@ -119,4 +125,13 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
       {sound && <Dialog stage="chapter-four-sound" onClose={() => setSound(false)}><h2 className="font-display text-3xl">Sound</h2>{controls}</Dialog>}
     </div>
   );
+}
+
+function Sprig() {
+  return <svg viewBox="0 0 60 120" width="60" height="120"><path d="M30 118C28 80 34 46 30 4" stroke="#c9a96a" strokeWidth="1.4" fill="none" />
+    {[[30,20,-1],[31,40,1],[30,60,-1],[31,80,1],[30,100,-1]].map(([x,y,d]) => <ellipse key={y} cx={x + d * 9} cy={y} rx="9" ry="4" fill="#9cbfbf" opacity=".85" transform={`rotate(${d * -35} ${x + d * 9} ${y})`} />)}
+    <circle cx="30" cy="6" r="6" fill="#efb0c4" /><circle cx="30" cy="6" r="2.4" fill="#e9d6ad" /></svg>;
+}
+function Seal({ icon }: { icon: string }) {
+  return <span className="wax-seal"><svg viewBox="0 0 64 64" width="56" height="56"><path d="M32 3c5 0 7 4 11 5s9-1 11 3-1 8 1 12 6 6 5 11-5 6-6 10 1 9-3 11-8 0-11 2-6 6-10 6-7-4-11-5-9 1-11-3 1-8-1-12-6-6-5-11 5-6 6-10-1-9 3-11 8 0 11-2 6-6 10-6z" fill="currentColor" /><circle cx="32" cy="32" r="18" fill="none" stroke="#ffffff55" strokeWidth="1.5" /></svg><b>{icon}</b></span>;
 }

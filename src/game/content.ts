@@ -332,8 +332,12 @@ export type BirthdayMessage = {
 };
 export const chapterFour = {
   title: 'Messages for Pumba 💌',
-  heading: 'Pumba, tumhare liye kuch messages aaye hain... 💌',
-  opening: 'Aaj sirf Goomba hi nahi... kuch aur log bhi hain jo aapse kuch kehna chahte hain. ❤️',
+  heading: 'Pumba, aaj tere liye kuch dil se aaya hai... 💌',
+  opening: [
+    'Main toh tujhe roz batati hoon na, ki tu mere liye kitna special hai.',
+    'Aaj kuch aur log bhi tujhe batana chahte hain ki tu unke liye kitna pyaara hai.',
+    'Maine unke messages sambhaal ke rakhe hain... sirf tere liye. ❤️',
+  ],
   sections: [
     { id: 'parents', title: 'Aai & Baba ❤️', icon: '♡' },
     { id: 'family', title: 'Family Ka Pyaar 💝', icon: '❀' },
