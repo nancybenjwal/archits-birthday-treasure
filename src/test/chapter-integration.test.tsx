@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { arrangeRoute, advanceRoute, completeRoundTrip } from "./route-helpers";
 import { Game } from "@/game/Game";
-import { chapterTwo as C, crewMessages, intro, lockedFinale, phrase, prologue, restartActions as R, rewardFlow, rewardItem, tease } from "@/game/content";
+import { chapterTwo as C, crewMessages, intro, phrase, prologue, restartActions as R, rewardFlow, rewardItem, tease } from "@/game/content";
 import { chapterTwoUnlocked, restoreChapterTwo } from "@/game/chapterTwo";
 import { createInitialProgress, useProgress, type Progress } from "@/game/useProgress";
 import { renderHook } from "@testing-library/react";
@@ -35,16 +35,16 @@ describe("Chapter integration", () => {
     expect(screen.getByText("Pehle Chapter 1 complete kar, baby 💙")).toBeInTheDocument();
     expect(screen.getByText(/🔒 Pikachu ki special delivery/)).toBeInTheDocument();
     expect(screen.queryByText(/Goomba ki birthday tune/)).not.toBeInTheDocument();
-    expect(screen.queryByText(lockedFinale)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ek surprise abhi baaki hai/)).not.toBeInTheDocument();
     cleanup(); mount(ready()); click(/Voyage/);
     expect(screen.getByRole("button",{name:C.enter})).toBeEnabled();
     expect(screen.getByText("Pehle Chapter 2 complete kar, baby 💙")).toBeInTheDocument();
     expect(screen.getByRole("button",{name:"Chapter 1 mein wapas"})).toBeEnabled();
-    expect(screen.queryByText(lockedFinale)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ek surprise abhi baaki hai/)).not.toBeInTheDocument();
     cleanup(); mount({...ready(),chapterTwo:retained()}); click(/Voyage/);
     expect(screen.getByRole("button",{name:"Goomba ki birthday tune 🎵"})).toBeEnabled();
     expect(screen.getByRole("button",{name:C.enter})).toBeEnabled();
-    expect(screen.queryByText(lockedFinale)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ek surprise abhi baaki hai/)).not.toBeInTheDocument();
   });
 
   it("keeps the desk free of duplicate resume/hints and puts Opening note under Options",()=>{
@@ -193,7 +193,7 @@ describe("Chapter integration", () => {
 
   it("reveals no finale sender names, previews or media in Voyage", () => {
     mount({...ready(), chapterTwo:retained()}); click(/Voyage/);
-    expect(screen.queryByText(lockedFinale)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ek surprise abhi baaki hai/)).not.toBeInTheDocument();
     crewMessages.forEach((message) => expect(screen.queryByText(message.from)).not.toBeInTheDocument());
     expect(screen.queryByText(/Messages from Your Crew/)).not.toBeInTheDocument();
     expect(screen.getByRole("dialog").querySelector("video, iframe, img")).toBeNull();

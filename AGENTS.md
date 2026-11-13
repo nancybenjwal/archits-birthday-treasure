@@ -266,3 +266,38 @@ These are default working preferences, not restrictions that prevent necessary i
   teal-blue kurta, ivory/champagne waistcoat, and rose-pink garlands. Use deeper
   teal surfaces for readable ivory text, with ivory envelopes and pink seals.
   The yourCare memory remains future-only; do not insert it into this video chapter.
+
+- Chapter 4 currently embeds Nancy's unlisted YouTube test video for all three
+  envelopes. Replace IDs independently in src/game/chapterFourVideos.ts.
+  YouTube IFrame API playback is click-initiated; only an ended event following
+  playback marks that section watched. Errors/cueing/opening never count.
+  Back/Voyage pause the embedded player; cleanup destroys it and ignores late
+  callbacks. The one shared music player restores its prior enabled state.
+  Local-video fallback and unsaved development-only preview remain supported.
+
+- Chapter 4 envelope clicks retain their opening animation, then attempt YouTube
+  playback with sound. Browser-blocked autoplay shows Play birthday message ❤️; videos are
+  never muted to bypass policy. Saved-screen refresh still waits for a click.
+  Music pauses before the playback attempt and restores on block/end/leave
+  only if previously playing and still enabled. Watched flags require actual
+  PLAYING followed by ENDED, never an autoplay attempt or blocked event.
+
+- Chapter 4 autoplay uses a single loadVideoById command, not cue-plus-play.
+  Keep the manual Play birthday message ❤️ fallback alive through buffering;
+  never retry blocked autoplay in a loop. Real Chrome checks of the configured
+  mvxDH32p0Vw continued beyond 10 seconds in all three envelopes; Back paused
+  and destroyed each iframe. The older yv0oZ-tt8WM test returned error 150.
+
+- Chapter 4 is the LAST chapter. Its final Continue opens Nancy's approved
+  eyes-closed gift surprise (saved screen ID continuation retained). No Chapter
+  5, countdown, automatic transition or gift disclosure/detection. Nancy fetches
+  and presents the gift personally. Back/Voyage remain; no prominent next step.
+
+- Chapter 4 development preview has been removed entirely, including its
+  transient bypass state. Final messages require all three watched sections
+  in development and production. Existing earned progress is unchanged.
+- Chapter 4 has a discreet fixed bottom-right “↺ Restart Chapter 4” control
+  in development only. It stops video, cancels pending envelope entry, clears
+  Chapter 4 watched/completion/positions and returns to the envelopes. Earlier
+  chapters and unlock state remain intact; departing players cannot re-save an
+  old playback position after reset. The control is absent in production.

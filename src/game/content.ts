@@ -23,7 +23,6 @@ export const restartActions = {
   confirmTwo: "Restart Chapter 2? Only Chapter 2 progress will reset, returning to its opening note. Chapter 1 and audio preferences are kept.",
   confirmEntire: "Restart the entire adventure? Both chapters will reset and you will return to the prologue. Audio preferences are kept.",
 };
-export const lockedFinale = "Ek surprise abhi baaki hai… 🔒💙";
 
 export const prologue = {
   caption: "27 August 2025 — humara pehla hello",
@@ -185,7 +184,7 @@ export const chapterComplete = {
 };
 
 export const chapters = [
-  { id: 1, name: "Chapter 1: The Missing Treasure", locked: false, lockedMessage: "" },
+  { id: 1, name: "The Missing Treasure", locked: false, lockedMessage: "" },
   { id: 2, name: "Pikachu ki special delivery 💛", locked: true, lockedMessage: "Pehle Chapter 1 complete kar, baby 💙" },
   { id: 3, name: "Goomba ki birthday tune 🎵", locked: true, lockedMessage: "Pehle Chapter 2 complete kar, baby 💙" },
   { id: 4, name: "Messages for Pumba 💌", locked: true, lockedMessage: "Pehle Chapter 3 complete kar, baby 💙" },
@@ -332,11 +331,11 @@ export type BirthdayMessage = {
 };
 export const chapterFour = {
   title: 'Messages for Pumba 💌',
-  heading: 'Pumba, aaj tere liye kuch dil se aaya hai... 💌',
+  heading: 'Pumbaaa, tere liye ek aur surprise hai... 💌',
   opening: [
-    'Main toh tujhe roz batati hoon na, ki tu mere liye kitna special hai.',
-    'Aaj kuch aur log bhi tujhe batana chahte hain ki tu unke liye kitna pyaara hai.',
-    'Maine unke messages sambhaal ke rakhe hain... sirf tere liye. ❤️',
+    'Main toh tujhe roz batati hoon na ki main tujhse kitna pyaar karti hoon. ❤️',
+    'Iss baar maine socha, kyun na tere birthday surprise mein un sabko bhi shaamil karun jo tujhse bahut pyaar karte hain.',
+    'Sabne tere liye kuch special messages bheje hain. Chal Gappa, dekhte hain! 💕',
   ],
   sections: [
     { id: 'parents', title: 'Aai & Baba ❤️', icon: '♡' },
@@ -345,13 +344,15 @@ export const chapterFour = {
   ] as BirthdayMessage[],
   placeholder: 'Yahan tere liye ek pyaara sa message aayega. 💌',
   unavailable: 'Message abhi play nahi ho paaya. Dobara try kar sakta hai, baby. 💙',
-  finalHeading: 'Pumbaaa! ❤️',
+  finalHeading: 'Pumbaaaa! ❤️',
   finalParagraphs: [
-    'Dekha, kitne saare log aapse pyaar karte hain?',
-    'Aur un sab mein ek Goomba bhi hai, jo aapse bahuuuut zyada pyaar karti hai. Hehehe! 🥹💙',
-    'Lekin Bubu... abhi ek aur surprise baaki hai.',
+    'Dekha, kitne saare log tujhse pyaar karte hain?',
+    'Aur un sab mein ek Goomba bhi hai, jo tujhse bahuuuut zyada pyaar karti hai. Hehehe! 🥹💙',
   ],
-  continue: 'Chalo, mere saath? ❤️',
-  waitingHeading: 'Bas thoda sa intezaar, baby 💙',
-  waiting: 'Goomba tera agla surprise taiyaar kar rahi hai. 💌',
+  continue: 'Aur haan Gappa, tujhse ek chhoti si baat kehni hai... 🤭❤️? 🎁❤️',
+  gift: {
+    heading: 'Gappaaaa, ab aankhein band kar! 🙈❤️',
+    message: 'Aur jab tak Goomba na bole, tab tak bilkul mat kholna!',
+    closing: 'Cheating nahi chalegi, Pumba! Hehehe 🤭💕',
+  },
 };

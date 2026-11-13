@@ -594,9 +594,6 @@ function Chapters({ p, onEnterChapterTwo, onEnterChapterThree, onEnterChapterFou
             {locked && <p className="text-sm text-muted-foreground">{c.lockedMessage}</p>}
           </li>;
         })}
-        {chapterFourUnlocked(p) && <li className="rounded-lg border-2 border-gold p-3">
-          <p className="font-display text-xl">{C.lockedFinale}</p>
-        </li>}
       </ul>
     </div>
   );

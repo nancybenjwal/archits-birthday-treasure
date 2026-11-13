@@ -1,3 +1,4 @@
+import { chapterFourYouTubeIds } from './chapterFourVideos';
 import type { Progress } from './useProgress';
 import { chapterFour as C } from './content';
 import { record, recognizedItems, boolean } from './savedData';
@@ -13,7 +14,7 @@ export const createInitialChapterFour = (): ChapterFourProgress => ({ screen: 'e
 export function chapterFourUnlocked(p: Pick<Progress, 'chapterThree'>) { return p.chapterThree.complete; }
 export function allMessagesWatched(p: ChapterFourProgress) { return C.sections.every(s => p.watched.includes(s.id)); }
 export function recordVideoEnded(p: ChapterFourProgress, id: MessageId): ChapterFourProgress {
-  if (!C.sections.some(s => s.id === id && s.src)) return p;
+  if (!C.sections.some(s => s.id === id && (s.src || chapterFourYouTubeIds[id]))) return p;
   const watched = p.watched.includes(id) ? p.watched : [...p.watched, id];
   const next = { ...p, watched, positions: { ...p.positions, [id]: 0 } };
   return allMessagesWatched(next) ? { ...next, complete: true, screen: 'final' } : next;
