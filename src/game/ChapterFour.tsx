@@ -129,7 +129,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
 
 function Sprig() {
   return <svg viewBox="0 0 60 120" width="60" height="120"><path d="M30 118C28 80 34 46 30 4" stroke="#c9a96a" strokeWidth="1.4" fill="none" />
-    {[[30,20,-1],[31,40,1],[30,60,-1],[31,80,1],[30,100,-1]].map(([x,y,d]) => <ellipse key={y} cx={x + d * 9} cy={y} rx="9" ry="4" fill="#9cbfbf" opacity=".85" transform={`rotate(${d * -35} ${x + d * 9} ${y})`} />)}
+    {([[30,20,-1],[31,40,1],[30,60,-1],[31,80,1],[30,100,-1]] as const).map(([x,y,d]) => <ellipse key={y} cx={x + d * 9} cy={y} rx="9" ry="4" fill="#9cbfbf" opacity=".85" transform={`rotate(${d * -35} ${x + d * 9} ${y})`} />)}
     <circle cx="30" cy="6" r="6" fill="#efb0c4" /><circle cx="30" cy="6" r="2.4" fill="#e9d6ad" /></svg>;
 }
 function Seal({ icon }: { icon: string }) {
