@@ -11,7 +11,7 @@ import {
   place,
   type MusicSymbol,
 } from "./sangeet/engine.mjs";
-import { affected, newLamps, tap, undo, lit } from "./sangeet/lamps.mjs";
+import { affected, tap, undo, lit } from "./sangeet/lamps.mjs";
 import type { useBackgroundMusic } from "./useBackgroundMusic";
 type Music = ReturnType<typeof useBackgroundMusic>;
 type Props = {
@@ -36,8 +36,6 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
     heading = useRef<HTMLHeadingElement>(null);
   const prefs = useRef({ muted: music.muted, volume: music.volume });
   prefs.current = { muted: music.muted, volume: music.volume };
-  const current = useRef(p);
-  current.current = p;
   const leaving = useRef(false);
   const resumeMusic = useRef(false),
     pause = useRef(music.pause);
@@ -47,7 +45,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
     oscillators.current.forEach((o) => {
       try {
         o.stop();
-      } catch {}
+      } catch { /* Optional audio must not interrupt the puzzle. */ }
     });
     oscillators.current = [];
   };
@@ -94,7 +92,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
       oscillators.current.push(o);
       o.start(t);
       o.stop(t + 0.9);
-    } catch {}
+    } catch { /* Optional audio must not interrupt the puzzle. */ }
   }
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   async function run() {
@@ -109,7 +107,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
         context.current ??= new AudioContext();
         await context.current.resume();
       }
-    } catch {}
+    } catch { /* Optional audio must not interrupt the puzzle. */ }
     for (let i = 0; i < 5; i++) {
       if (token !== generation.current) return;
       setNote(i);
@@ -359,16 +357,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
                   onClick={() => lampTap(i)}
                 >
                   <small>{i + 1}</small>
-                  <svg className="diya-art" viewBox="0 0 120 150" aria-hidden="true">
-                    <ellipse className="diya-shadow" cx="60" cy="132" rx="43" ry="7" />
-                    <path className="diya-flame" d="M60 12C58 36 39 47 44 66C48 86 76 86 79 65C82 47 66 37 60 12Z" />
-                    <path className="diya-flame-core" d="M60 47C58 59 51 65 53 73C56 83 68 81 69 72C70 63 63 58 60 47Z" />
-                    <path className="diya-wick" d="M61 92Q56 84 60 77" />
-                    <path className="diya-bowl" d="M16 96Q60 80 104 96Q95 128 60 128Q25 128 16 96Z" />
-                    <ellipse className="diya-rim" cx="60" cy="96" rx="44" ry="10" />
-                    <path className="diya-engraving" d="M31 111Q60 132 89 111M47 109L60 118L73 109" />
-                    <path className="diya-heart" d="M60 98C49 88 45 96 50 100L60 107L70 100C75 96 71 88 60 98Z" />
-                  </svg>
+                  <DiyaArtwork />
                   <b>{on ? "On" : "Off"}</b>
                 </Button>
               ))}
@@ -427,16 +416,7 @@ export function ChapterThree({ p, update, music, controls, onVoyage, Dialog }: P
           <>
             <div className="diya-celebration-lamps" role="img" aria-label="All six diyas lit">
               {Array.from({ length: 6 }, (_, i) => (
-                <span key={i}><svg className="diya-art" viewBox="0 0 120 150" aria-hidden="true">
-                    <ellipse className="diya-shadow" cx="60" cy="132" rx="43" ry="7" />
-                    <path className="diya-flame" d="M60 12C58 36 39 47 44 66C48 86 76 86 79 65C82 47 66 37 60 12Z" />
-                    <path className="diya-flame-core" d="M60 47C58 59 51 65 53 73C56 83 68 81 69 72C70 63 63 58 60 47Z" />
-                    <path className="diya-wick" d="M61 92Q56 84 60 77" />
-                    <path className="diya-bowl" d="M16 96Q60 80 104 96Q95 128 60 128Q25 128 16 96Z" />
-                    <ellipse className="diya-rim" cx="60" cy="96" rx="44" ry="10" />
-                    <path className="diya-engraving" d="M31 111Q60 132 89 111M47 109L60 118L73 109" />
-                    <path className="diya-heart" d="M60 98C49 88 45 96 50 100L60 107L70 100C75 96 71 88 60 98Z" />
-                  </svg></span>
+                <span key={i}><DiyaArtwork /></span>
               ))}
             </div>
             <p className="diya-celebration-message">{C.success}</p>
@@ -494,5 +474,21 @@ function MusicDoor({ open }: { open: boolean }) {
         <div className="melody-door-seal" aria-hidden="true">♡</div>
       </div>
     </div>
+  );
+}
+
+/** Shared artwork keeps the playable and celebration diyas visually identical. */
+function DiyaArtwork() {
+  return (
+    <svg className="diya-art" viewBox="0 0 120 150" aria-hidden="true">
+      <ellipse className="diya-shadow" cx="60" cy="132" rx="43" ry="7" />
+      <path className="diya-flame" d="M60 12C58 36 39 47 44 66C48 86 76 86 79 65C82 47 66 37 60 12Z" />
+      <path className="diya-flame-core" d="M60 47C58 59 51 65 53 73C56 83 68 81 69 72C70 63 63 58 60 47Z" />
+      <path className="diya-wick" d="M61 92Q56 84 60 77" />
+      <path className="diya-bowl" d="M16 96Q60 80 104 96Q95 128 60 128Q25 128 16 96Z" />
+      <ellipse className="diya-rim" cx="60" cy="96" rx="44" ry="10" />
+      <path className="diya-engraving" d="M31 111Q60 132 89 111M47 109L60 118L73 109" />
+      <path className="diya-heart" d="M60 98C49 88 45 96 50 100L60 107L70 100C75 96 71 88 60 98Z" />
+    </svg>
   );
 }

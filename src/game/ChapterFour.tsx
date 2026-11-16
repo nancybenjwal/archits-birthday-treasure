@@ -22,6 +22,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
   const resetting = useRef(false);
   const youtubePause = useRef<(() => void) | null>(null);
   const latestMusic = useRef(music); latestMusic.current = music;
+  const { playing: musicPlaying, pause: pauseMusic } = music;
   const musicHeld = useRef(false), resumeMusic = useRef(false);
   const [sound, setSound] = useState(false), [failed, setFailed] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -40,15 +41,27 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
     setFailed(false); setVideoPlaying(false);
   }, [screen]);
   useEffect(() => () => { if (openingTimer.current) clearTimeout(openingTimer.current); releaseMusic(); }, []);
-  useEffect(() => { if (videoPlaying && music.playing) music.pause(); }, [videoPlaying, music.playing, music.pause]);
-  const rememberPosition = (id: MessageId, player: HTMLVideoElement) => {
+  useEffect(() => { if (videoPlaying && musicPlaying) pauseMusic(); }, [videoPlaying, musicPlaying, pauseMusic]);
+  const rememberPosition = (id: MessageId, position: number) => {
     if (resetting.current) return;
-    const position = player.currentTime;
     if (!Number.isFinite(position)) return;
     update(x => Math.abs((x.positions[id] ?? 0) - position) >= 2
       ? { ...x, positions: { ...x.positions, [id]: position } } : x);
   };
-  const stopVideo = () => { youtubePause.current?.(); video.current?.pause(); setVideoPlaying(false); releaseMusic(); };
+  const startVideo = () => {
+    if (!musicHeld.current) {
+      resumeMusic.current = latestMusic.current.playing;
+      musicHeld.current = true;
+    }
+    pauseMusic();
+    setVideoPlaying(true);
+  };
+  const pauseVideo = () => { setVideoPlaying(false); releaseMusic(); };
+  const finishVideo = (id: MessageId) => {
+    pauseVideo();
+    update(x => recordVideoEnded(x, id));
+  };
+  const stopVideo = () => { youtubePause.current?.(); video.current?.pause(); pauseVideo(); };
   const back = () => { stopVideo(); setAutoplaySection(null); update(x => ({ ...x, screen: 'envelopes' })); };
   const [autoplaySection, setAutoplaySection] = useState<MessageId | null>(null);
   const [opening, setOpening] = useState<MessageId | null>(null);
@@ -110,20 +123,20 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
         {section && <div className="messages-stage" key={section.id}>
           {youtubeId ? <div className="message-video-frame"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span>
             <YouTubeMessage key={section.id} autoPlay={autoplaySection === section.id} pauseRef={youtubePause} videoId={youtubeId} title={section.title} position={p.positions[section.id] ?? 0}
-              onPlaying={() => { if (!musicHeld.current) { resumeMusic.current = latestMusic.current.playing; musicHeld.current = true; } music.pause(); setVideoPlaying(true); }}
-              onPaused={() => { setVideoPlaying(false); releaseMusic(); }}
-              onEnded={() => { setVideoPlaying(false); releaseMusic(); update(x => recordVideoEnded(x, section.id)); }}
-              onError={() => { setVideoPlaying(false); releaseMusic(); }}
-              onPosition={position => { if (!resetting.current && Number.isFinite(position)) update(x => Math.abs((x.positions[section.id] ?? 0) - position) >= 2 ? { ...x, positions: { ...x.positions, [section.id]: position } } : x); }} />
+              onPlaying={startVideo}
+              onPaused={pauseVideo}
+              onEnded={() => finishVideo(section.id)}
+              onError={pauseVideo}
+              onPosition={position => rememberPosition(section.id, position)} />
           </div> : section.src ? <div className="message-video-frame"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span>
             <video key={`${section.id}:${section.src}`} ref={video} controls playsInline preload="metadata" poster={section.poster}
               aria-label={section.title} src={section.src}
               onLoadedMetadata={e => { const v = e.currentTarget; const saved = p.positions[section.id] ?? 0; if (Number.isFinite(v.duration)) v.currentTime = Math.min(saved, Math.max(0, v.duration - .25)); }}
-              onPlay={() => { setFailed(false); if (!musicHeld.current) { resumeMusic.current = latestMusic.current.playing; musicHeld.current = true; } music.pause(); setVideoPlaying(true); }}
-              onTimeUpdate={e => rememberPosition(section.id, e.currentTarget)}
-              onPause={e => { if (!e.currentTarget.ended) rememberPosition(section.id, e.currentTarget); setVideoPlaying(false); releaseMusic(); }}
-              onEnded={() => { setVideoPlaying(false); releaseMusic(); update(x => recordVideoEnded(x, section.id)); }}
-              onError={() => { setFailed(true); setVideoPlaying(false); releaseMusic(); }}>
+              onPlay={() => { setFailed(false); startVideo(); }}
+              onTimeUpdate={e => rememberPosition(section.id, e.currentTarget.currentTime)}
+              onPause={e => { if (!e.currentTarget.ended) rememberPosition(section.id, e.currentTarget.currentTime); pauseVideo(); }}
+              onEnded={() => finishVideo(section.id)}
+              onError={() => { setFailed(true); pauseVideo(); }}>
               {section.captions && <track kind="captions" src={section.captions} srcLang="en" label="Captions" default />}
             </video>
           </div> : <div className="message-placeholder"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span><span aria-hidden="true">♡</span><p>{C.placeholder}</p><small>Video coming soon</small></div>}

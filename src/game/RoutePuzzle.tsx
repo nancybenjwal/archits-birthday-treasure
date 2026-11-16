@@ -9,9 +9,8 @@ import type { Phase, Session } from "./reply/types";
 type Props = {
   p: ChapterTwoProgress;
   update: (f: (p: ChapterTwoProgress) => ChapterTwoProgress) => void;
-  onBack: () => void;
 };
-export function RoutePuzzle({ p, update, onBack }: Props) {
+export function RoutePuzzle({ p, update }: Props) {
   const s = p.delivery;
   const [historyOpen, setHistoryOpen] = useState(false),
     [helpOpen, setHelpOpen] = useState(false);

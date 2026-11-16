@@ -1,10 +1,10 @@
 import { InventoryOptions, InventoryIcon, Sparkle } from "./AdventureControls";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { chapterTwo as C, restartActions } from "./content";
+import { chapterTwo as C } from "./content";
 import { updateDelivery, type ChapterTwoProgress } from "./chapterTwo";
 
-import * as delivery from "./reply/session.mjs";
+import { useSceneAlignment } from "./useSceneAlignment";
 import { RoutePuzzle } from "./RoutePuzzle";
 import { OpenDeliveryLetter, SealedEnvelope } from "./LetterEnvelope";
 
@@ -78,23 +78,7 @@ export function ChapterTwo({
   const sceneRef = useRef<HTMLDivElement>(null);
   const inventoryRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const align = () => {
-      if (sceneRef.current) {
-        const width = `${sceneRef.current.getBoundingClientRect().width}px`;
-        if (headerRef.current) headerRef.current.style.width = width;
-        if (inventoryRef.current) inventoryRef.current.style.width = width;
-      }
-    };
-    align();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
-    if (sceneRef.current) observer?.observe(sceneRef.current);
-    window.addEventListener("resize", align);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", align);
-    };
-  }, []);
+  useSceneAlignment(sceneRef, [headerRef, inventoryRef]);
   return (
     <div className="game-layout chapter-two-layout">
       <header ref={headerRef} className="chapter-two-header">
@@ -240,7 +224,7 @@ export function ChapterTwo({
             </>
           ) : p.screen === "puzzle" ? (
             <>
-              <RoutePuzzle p={p} update={update} onBack={() => go("desk")} />
+              <RoutePuzzle p={p} update={update} />
             </>
           ) : p.screen === "success" ? (
             <>

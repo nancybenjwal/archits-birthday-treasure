@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Game } from "@/game/Game";
-import { intro, prologue, rewardItem, phrase, tease } from "@/game/content";
+import { intro, prologue, rewardItem, tease } from "@/game/content";
 import { initialProgress } from "@/game/useProgress";
 
 const key = "pumba-progress-v1";

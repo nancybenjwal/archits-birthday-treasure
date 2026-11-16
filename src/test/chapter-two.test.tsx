@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as D from "@/game/reply/session.mjs";
-import { initialBoard } from "@/game/reply/engine.mjs";
 import { arrangeRoute, advanceRoute, completeRoundTrip, completedSession, currentDelivery } from "./route-helpers";
 import { Game } from "@/game/Game";
 import { chapterTwo as C, rewardItem } from "@/game/content";

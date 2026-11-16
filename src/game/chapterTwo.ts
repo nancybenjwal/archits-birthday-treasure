@@ -19,9 +19,12 @@ export function chapterTwoUnlocked(p: Pick<Progress, "chapterComplete" | "phrase
   return p.chapterComplete && p.phraseAccepted && tease.options.some((o) => o.id === p.teaseAnswer);
 }
 function roundTripFinished(s: Session): boolean {
+  // Editing and animation frames cannot earn a reward; avoid retraversing both
+  // routes on every tile selection or animation tick.
+  if (s.status !== "complete" || !s.outboundDelivered) return false;
   const spec = delivery.specFor(s), result = attempt(s.board, spec);
   const outbound = s.results.outbound, reply = s.results.reply;
-  return s.status === "complete" && s.outboundDelivered && result.ok && !!outbound?.ok && !!reply?.ok
+  return result.ok && !!outbound?.ok && !!reply?.ok
     && outbound.frames.length === result.outbound.frames.length && reply.frames.length === result.reply?.frames.length
     && reply.frames.at(-1)?.cell === layout(spec).goomba;
 }

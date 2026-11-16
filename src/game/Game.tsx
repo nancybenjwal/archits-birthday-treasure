@@ -10,6 +10,7 @@ import { useProgress, type Progress } from "./useProgress";
 import { blip } from "./sound";
 import { RecordedVoiceControls } from "./RecordedVoiceControls";
 import { useBackgroundMusic } from "./useBackgroundMusic";
+import { useSceneAlignment } from "./useSceneAlignment";
 import { MusicControls } from "./MusicControls";
 import { stopNarration } from "./narration";
 import { rewardViewToReopen, hasPhraseProgress, isRewardView, viewedScreen, type AdventureView } from "./navigation";
@@ -17,7 +18,7 @@ import { ChapterTwo } from "./ChapterTwo";
 import { chapterTwoUnlocked } from "./chapterTwo";
 import { Button } from "@/components/ui/button";
 
-type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "finale" | "sound";
+type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "sound";
 
 export function Game() {
   const { p, setP, resetChapterOne, resetChapterTwo, resetAdventure, loaded } = useProgress();
@@ -35,20 +36,7 @@ export function Game() {
   const roomHeader = useRef<HTMLElement>(null);
   const roomInventory = useRef<HTMLElement>(null);
   const roomInstructions = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const align = () => {
-      if (!roomScene.current) return;
-      const width = `${roomScene.current.getBoundingClientRect().width}px`;
-      if (roomHeader.current) roomHeader.current.style.width = width;
-      if (roomInstructions.current) roomInstructions.current.style.width = width;
-      if (roomInventory.current) roomInventory.current.style.width = width;
-    };
-    align();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
-    if (roomScene.current) observer?.observe(roomScene.current);
-    window.addEventListener("resize", align);
-    return () => { observer?.disconnect(); window.removeEventListener("resize", align); };
-  }, [mainPage, loaded]);
+  useSceneAlignment(roomScene, [roomHeader, roomInstructions, roomInventory], mainPage === "room" && loaded);
   const activePanel = panel === "chapters" ? "chapters" : isRewardView(view) || view === "lock" ? "box" : panel;
   const closePanel = () => {
     setPanel(null);
@@ -106,7 +94,7 @@ export function Game() {
       nextAvailable={chapterThreeUnlocked(p)} onVoyage={() => setPanel("chapters")} voyageOpen={panel === "chapters"}
       onRestart={() => { if (confirm(C.restartActions.confirmTwo)) { resetChapterTwo(); setPanel(null); return true; } return false; }}
       onRestartAdventure={restartAll} Dialog={Modal}
-      controls={<div className="flex flex-wrap items-center gap-2"><MusicControls resumeLabel="Start / Resume music" music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update((x) => ({ ...x, sound: !x.sound }))} aria-label="Toggle sound">{p.sound ? "🔊 Sound effects on" : "🔇 Sound effects off"}</Button></div>} />
+      controls={audioControls} />
     {panel === "chapters" && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} /></Modal>}
   </>;
   if (view === "prologue") return <Prologue onContinue={() => update((x) => ({ ...x, prologueComplete: true, viewedScreen: "intro" }))} />;
@@ -153,7 +141,6 @@ export function Game() {
         </div>
         {(Object.keys(C.hotspots) as C.HotspotId[]).map((id) => {
           const [l, t, w, h] = C.hotspots[id].pos;
-          const seen = p.visited.includes(id);
           return (
             <button key={id} aria-label={C.hotspots[id].label} onClick={() => open(id)}
               className="hotspot object-hotspot absolute"
@@ -207,7 +194,7 @@ export function Game() {
             <Notebook p={p} />
           ) : activePanel === "hints" ? (
             <Hints p={p} update={update} />
-          ) : activePanel === "chapters" || activePanel === "finale" ? (
+          ) : activePanel === "chapters" ? (
             <Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne} />
           ) : (
             <Dialogue id={activePanel} />
