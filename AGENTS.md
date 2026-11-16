@@ -225,6 +225,15 @@ games, and challenging problem-solving.
   hints, rules, visuals and replay behavior are unchanged. Decorative shimmer
   respects reduced motion; all placement, swap and music logic is retained.
 
+## GitHub Pages build
+- `npm run build:pages` prerenders the existing TanStack Start entry at
+  `/archits-birthday-treasure/` and publishes only `dist/client/`. No runtime
+  backend is needed. The default Lovable build remains unchanged.
+- Public image/audio paths and router navigation use Vite's BASE_URL. Preserve
+  the existing localStorage keys; progress is local to the hosting origin.
+- `.github/workflows/github-pages.yml` deploys only on manual workflow dispatch.
+  Do not push or run deployment unless Nancy requests it. See GITHUB_PAGES.md.
+
 ## Token Efficiency & Working Rules
 
 These instructions apply to all future tasks in this repository unless I explicitly request otherwise.

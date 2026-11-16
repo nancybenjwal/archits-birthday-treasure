@@ -34,7 +34,7 @@ export const prologue = {
   ],
   continue: "Chal baby, wahin se shuru karein 💙",
   startAdventure: "Chal, adventure shuru karein? 💙",
-  image: "/images/first-chat.jpeg",
+  image: `${import.meta.env.BASE_URL}images/first-chat.jpeg`,
   imageAlt: "Nancy and Archit’s first chat on 27 August 2025: Nancy introduces herself and says Anshika shared his number; they begin chatting as friends.",
   readChat: "Pehli chat dekh 💌",
   zoomIn: "Zoom in",
@@ -267,7 +267,7 @@ export const narration: { intro: Narration; nancy: Narration; solved: Narration;
 // Sources and CC0 license details are recorded in AUDIO_SOURCES.md.
 // The battle track is reserved locally for a later challenge, never Chapter 1.
 // Empty src disables music without making requests.
-export const backgroundMusic = { src: "/audio/emotional_piano.ogg" };
+export const backgroundMusic = { src: `${import.meta.env.BASE_URL}audio/emotional_piano.ogg` };
 
 // FUTURE ONLY — do not render, preload or unlock this memory in Chapter 1.
 // Reuse the readable screenshot viewer and scrapbook styling when Chapter 4 exists.
@@ -281,7 +281,7 @@ export const futureMemories: {
     title: "Tera pyaar, tere words mein 💙",
     date: "25 May 2026",
     message: "Baby, tune kaha tha ki mujhe happy rakhna chahta hai, grow karte dekhna chahta hai, safe feel karwana chahta hai. Yeh messages padh ke mujhe phir yaad aaya ki tu mere liye kitna sochta hai. Aaj meri baari hai tujhe thoda extra loved feel karwane ki. 💙",
-    image: "/images/your-care.jpeg",
+    image: `${import.meta.env.BASE_URL}images/your-care.jpeg`,
   },
 };
 
