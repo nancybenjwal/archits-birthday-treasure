@@ -13,8 +13,9 @@ Public assets and router navigation respect `/archits-birthday-treasure/`.
 If the repository name changes, update that base in `vite.config.ts`.
 
 After reviewing and pushing these changes, select **Settings → Pages → Source:
-GitHub Actions**. Run **Deploy birthday adventure to GitHub Pages** manually from
-the Actions tab. The workflow does not deploy on push.
+GitHub Actions**. Every push to `main` builds and deploys the website automatically.
+You can also run **Deploy birthday adventure to GitHub Pages** manually from
+the Actions tab. Pushes to other branches do not deploy.
 
 Saved progress stays in localStorage under the existing key. Localhost/Lovable
 saves are not transferred to the different GitHub Pages origin. YouTube and

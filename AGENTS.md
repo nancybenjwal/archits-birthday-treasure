@@ -231,8 +231,9 @@ games, and challenging problem-solving.
   backend is needed. The default Lovable build remains unchanged.
 - Public image/audio paths and router navigation use Vite's BASE_URL. Preserve
   the existing localStorage keys; progress is local to the hosting origin.
-- `.github/workflows/github-pages.yml` deploys only on manual workflow dispatch.
-  Do not push or run deployment unless Nancy requests it. See GITHUB_PAGES.md.
+- `.github/workflows/github-pages.yml` deploys automatically on pushes to `main`
+  and also supports manual workflow dispatch. Do not push or run deployment
+  unless Nancy requests it; an approved main push triggers deployment. See GITHUB_PAGES.md.
 
 ## Token Efficiency & Working Rules
 

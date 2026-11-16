@@ -1,7 +1,9 @@
 name: Deploy birthday adventure to GitHub Pages
 
-# Deployment is manual so publishing remains an explicit choice.
+# Publish main automatically; keep manual deployment available.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
