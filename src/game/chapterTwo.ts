@@ -1,18 +1,18 @@
 import { chapterTwo, tease } from "./content";
 import { boolean, recognizedItems, record } from "./savedData";
-import * as delivery from "./reply/session.mjs";
-import { attempt, layout } from "./reply/engine.mjs";
-import type { Session } from "./reply/types";
+import * as delivery from "./paired/session.mjs";
+import { attempt, layout } from "./paired/presentation.mjs";
+import type { Session } from "./paired/types";
 import type { Progress } from "./useProgress";
 
 export type ChapterTwoScreen = "intro" | "desk" | "puzzle" | "success" | "complete";
 export type ChapterTwoProgress = {
   screen: ChapterTwoScreen; started: boolean; visited: string[]; hintsUsed: number;
-  routeVersion: 2; delivery: Session | null;
+  routeVersion: 3; delivery: Session | null;
   solved: boolean; complete: boolean; inventory: string[];
 };
 export function createInitialChapterTwo(): ChapterTwoProgress {
-  return { screen: "intro", started: false, visited: [], hintsUsed: 0, routeVersion: 2, delivery: null, solved: false, complete: false, inventory: [] };
+  return { screen: "intro", started: false, visited: [], hintsUsed: 0, routeVersion: 3, delivery: null, solved: false, complete: false, inventory: [] };
 }
 export const initialChapterTwo = createInitialChapterTwo();
 export function chapterTwoUnlocked(p: Pick<Progress, "chapterComplete" | "phraseAccepted" | "teaseAnswer">) {
@@ -48,7 +48,7 @@ export function restoreChapterTwo(saved?: unknown): ChapterTwoProgress {
   const complete = solved && boolean(data['complete']);
   const started = solved || boolean(data['started']);
   let session: Session | null = null;
-  if (data['routeVersion'] === 2 && data['delivery']) {
+  if (data['routeVersion'] === 3 && data['delivery']) {
     const raw = record(data['delivery']);
     // Accept both the hook's serialized storage shape and an in-memory chapter copy (restart Chapter 1).
     let payload: unknown = raw;
@@ -68,7 +68,7 @@ export function restoreChapterTwo(saved?: unknown): ChapterTwoProgress {
   const p: ChapterTwoProgress = {
     screen: typeof data['screen'] === "string" && allowed.includes(data['screen']) ? data['screen'] as ChapterTwoScreen : "intro",
     started, solved, complete, visited: recognizedItems(data['visited'], chapterTwo.clues.map(c => c.id)),
-    hintsUsed: session?.hintsUsed ?? 0, routeVersion: 2, delivery: session,
+    hintsUsed: session?.hintsUsed ?? 0, routeVersion: 3, delivery: session,
     inventory: solved ? [chapterTwo.reward] : [],
   };
   return solveDelivery(p);

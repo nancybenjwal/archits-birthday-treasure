@@ -1,4 +1,4 @@
-import * as D from "@/game/reply/session.mjs";
+import * as D from "@/game/paired/session.mjs";
 import { describe, expect, it } from "vitest";
 import { createInitialProgress, restartAdventure, restartChapterOne, restartChapterTwo, restoreProgress } from "@/game/useProgress";
 import { createInitialChapterTwo, restoreChapterTwo } from "@/game/chapterTwo";

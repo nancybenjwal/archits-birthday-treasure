@@ -1,6 +1,27 @@
+# Production cleanup checkpoint
+- Retired standalone UIs are documentation-only now. Runtime paired/sangeet
+  engines remain in src/game; solver/proof tests are under src/test/paired and
+  src/test/support. The old reply runtime is replaced by a captured legacy-save
+  fixture used to preserve migration coverage. Earlier prototype checkpoints
+  below are historical; current source imports and root AGENTS.md are authoritative.
+
+# Current Chapter 2 paired-route integration
+- The current Chapter 2 replaces the historical single-path/fork implementation
+  described below. Import paired/session.mjs and paired/presentation.mjs for
+  React animation/storage. The main game and standalone paired-route playtests
+  share paired/{boards,engine,core}.mjs; do not duplicate movement/chance rules.
+- Preserve the verified numeric piece identities and canonical joint rotations.
+  Both paths rotate/swap together; the board locks for delivery and reply.
+  No puzzle hints or solver/proof imports belong in player-facing code.
+- routeVersion 3/session version 4 safely replace older unfinished attempts;
+  completed rewards, Chapter 1 and the original progress key remain preserved.
+  Refresh stops a moving animation for free and retains Pumba's locked pause.
+
 # Adventure structure
 - ChapterTwo remains beneath Game's one music hook and reuses its accessible Modal. No second music player.
-- Main game and port-4182 playtest import the same verified src/game/reply boards/engine/session .mjs modules (typed through .d.mts/types.ts). Six tiles, two letters, a printed phase fork, three maps; no visit selector, switch/gate or physical search.
+- Main game and port-4182 playtest import the same verified src/game/reply boards/engine/session .mjs modules (typed through .d.mts/types.ts). Six tiles, two letters, two printed phase junctions, three maps; no visit selector, switch/gate or physical search. Departure arrows are explicit where destinations have two entrances. Each new map has one round-trip solution among 15,360 arrangements, three outbound routes, and a return visiting additional cells. The longest outgoing route is not a shortcut to the solution.
+- New sessions use -v2 map IDs. legacyBoards is intentional migration data: keep it so older editing/failed/paused/completed sessions retain their original geometry and chances. On exhaustion, explicit retry deals the new deck; refresh never replaces an existing attempt.
+- Fresh starts on all three maps require eight optimal quarter-turn/swap actions, with both action types mandatory. The verification-only edit-search.mjs enumerates the exact UI edit graph, including equivalent rotations and identical pieces. Previously saved -v2 arrangements remain unchanged; only new/restarted/dealt boards use the retuned starts. Preserve the 460px desktop board and current visual design.
 - routeVersion 2 nests delivery state in chapterTwo under the existing progress key. useProgress serializes traces through serializeChapterTwo; restore regenerates them with the shared engine. Moving runs reload stopped for free; Pumba's locked pause survives close/reopen/refresh.
 - Each whole round trip has two chances: one deduction only on a stuck journey. Editing, Stop, hints and trace review are free. Exhaustion shows one “Dono chances khatam, Pumba. 💛” and one “Phir khelein? ⚡” with collapsed final traces. No shuffle disclosure. Each map is dealt once per cycle and cannot immediately repeat at a cycle boundary.
 - Win only after the reply reaches Goomba through her connected entrance. updateDelivery atomically opens the personal letter and awards Map fragment II once, hiding puzzle/chance UI. Preserve old earned rewards and solved/completed saves; migrate unfinished old boards. Keep the existing drawn letter, handwritten note, aside, signature and completion/map flow.

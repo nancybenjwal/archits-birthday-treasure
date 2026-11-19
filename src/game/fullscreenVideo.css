@@ -1,0 +1,10 @@
+/* Shared only by Chapter 4's videos; native players preserve each video's aspect ratio. */
+.chapter-video-fullscreen{inset:0;left:0;top:0;transform:none;translate:none;scale:none;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;display:block;border:0;border-radius:0;background:#030608;color:#fff;overflow:hidden;animation:none!important}
+.chapter-video-fullscreen .message-youtube,.chapter-video-fullscreen>video{width:100%;height:100%;aspect-ratio:auto;min-height:0;background:#030608;object-fit:contain}
+.chapter-video-fullscreen .message-youtube iframe{display:block;width:100%;height:100%;min-height:0;border:0}
+.chapter-video-fullscreen>button:last-child{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #fff9;border-radius:50%;background:#071018df;color:#fff;opacity:1;z-index:3}
+.chapter-video-fullscreen>button:last-child svg{width:22px;height:22px}
+.chapter-video-fullscreen .messages-actions,.chapter-video-fullscreen>.chapter-video-play,.chapter-video-error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;margin:0;display:flex;flex-direction:column;gap:12px;background:#071018e8;padding:16px;border-radius:12px}
+.chapter-video-fullscreen .messages-actions button,.chapter-video-fullscreen>.chapter-video-play{font-size:18px;min-height:48px;height:auto;padding:12px 24px}
+.chapter-video-fullscreen>p{position:absolute;left:16px;bottom:70px;margin:0;background:#071018cc;padding:8px;border-radius:6px}
+.chapter-video-fullscreen button:focus-visible{outline:3px solid #e9d6ad;outline-offset:3px}

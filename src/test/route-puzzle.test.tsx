@@ -4,38 +4,63 @@ import { Game } from "@/game/Game";
 import { chapterTwo as C, rewardItem } from "@/game/content";
 import { createInitialProgress, type Progress } from "@/game/useProgress";
 import { createInitialChapterTwo, restoreChapterTwo, serializeChapterTwo, solveDelivery } from "@/game/chapterTwo";
-import { boards } from "@/game/reply/boards.mjs";
-import * as D from "@/game/reply/session.mjs";
-import { arrangements, attempt, journey, changedRouteTiles, initialBoard } from "@/game/reply/engine.mjs";
-import { advanceRoute, routeClick as click, arrangeRoute, trapBoard, currentDelivery, winningBoard } from "./route-helpers";
+import { boards } from "@/game/paired/boards.mjs";
+import * as D from "@/game/paired/session.mjs";
+import { attempt, journey } from "@/game/paired/presentation.mjs";
+import { advanceRoute, routeClick as click, arrangeRoute, trapBoard, currentDelivery, winningBoard, analysisFor } from "./route-helpers";
+import legacySessionRaw from "./fixtures/chapter-two-v2.json?raw";
 const key="pumba-progress-v1";
 const saved=(): Progress=>JSON.parse(localStorage.getItem(key)!);
 const ready=()=>({...createInitialProgress(),prologueComplete:true,started:true,solved:true,phraseAccepted:true,teaseAnswer:0,chapterComplete:true,viewedScreen:"room" as const,inventory:[rewardItem],activeChapter:2 as const});
-function sessionFor(id:string){const s=D.newSession(()=>0);s.cursor=s.order.indexOf(id);s.board=initialBoard(D.specFor(s));return s;}
+function sessionFor(id:string){const s=D.newSession(()=>0);s.cursor=s.order.indexOf(id);s.board=[...D.specFor(s).initial];return s;}
 function mount(id=boards[0]!.id){localStorage.setItem(key,JSON.stringify({...ready(),chapterTwo:{...createInitialChapterTwo(),started:true,screen:"desk",delivery:sessionFor(id)}}));render(<Game/>);click(C.monitor.label);}
 beforeEach(()=>localStorage.clear());afterEach(()=>{cleanup();vi.useRealTimers();vi.restoreAllMocks();});
-describe("Shared playtested boards",()=>{
- for(const spec of boards)it(`${spec.id}: unique round trip and outbound edit difficulty`,()=>{
-  let wins=0,min=Infinity,total=Infinity,traps=0;const routes=new Set<string>();let count=0;
-  for(const board of arrangements()){count++;const r=attempt(board,spec);if(r.outbound.ok){const changed=changedRouteTiles(board,spec)!;expect(changed).toBeGreaterThanOrEqual(2);min=Math.min(min,changed);total=Math.min(total,board.filter((p,i)=>p!==spec.initial[i]).length);routes.add(r.outbound.route.join(','));if(!r.ok)traps++;}if(r.ok)wins++;}
-  expect(count).toBe(15360);expect(wins).toBe(1);expect(routes.size).toBeGreaterThanOrEqual(3);expect(traps).toBeGreaterThan(0);expect(min).toBeGreaterThanOrEqual(2);expect(total).toBeLessThanOrEqual(3);expect(journey(spec.initial,'outbound',spec).ok).toBe(false);
+describe("Verified paired-route integration",()=>{
+ for(const spec of boards)it(`${spec.id}: keeps the exact verified board and unique round trip`,()=>{
+  const result=analysisFor(spec);
+  expect(result.examined).toBe(1474560);expect(result.winners).toHaveLength(1);
+  expect(result.meaningfulOutboundPlans).toBeGreaterThanOrEqual(6);
+  expect(result.winners[0]!.differentShared).toBe(5);
+  expect(result.localFalsePlans).toBeGreaterThan(0);
+  expect(attempt(spec.initial,spec).outbound.ok).toBe(false);
+  const coreWinner=result.winners[0]!;
+  expect(attempt(coreWinner.board,spec).ok).toBe(true);
+  expect(attempt(result.localWitness.board,spec).outbound.ok).toBe(true);
+  expect(attempt(result.localWitness.board,spec).ok).toBe(false);
+ },15000);
+ it("restores board, chances, preview, traces and paused handoff; interrupted animation stops free",()=>{
+  let s=sessionFor(boards[0]!.id);s=D.stop(D.begin(s));expect(s.remaining).toBe(2);
+  s=D.begin(s);while(s.status==='running')s=D.advance(s);
+  expect(D.restore(D.serialize(s)).remaining).toBe(1);
+  s={...s,board:winningBoard(s)};s=D.begin(s);while(s.status==='running')s=D.advance(s);
+  expect(s.status).toBe('paused');
+  const preview={...s,phase:'reply' as const,index:0};
+  const restored=D.restore(D.serialize(preview));
+  expect(restored.status).toBe('paused');expect(restored.board).toEqual(s.board);expect(restored.phase).toBe('reply');
+  expect(D.rotateTile(restored,0)).toBe(restored);
+  let replying=D.reply(restored);expect(D.restore(D.serialize(replying)).status).toBe('stopped');
+  while(replying.status==='running')replying=D.advance(replying);
+  expect(replying.status).toBe('complete');expect(replying.remaining).toBe(1);
+  expect(D.finish(replying)).toBe(replying);
+  expect(solveDelivery({...createInitialChapterTwo(),delivery:replying}).inventory).toEqual([C.reward]);
  });
- it("charges each failed round trip once, never for Stop, and fairly cycles all three maps",()=>{
-  let s=sessionFor(boards[0]!.id);s=D.stop(D.begin(s));expect(s.remaining).toBe(2);s=D.begin(s);while(s.status==='running')s=D.advance(s);expect(s.remaining).toBe(1);expect(D.finish(s)).toBe(s);
-  const restored=D.restore(D.serialize(s));expect(restored.remaining).toBe(1);s=D.begin(restored);while(s.status==='running')s=D.advance(s);expect(s.status).toBe('exhausted');expect(D.restore(D.serialize(s)).remaining).toBe(0);
-  const dealt:string[]=[];let previous='';for(let n=0;n<30;n++){if(n%3===0)expect(D.specFor(s).id).not.toBe(previous);previous=D.specFor(s).id;dealt.push(previous);s=D.nextBoard({...s,status:'exhausted',remaining:0},()=>.3);expect(s.remaining).toBe(2);}for(let n=0;n<30;n+=3)expect(new Set(dealt.slice(n,n+3)).size).toBe(3);
+ it("deals each board once and avoids an immediate cycle-boundary repeat",()=>{
+  let s=D.newSession(()=>0);const seen:string[]=[];
+  for(let n=0;n<12;n++){const id=D.specFor(s).id;seen.push(id);s=D.nextBoard({...s,status:'exhausted',remaining:0},()=>0);expect(D.specFor(s).id).not.toBe(id);expect(s.remaining).toBe(2);}
+  for(let n=0;n<12;n+=3)expect(new Set(seen.slice(n,n+3)).size).toBe(3);
  });
- it("does not award on a forged completed flag or partial return trace",()=>{
-  const s=sessionFor(boards[0]!.id),board=winningBoard(s);
-  expect(solveDelivery({...createInitialChapterTwo(),delivery:{...s,board,status:'complete'}}).solved).toBe(false);
-  let done=D.begin({...s,board});while(done.status==='running')done=D.advance(done);done=D.reply(done);while(done.status==='running')done=D.advance(done);
-  const serialized=D.serialize(done);serialized.traceLengths.reply=1;
-  const restored=restoreChapterTwo({routeVersion:2,started:true,screen:'puzzle',delivery:serialized});expect(restored.solved).toBe(false);expect(restored.delivery?.status).toBe('stopped');
+ it("safely replaces unfinished old formats while preserving earned completion and unique rewards",()=>{
+  const old=JSON.parse(legacySessionRaw); // Captured from the retired v2 serializer; keep migration coverage independent.
+  expect(restoreChapterTwo({routeVersion:2,started:true,screen:'puzzle',delivery:old})).toMatchObject({routeVersion:3,delivery:null,screen:'puzzle'});
+  for(const screen of ['success','complete'])expect(restoreChapterTwo({routeVersion:2,delivery:old,solved:true,complete:screen==='complete',screen,inventory:[C.reward,C.reward]})).toMatchObject({solved:true,screen,inventory:[C.reward],routeVersion:3});
  });
- it("migrates old unfinished boards and preserves earned legacy rewards and completion",()=>{
-  expect(restoreChapterTwo({started:true,screen:'puzzle',routeVersion:1,board:['EW','NE','NS','NE','NW'],hintsUsed:3})).toMatchObject({delivery:null,hintsUsed:0,screen:'puzzle',routeVersion:2});
-  for(const screen of ['success','complete'])expect(restoreChapterTwo({solved:true,complete:screen==='complete',screen,inventory:[C.reward,C.reward]})).toMatchObject({solved:true,screen,inventory:[C.reward]});
-  const s=sessionFor(boards[0]!.id);const p={...createInitialChapterTwo(),delivery:{...s,board:winningBoard(s)}};expect(solveDelivery(p).solved).toBe(false);
+ it("rejects forged complete flags and incomplete return traces",()=>{
+  let s=sessionFor(boards[0]!.id);s={...s,board:winningBoard(s)};
+  expect(solveDelivery({...createInitialChapterTwo(),delivery:{...s,status:'complete'}}).solved).toBe(false);
+  s=D.begin(s);while(s.status==='running')s=D.advance(s);s=D.reply(s);while(s.status==='running')s=D.advance(s);
+  const raw=D.serialize(s);raw.traceLengths.reply=1;
+  const restored=restoreChapterTwo({routeVersion:3,started:true,screen:'puzzle',delivery:raw});
+  expect(restored.solved).toBe(false);expect(restored.delivery?.status).toBe('stopped');
  });
 });
 describe("Actual Chapter 2 desk and round trip",()=>{

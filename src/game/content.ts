@@ -39,8 +39,6 @@ export const prologue = {
   readChat: "Pehli chat dekh 💌",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
-  fitImage: "Fit image",
-  openOriginal: "Open original image",
   imageRegion: "First chat screenshot. Scroll to read all messages; use zoom controls or pinch to enlarge.",
 };
 export const intro = {
@@ -217,8 +215,8 @@ export const chapterTwo = {
   retry: "Phir khelein? ⚡",
   firstFailure: "Pikachu got stuck here.",
   rules: [
-    "Tap a numbered tile. Rotate it or swap it with another numbered tile to connect the path.",
-    "Plan both trips before you start. At the fork, follow 💌 for the trip to Pumba and 💙 for the trip back to Goomba.",
+    "Each numbered tile has linked 💌 Delivery and 💙 Return paths. Rotate or swap a tile to change BOTH paths; fixed roads stay put.",
+    "Preview both paths before Run. Deliver the chit to Pumba, then bring the reply home using the SAME locked arrangement. Roads must connect at their edges.",
     "You have two chances. You use one if Pikachu gets stuck on either trip.",
   ],
   courier: { image: pikachuCourier, alt: "Pikachu, Goomba’s birthday courier" },
@@ -232,7 +230,7 @@ export const chapterTwo = {
   clues: [
     { id: "keyboard", label: "Keyboard note", text: "Each path tile has two openings. Neighbouring edges must connect. Only numbered tiles can rotate or swap; all other paths stay fixed.", pos: [22, 48, 26, 11] },
     { id: "duck", label: "Rubber duck", text: "The first delivery is only half the mission. Trace the reply back to Goomba without changing any tiles.", pos: [13, 49, 6, 10] },
-    { id: "note", label: "Nancy’s sticky note", text: "Check both printed fork arrows: Goomba’s chit 💌 and Pumba’s reply 💙 take different directions. Plan both routes before running.", pos: [59, 46, 7, 7] },
+    { id: "note", label: "Nancy’s sticky note", text: "Each numbered tile has linked 💌 Delivery and 💙 Return paths. Rotating or swapping changes both. Plan both routes before running.", pos: [59, 46, 7, 7] },
   ],
   monitor: { label: "Left monitor: route puzzle", pos: [10, 12, 29, 29] },
   hints: [

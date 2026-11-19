@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "order": [
+    "chaand-v2",
+    "patang-v2",
+    "gulmohar-v2"
+  ],
+  "cursor": 0,
+  "cycle": 1,
+  "board": [
+    "NW",
+    "NW",
+    "NS",
+    "NW",
+    "NS",
+    "SW"
+  ],
+  "remaining": 2,
+  "status": "editing",
+  "phase": "outbound",
+  "index": 0,
+  "snapshot": null,
+  "hintsUsed": 0,
+  "selected": null,
+  "swapping": false,
+  "serial": 0,
+  "charged": null,
+  "outboundDelivered": false,
+  "notice": "initial",
+  "failedPhase": null,
+  "traceLengths": {}
+}

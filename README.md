@@ -70,3 +70,14 @@ For future personal messages, add an `audio` URL to the relevant `narration`
 entry in `src/game/content.ts` (or import a recording from `src/assets`). Only
 configured recordings show Play message / Stop message controls. They never
 autoplay and do not use browser text-to-speech. All story text stays readable.
+
+## Production cleanup checkpoint
+
+The playable adventure is in `src/game/`. Retired standalone HTML previews and
+servers are removed; historical design notes remain under `prototypes/`.
+`src/test/paired/engine.test.mjs` and `src/test/support/paired-solver.mjs` retain
+Chapter 2's exhaustive proofs without exposing solvers or demo routes in the game.
+Run `node src/test/paired/engine.test.mjs` for those checks, and `npm test`
+for the application regressions. Album tests now render the production component.
+The original album kit and photo-preparation script are retained as provenance
+and reproducible tooling; originals stay ignored in `source-memories/`.

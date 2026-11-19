@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { chapterTwo as C } from "./content";
 import { updateDelivery, type ChapterTwoProgress } from "./chapterTwo";
-import * as D from "./reply/session.mjs";
-import { layout, coord } from "./reply/engine.mjs";
-import type { Phase, Session } from "./reply/types";
+import * as D from "./paired/session.mjs";
+import { layout, coord, pathFor } from "./paired/presentation.mjs";
+import type { Phase, Session } from "./paired/types";
 
 type Props = {
   p: ChapterTwoProgress;
@@ -65,10 +65,10 @@ export function RoutePuzzle({ p, update }: Props) {
       </h2>
     );
   const spec = D.specFor(s),
-    { sockets, fixed, goomba, pumba, fork, arrows } = layout(spec);
+    { sockets, fixed, goomba, pumba } = layout(spec);
   const exhausted = s.status === "exhausted",
     active = s.results[s.phase],
-    frame = active?.frames[s.index] ?? { cell: goomba };
+    frame = active?.frames[s.index] ?? { cell: s.phase === "reply" ? pumba : goomba };
   const failureResult = s.results[s.failedPhase ?? s.phase];
   const failedCell = exhausted
     ? failureResult?.frames.at(-1)?.cell
@@ -85,6 +85,7 @@ export function RoutePuzzle({ p, update }: Props) {
     deadend: "There is no exit here.",
     loop: "The route returns to the same cell and direction, creating a loop.",
     invalid: "Check the tiles and try again.",
+    departure: "The departure road is disconnected.",
   };
   const select = (i: number) => {
     if (!D.editable(s)) return;
@@ -128,6 +129,15 @@ export function RoutePuzzle({ p, update }: Props) {
       </div>
       <div className="reply-workspace">
         <div>
+          <div className="route-actions paired-previews" aria-label="Path preview">
+            {(["outbound", "reply"] as Phase[]).map((phase) => (
+              <Button key={phase} variant="secondary" disabled={s.status === "running"}
+                aria-pressed={s.phase === phase}
+                onClick={() => change((x) => ({ ...x, phase, index: 0 }))}>
+                {phase === "outbound" ? "💌 Delivery paths" : "💙 Return paths"}
+              </Button>
+            ))}
+          </div>
           <div
             className="route-board reply-board"
             role="group"
@@ -135,20 +145,18 @@ export function RoutePuzzle({ p, update }: Props) {
           >
             {Array.from({ length: 16 }, (_, cell) => {
               const i = sockets.indexOf(cell),
-                path = i < 0 ? (fixed[cell] ?? "") : s.board[i]!,
+                path = i < 0 ? (fixed[cell] ?? "") : pathFor(spec, s.board[i]!, s.phase),
                 here = frame.cell === cell;
               const label =
                 cell === goomba
                   ? "Goomba 🏠"
                   : cell === pumba
                     ? "Pumba 📮"
-                    : cell === fork
-                      ? "Fork"
-                      : i < 0
+                    : i < 0
                         ? path
                           ? "🔒 Fixed"
                           : "Wall"
-                        : "①②③④⑤⑥"[i];
+                        : `${i + 1} · ${String.fromCharCode(65 + Math.floor(s.board[i]! / 4))}`;
               const body = (
                 <>
                   <span className="route-coordinate">{coord(cell)}</span>
@@ -163,17 +171,9 @@ export function RoutePuzzle({ p, update }: Props) {
                       />
                     ))}
                   </svg>
-                  {cell === fork && (
-                    <span
-                      className="reply-fork-arrows"
-                      aria-label={`Goomba ki chit ${arrows.outbound}; Pumba ka reply ${arrows.reply}`}
-                    >
-                      <span className={s.phase === "outbound" ? "active" : ""}>
-                        💌 {glyph[arrows.outbound]}
-                      </span>
-                      <span className={s.phase === "reply" ? "active" : ""}>
-                        💙 {glyph[arrows.reply]}
-                      </span>
+                  {spec.departures && (cell === goomba || cell === pumba) && (
+                    <span className="reply-fork-arrows" style={{ inset: "auto 3px 1rem auto" }} aria-label={`${cell === goomba ? "Goomba's chit starts" : "Pumba's reply starts"} ${["N", "E", "S", "W"][spec.departures[cell === goomba ? "delivery" : "reply"]]}`}>
+                      <span>{cell === goomba ? "💌" : "💙"} {glyph[["N", "E", "S", "W"][spec.departures[cell === goomba ? "delivery" : "reply"]]!]}</span>
                     </span>
                   )}
                   <span className="route-feature">{label}</span>
@@ -204,7 +204,7 @@ export function RoutePuzzle({ p, update }: Props) {
                   type="button"
                   className={className}
                   disabled={!D.editable(s)}
-                  aria-label={`Tile ${i + 1}, ${coord(cell)}, ${path}`}
+                  aria-label={`Tile ${i + 1}, ${coord(cell)}, delivery ${pathFor(spec, s.board[i]!, "outbound")}, return ${pathFor(spec, s.board[i]!, "reply")}`}
                   aria-pressed={s.selected === i}
                   onClick={() => select(i)}
                 >
@@ -213,21 +213,13 @@ export function RoutePuzzle({ p, update }: Props) {
               );
             })}
           </div>
-          {exhausted && (
-            <p role="status" className="reply-feedback">
-              {C.firstFailure}
-            </p>
-          )}
-          {exhausted && (
-            <section className="reply-exhausted" aria-label="Play again">
-              <p role="status">{C.exhausted}</p>
-              <Button className="reply-main-action" onClick={() => change(D.nextBoard)}>
-                {C.retry}
-              </Button>
-            </section>
-          )}
         </div>
-        {!exhausted && (
+        {exhausted ? (
+          <section className="reply-controls paired-exhausted" aria-label="Play again">
+            <p role="status">{C.exhausted}</p>
+            <Button className="reply-main-action" onClick={() => change(D.nextBoard)}>{C.retry}</Button>
+          </section>
+        ) : (
           <section className="reply-controls" aria-label="Active puzzle controls">
             {s.status === "paused" && (
               <section className="reply-handoff">

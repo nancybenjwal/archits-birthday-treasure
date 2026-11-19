@@ -1,4 +1,0 @@
-import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';
-const files=new Map([['/',['index.html','text/html']],...['app.mjs','engine.mjs','lamps.mjs','style.css'].map(f=>['/'+f,[f,f.endsWith('.css')?'text/css':'text/javascript']])]);
-const server=createServer(async(req,res)=>{const f=files.get(new URL(req.url,'http://localhost').pathname);if(!f){res.writeHead(404);res.end('Not found');return;}try{res.writeHead(200,{'Content-Type':f[1]+'; charset=utf-8','Cache-Control':'no-store'});res.end(await readFile(new URL(f[0]==='engine.mjs'||f[0]==='lamps.mjs'?'../../src/game/sangeet/'+f[0]:f[0],import.meta.url)));}catch{res.writeHead(500);res.end('Local file unavailable');}});
-server.on('error',e=>{console.error(e.message);process.exitCode=1;});server.listen(Number(process.env.PORT)||4183,'127.0.0.1',()=>console.log(`Playtest: http://localhost:${server.address().port}/ — proof files are not served`));

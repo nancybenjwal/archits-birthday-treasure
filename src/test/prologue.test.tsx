@@ -107,8 +107,8 @@ describe("First-chat prologue", () => {
     expect(screen.getByRole("button", { name: prologue.zoomOut })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: prologue.zoomOut }));
     expect(image).toHaveStyle({ width: "100%" });
-    expect(screen.queryByRole("button", { name: prologue.fitImage })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: prologue.openOriginal })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Fit image" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open original image" })).not.toBeInTheDocument();
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(read).toHaveFocus();

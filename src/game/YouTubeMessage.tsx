@@ -9,7 +9,7 @@ export type YouTubePlayer = {
 };
 export type YouTubeOptions = {
   videoId: string; width: string; height: string;
-  playerVars: { autoplay: number; playsinline: number; origin: string; rel: number };
+  playerVars: { autoplay: number; playsinline: number; origin: string; rel: number; controls?: 1 };
   events: { onReady(e: { target: YouTubePlayer }): void; onStateChange(e: { data: number }): void; onError(): void; onAutoplayBlocked(): void };
 };
 type API = { Player: new (element: HTMLElement, options: YouTubeOptions) => YouTubePlayer };
@@ -66,7 +66,7 @@ export function YouTubeMessage(props: Props) {
       if (disposed) return;
       player.current = new api.Player(mount, {
         videoId: props.videoId, width: '100%', height: '100%',
-        playerVars: { autoplay: 0, playsinline: 1, origin: window.location.origin, rel: 0 },
+        playerVars: { autoplay: 0, playsinline: 1, origin: window.location.origin, rel: 0, controls: 1 },
         events: {
           onReady: ({ target }) => {
             if (disposed || errored) return;
@@ -103,12 +103,9 @@ export function YouTubeMessage(props: Props) {
     <div className="message-youtube" ref={host} />
     {!ready && !failed && <p role="status">Loading video…</p>}
     {failed && <p role="alert">Video play nahi ho paaya, baby. Dobara try kar. 💙</p>}
-    <div className="messages-actions">
-      {!failed && ready && needsPlay && <Button onClick={() => startPlayback.current?.()}>Play birthday message ❤️</Button>}
-      {!failed && <Button variant="secondary" disabled={!ready} onClick={() => {
-        try { player.current?.seekTo(0, true); startPlayback.current?.(); } catch { setFailed(true); latest.current.onError(); }
-      }}>↻ Replay video</Button>}
+    {(failed || (ready && needsPlay)) && <div className="messages-actions">
+      {!failed && ready && needsPlay && <Button onClick={() => startPlayback.current?.()}>Play video</Button>}
       {failed && <Button variant="secondary" onClick={() => setAttempt(x => x + 1)}>Retry video</Button>}
-    </div>
+    </div>}
   </>;
 }

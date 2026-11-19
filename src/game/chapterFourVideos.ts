@@ -4,5 +4,5 @@
 export const chapterFourYouTubeIds: Record<'parents' | 'family' | 'friends', string> = {
   parents: 'mvxDH32p0Vw', // Aai & Baba ❤️
   family: 'mvxDH32p0Vw',  // Family Ka Pyaar 💝
-  friends: 'mvxDH32p0Vw', // Dost Log Ki Bakbak 😄
+  friends: '9KG-6R02wUQ', // Dost Log Ki Bakbak 😄
 };

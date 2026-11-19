@@ -123,10 +123,22 @@ games, and challenging problem-solving.
   unsupported sound effects do not block exploration.
 - Chapter 2 now integrates the playtested “Chit ka jawaab” two-letter puzzle.
   Gulmohar Gali, Chaand Wali Gali and Patang Wali Gali use six editable tiles
-  (four corners, two straights), fixed roads and a visible letter-specific fork.
+  (four corners, two straights), fixed roads and two visible letter-routing
+  junctions. Departure arrows are printed at the destinations; where a
+  destination has two entrances, the printed arrow defines its departure.
   All 15,360 configurations per map are solver-tested: three outbound routes,
-  exactly one round-trip winner, at least two edited route tiles before any
-  first delivery, and a first-delivery witness with two or three total edits.
+  exactly one round-trip winner, at least three edited route tiles before any
+  first delivery, and traps at least as long as the winning outbound route.
+  Winning replies visit additional cells instead of simply reversing the route.
+  Each fresh start requires exactly eight tile-edit actions (quarter-turn or
+  swap), up from six. Both rotation and swapping are necessary; all 15,360
+  states are covered by breadth-first edit-distance verification. Selection,
+  trace viewing and Run do not count as edits. Do not weaken this proof to a
+  count of misplaced tiles. Geometry, controls and the enlarged board are unchanged.
+  Retuning the start never replaces a valid saved arrangement or handoff.
+  New attempts use -v2 map IDs. legacyBoards preserves old saved arrangements,
+  chances, traces and paused handoffs; only an explicit retry after exhaustion
+  changes an old attempt to the harder deck. Completed rewards stay earned.
 - Main game and prototype share src/game/reply/{boards,engine,session}.mjs;
   declarations/types support the React UI. Do not fork their movement logic.
   The original single-delivery route engine is retired. No switches/gates or
@@ -311,3 +323,103 @@ These are default working preferences, not restrictions that prevent necessary i
   Chapter 4 watched/completion/positions and returns to the envelopes. Earlier
   chapters and unlock state remain intact; departing players cannot re-save an
   old playback position after reset. The control is absent in production.
+
+## Chapter 2 — Approved paired-route integration (current)
+- This supersedes earlier single-path/fork board checkpoints. The main game and
+  terminal/browser playtests share src/game/paired/{boards,engine,core}.mjs.
+  Postcard Lane, Moonlit Lane and Ribbon Lane retain the exact verified 4×4
+  boards, six distinct linked delivery/return pieces and starting arrangements.
+  Rotating/swapping changes both paths; no hints or solutions are displayed.
+- The animation/storage adapter session.mjs delegates movements, route traversal,
+  chance deductions and shuffled deals to that verified core. Both journeys use
+  one locked arrangement. Stop/close interrupts animation without spending a
+  chance; Pumba's paused handoff and both path previews survive refresh.
+- Chapter 2 routeVersion 3/session version 4 retain the existing storage key.
+  Older unfinished puzzle formats receive a fresh paired attempt, retaining
+  desk discoveries and all earlier chapters. Earned solved/complete flags and
+  unique Map Fragment II remain intact. Restart affects Chapter 2 only.
+- The old src/game/reply implementation remains for the earlier standalone
+  playtest; it is not used by the live Chapter 2. Solver/proof files stay outside
+  production imports. All 1,474,560 canonical configurations per new board have
+  one winner; the verified starts require 12 quarter-turn/swap actions.
+
+## Chapter 4 — Local family gallery (current)
+- Aai & Baba's envelope opens the 62-photo masonry gallery before their existing
+  birthday video. Family/Friends envelopes, video-earned completion and earlier
+  chapters are unchanged. The birthday-video action is only after the gallery.
+- The DOM/photo order and all approved copy remain in memoryAlbumData.json and
+  memoryAlbumCopy.json. Only eventConfirmed photos display approved captions;
+  M23b/M26b omit repeat captions for the farewell/airport events. Unannotated
+  photographs have no visible title or generic caption. Never invent memories.
+- Three desktop columns, two tablet columns, one on narrow phones. Photos use
+  natural dimensions, BASE_URL local assets and native lazy loading. Desktop
+  scrolls inside the gallery; mobile scrolls naturally. Originals stay ignored
+  in source-memories/ and are never deployed or modified.
+- Clicking a photo opens the accessible enlarged viewer: Escape/Close restores
+  trigger focus and scroll position; arrows, Previous/Next and swipe browse the
+  enlarged images. Gallery browsing never requires opening every photograph.
+- The original M22 childhood clip uses the same fullscreen player as birthday
+  messages and returns to the still-mounted gallery with its scroll/focus intact.
+  It never earns watched credit or opens the parents birthday video on close.
+- albumScroll persists gallery position independently of watched flags and
+  albumIndex. Legacy sequential saves anchor their selected photo; existing
+  watched/completed progress is retained. Chapter 4 restart clears only its
+  album/viewing state. Reopening either video restores the gallery position.
+- The album ends after the 62nd photo with the existing parents-video action.
+  There is no wife's note page, stage-jump menu or preview text in the game.
+- See MEMORY_ALBUM.md for sources, sizes and focused verification. Photographs,
+  approved captions, other chapters and deployment configuration stay unchanged.
+
+## Chapter 4 — Shared fullscreen video experience
+- FullscreenVideo is the single reusable implementation for parents, Family,
+  Friends and M22. Each user watch/envelope click requests native fullscreen
+  immediately, before animation or API loading. Rejection/unsupported browsers
+  use an opaque full-viewport overlay with a 44px Close button and safe areas.
+- Family/Friends envelope animations finish before playback appears. Only one
+  player is active. All original URLs, photo assets, captions and order remain.
+- YouTube native controls remain; a clear Play video action recovers blocked
+  playback. Local videos use native controls/object-fit contain. No cropping,
+  forced muted playback, extra audio player, automatic retry or duplicate loop.
+- Close/Escape/native fullscreen exit destroys playback before returning:
+  parents → Messages; Family/Friends → their message section; M22 → gallery.
+  Background music pauses for the entire video view and restores its previously
+  enabled state only after closing. Muted/paused preferences are preserved.
+- Actual PLAYING followed by ENDED earns birthday watched progress once. Ended
+  never closes or navigates for any category, including the third watched video.
+  Messages still offers the existing final Goomba message after all three.
+  Positions persist; refresh shows the saved section without autoplay.
+- Focused tests cover direct-click native requests, denied fullscreen/autoplay,
+  cancellation/late grants, native exits, completion, cleanup and local sources.
+
+- Fullscreen positioning must remove DialogContent's default 50% translation
+  utilities. The main TanStack CSS pipeline can lower standalone translate/scale
+  declarations differently from the review Vite server. Keep explicit zero
+  translate classes and the inline translate reset; verify origin (0,0), full
+  viewport dimensions and visible Close on the actual main site when changing it.
+
+- Friends birthday video now uses Nancy’s supplied YouTube ID 9KG-6R02wUQ.
+  Parents/Family remain mvxDH32p0Vw; childhood remains RyV7dOD0bqw.
+
+## Production cleanup (current)
+- Retired standalone preview HTML/apps/servers have been removed. Their README,
+  SPOILERS and hosting/design notes remain under prototypes/ as historical records.
+- The live paired engine is src/game/paired only. Its solver and exhaustive tests
+  now live in src/test/support/paired-solver.mjs and src/test/paired/. The retired
+  single-path reply engine is replaced by a captured v2 saved-session fixture in
+  migration tests; runtime legacy progress handling remains unchanged.
+- Album regressions render MemoryAlbum directly. No preview entry, test unlock
+  shortcut, solver or original photograph belongs in the published static output.
+- Preserve the original kit manifest/Aai notes, prepare-memory-album.py and all
+  production photo copies. Keep source-memories/source-audio ignored. The supplied
+  imported Pikachu sprite is retained; its unused byte-identical public copy is removed.
+- The shared YouTube API adapter retains only fullscreen playback/retry/Play
+  recovery; obsolete inline/native-only and custom Replay presentations are removed.
+- Keep reset behavior, including the development-only Chapter 4 reset. Verify its
+  control is compiled out of production; never reset Nancy's actual browser storage.
+
+- Handover kit retirement (19 November 2026): the temporary root kit is replaced
+  by `scripts/data/memory-album-source.json` (the unchanged complete original
+  manifest, including Aai's descriptions). Preparation and provenance tests use
+  that path; preserve it. Historical instructions live in
+  `docs/memory-album-handover.md`. Runtime album data/copy and photographs are
+  unchanged. The kit folder is not required for production or Pages builds.

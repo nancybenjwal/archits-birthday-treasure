@@ -1,4 +1,6 @@
-import { YouTubeMessage } from './YouTubeMessage';
+import { FullscreenVideo, type FullscreenVideoHandle } from './FullscreenVideo';
+import { MemoryAlbum } from './MemoryAlbum';
+import { memoryAlbumCopy } from './memoryAlbum';
 import { chapterFourYouTubeIds } from './chapterFourVideos';
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -17,14 +19,14 @@ type Props = {
 };
 export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
+  const player = useRef<FullscreenVideoHandle>(null);
   const openingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resetting = useRef(false);
   const youtubePause = useRef<(() => void) | null>(null);
   const latestMusic = useRef(music); latestMusic.current = music;
   const { playing: musicPlaying, pause: pauseMusic } = music;
   const musicHeld = useRef(false), resumeMusic = useRef(false);
-  const [sound, setSound] = useState(false), [failed, setFailed] = useState(false);
+  const [sound, setSound] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const screen = p.screen;
   const section = C.sections.find(s => s.id === screen);
@@ -37,8 +39,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
     resumeMusic.current = false;
   };
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0);
-    setFailed(false); setVideoPlaying(false);
+    if (!videoPlaying) { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }, [screen]);
   useEffect(() => () => { if (openingTimer.current) clearTimeout(openingTimer.current); releaseMusic(); }, []);
   useEffect(() => { if (videoPlaying && musicPlaying) pauseMusic(); }, [videoPlaying, musicPlaying, pauseMusic]);
@@ -58,26 +59,40 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
   };
   const pauseVideo = () => { setVideoPlaying(false); releaseMusic(); };
   const finishVideo = (id: MessageId) => {
-    pauseVideo();
-    update(x => recordVideoEnded(x, id));
+    update(x => {
+      const next = recordVideoEnded(x, id);
+      return { ...next, screen: x.screen };
+    });
   };
-  const stopVideo = () => { youtubePause.current?.(); video.current?.pause(); pauseVideo(); };
-  const back = () => { stopVideo(); setAutoplaySection(null); update(x => ({ ...x, screen: 'envelopes' })); };
-  const [autoplaySection, setAutoplaySection] = useState<MessageId | null>(null);
+  const stopVideo = () => { youtubePause.current?.(); pauseVideo(); };
+  const back = () => { stopVideo(); update(x => ({ ...x, screen: 'envelopes' })); };
   const [opening, setOpening] = useState<MessageId | null>(null);
+  const focusHeading = () => requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+  const watchSection = (id: MessageId, delay = 0) => {
+    const item = C.sections.find(s => s.id === id)!;
+    if (!chapterFourYouTubeIds[id] && !item.src) { update(x => ({ ...x, screen: id })); return; }
+    player.current?.open({ title: item.title, youtubeId: chapterFourYouTubeIds[id], src: item.src,
+      poster: item.poster, captions: item.captions, position: p.positions[id] ?? 0, delay,
+      onStarted: () => { resetting.current = false; setOpening(null); update(x => ({ ...x, screen: id })); },
+      onClose: () => { setOpening(null); update(x => ({ ...x, screen: id === 'parents' ? 'envelopes' : id })); focusHeading(); },
+      onEnded: () => finishVideo(id), onPosition: seconds => rememberPosition(id, seconds) });
+  };
   const openSection = (id: MessageId) => {
     if (opening) return;
-    const enter = () => { resetting.current = false; setAutoplaySection(id); update(x => ({ ...x, screen: id })); };
-    if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { enter(); return; }
-    setOpening(id);
-    openingTimer.current = setTimeout(() => { openingTimer.current = null; setOpening(null); enter(); }, 520);
+    const delay = !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520;
+    if (id !== 'parents' && (chapterFourYouTubeIds[id] || C.sections.find(s => s.id === id)?.src)) {
+      setOpening(delay ? id : null); watchSection(id, delay); return;
+    }
+    const enter = () => { resetting.current = false; setOpening(null); update(x => ({ ...x, screen: id === 'parents' ? 'album' : id })); };
+    if (!delay) { enter(); return; }
+    setOpening(id); openingTimer.current = setTimeout(() => { openingTimer.current = null; enter(); }, delay);
   };
   const restartForTesting = () => {
     if (!import.meta.env.DEV) return;
     resetting.current = true; // Ignore position writes from the departing player.
     if (openingTimer.current) clearTimeout(openingTimer.current);
     openingTimer.current = null;
-    stopVideo(); setOpening(null); setAutoplaySection(null); setFailed(false); setSound(false);
+    player.current?.close(); stopVideo(); setOpening(null); setSound(false);
     update(createInitialChapterFour);
   };
   const keepTogether = (t: string) => { const i = t.lastIndexOf(' '); return i < 0 ? t : `${t.slice(0, i)}\u00A0${t.slice(i + 1)}`; };
@@ -91,7 +106,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
           <Button variant="secondary" onClick={() => setSound(true)}>🔊 Sound</Button>
         </div>
       </header>
-      <section className={`messages-salon${screen === 'envelopes' ? ' messages-salon--letters' : screen === 'continuation' ? ' messages-salon--gift' : ''}`}>
+      <section className={`messages-salon${screen === 'parents' ? ' messages-salon--parents' : screen === 'album' ? ' messages-salon--album' : screen === 'envelopes' ? ' messages-salon--letters' : screen === 'continuation' ? ' messages-salon--gift' : ''}`}>
         <span className="messages-corner messages-corner--tl" aria-hidden="true">❀</span>
         <span className="messages-corner messages-corner--tr" aria-hidden="true">❀</span>
         <span className="messages-corner messages-corner--bl" aria-hidden="true">✿</span>
@@ -100,7 +115,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
         <div className="messages-flourish" aria-hidden="true">❀ ── ♡ ── ❀</div>
         {screen !== 'envelopes' && <BackArrow label="Back to messages" onClick={back} />}
         <h2 ref={heading} tabIndex={-1} className="font-display">
-          {showFinal ? C.finalHeading : screen === 'continuation' ? C.gift.heading : section?.title ?? keepTogether(C.heading)}
+          {showFinal ? C.finalHeading : screen === 'album' ? memoryAlbumCopy.title : screen === 'continuation' ? C.gift.heading : section?.title ?? keepTogether(C.heading)}
         </h2>
         {screen === 'envelopes' && <div className="messages-stage" key="envelopes">
           <div className="letters-note">
@@ -120,32 +135,17 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
           {allMessagesWatched(p) && <Button onClick={() => update(x => ({ ...x, screen: 'final' }))}>Goomba ka message 💙</Button>}
 
         </div>}
+        {screen === 'album' && <div className="messages-stage" key="album">
+          <MemoryAlbum scrollTop={p.albumScroll} onScrollChange={albumScroll => { if (!resetting.current) update(x => x.albumScroll === albumScroll ? x : { ...x, albumScroll }); }} index={p.albumIndex} onIndexChange={albumIndex => update(x => ({ ...x, albumIndex }))}
+            onVideo={() => watchSection('parents')}
+            pauseRef={youtubePause} onPlaying={startVideo} onPaused={pauseVideo} />
+        </div>}
         {section && <div className="messages-stage" key={section.id}>
-          {youtubeId ? <div className="message-video-frame"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span>
-            <YouTubeMessage key={section.id} autoPlay={autoplaySection === section.id} pauseRef={youtubePause} videoId={youtubeId} title={section.title} position={p.positions[section.id] ?? 0}
-              onPlaying={startVideo}
-              onPaused={pauseVideo}
-              onEnded={() => finishVideo(section.id)}
-              onError={pauseVideo}
-              onPosition={position => rememberPosition(section.id, position)} />
-          </div> : section.src ? <div className="message-video-frame"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span>
-            <video key={`${section.id}:${section.src}`} ref={video} controls playsInline preload="metadata" poster={section.poster}
-              aria-label={section.title} src={section.src}
-              onLoadedMetadata={e => { const v = e.currentTarget; const saved = p.positions[section.id] ?? 0; if (Number.isFinite(v.duration)) v.currentTime = Math.min(saved, Math.max(0, v.duration - .25)); }}
-              onPlay={() => { setFailed(false); startVideo(); }}
-              onTimeUpdate={e => rememberPosition(section.id, e.currentTarget.currentTime)}
-              onPause={e => { if (!e.currentTarget.ended) rememberPosition(section.id, e.currentTarget.currentTime); pauseVideo(); }}
-              onEnded={() => finishVideo(section.id)}
-              onError={() => { setFailed(true); pauseVideo(); }}>
-              {section.captions && <track kind="captions" src={section.captions} srcLang="en" label="Captions" default />}
-            </video>
-          </div> : <div className="message-placeholder"><span className="frame-bloom frame-bloom--l" aria-hidden="true">❀</span><span className="frame-bloom frame-bloom--r" aria-hidden="true">❀</span><span aria-hidden="true">♡</span><p>{C.placeholder}</p><small>Video coming soon</small></div>}
-          {failed && <p role="alert">{C.unavailable}</p>}
-          <div className="messages-actions">
-            {!youtubeId && section.src && <Button variant="secondary" onClick={() => { const v = video.current; if (!v) return; v.currentTime = 0; void v.play().catch(() => setFailed(true)); }}>↻ Replay video</Button>}
-            {failed && <Button variant="secondary" onClick={() => { setFailed(false); video.current?.load(); }}>Retry video</Button>}
-          </div>
-          {p.watched.includes(section.id) && <p className="messages-watched">Watched ✓</p>}
+          {(youtubeId || section.src) ? <div className="messages-actions">
+            <Button onClick={() => watchSection(section.id)}>Watch video</Button>
+          </div> : <div className="message-placeholder"><span aria-hidden="true">♡</span><p>{C.placeholder}</p><small>Video coming soon</small></div>}
+          <div className="messages-actions"><Button variant="secondary" onClick={back}>Back to Messages 💌</Button></div>
+          {section.id !== 'parents' && p.watched.includes(section.id) && <p className="messages-watched">Watched ✓</p>}
         </div>}
         {showFinal && <div className="messages-love-letter">
           {C.finalParagraphs.map(line => <p key={line}>{line}</p>)}
@@ -158,6 +158,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
         </div>}
       </section>
       {import.meta.env.DEV && <button type="button" className="messages-dev-restart" onClick={restartForTesting}>↺ Restart Chapter 4</button>}
+      <FullscreenVideo ref={player} onOpen={startVideo} onClose={pauseVideo} pauseRef={youtubePause} />
       {sound && <Dialog stage="chapter-four-sound" onClose={() => setSound(false)}><h2 className="font-display text-3xl">Sound</h2>{controls}</Dialog>}
     </div>
   );

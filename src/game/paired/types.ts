@@ -1,0 +1,5 @@
+export type Phase = "outbound" | "reply";
+export type BoardSpec = { id: string; name: string; size: number; start: number; destination: number; sockets: number[]; fixed: Record<number, number>; departures: { delivery: number; reply: number }; pieces: { id: number; delivery: number; reply: number }[]; initial: number[] };
+export type Journey = { ok: boolean; reason: string; location: string; cell: number; visited: number; frames: { cell: number; entry: string }[]; route: number[]; phase: Phase };
+export type Session = { version: 4; order: string[]; cursor: number; cycle: number; board: number[]; remaining: number; status: "editing" | "running" | "paused" | "failed" | "exhausted" | "stopped" | "complete"; phase: Phase; results: Record<Phase, Journey | null>; index: number; snapshot: number[] | null; hintsUsed: number; selected: number | null; swapping: boolean; serial: number; outboundDelivered: boolean; notice: string; failedPhase: Phase | null };
+export type SavedSession = Omit<Session, "results"> & { traceLengths: Partial<Record<Phase, number>> };

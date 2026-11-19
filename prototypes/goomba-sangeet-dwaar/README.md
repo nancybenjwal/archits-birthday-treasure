@@ -1,3 +1,7 @@
+> Archived design notes: runnable demo pages/servers were removed during production cleanup.
+> The birthday application lives in `src/game/`; paired-route regression verification is
+> `node src/test/paired/engine.test.mjs` from the repository root.
+
 # Goomba ka Sangeet Dwaar — standalone Chapter 3 playtest
 Run from the repository root:
 

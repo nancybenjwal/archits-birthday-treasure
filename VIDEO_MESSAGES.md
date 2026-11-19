@@ -7,7 +7,7 @@ Edit **`src/game/chapterFourVideos.ts` → `chapterFourYouTubeIds`**:
 ```ts
 parents: 'mvxDH32p0Vw', // Aai & Baba
 family: 'mvxDH32p0Vw',  // Family
-friends: 'mvxDH32p0Vw', // Friends
+friends: '9KG-6R02wUQ', // Friends
 ```
 
 All three currently use Nancy's supplied unlisted **test** video. Replace each
@@ -64,4 +64,18 @@ Autoplay startup uses one `loadVideoById` command. Do not cue and immediately
 play: the asynchronous cue can reset startup back to the thumbnail. A stalled
 start retains a one-click fallback through buffering; it never retries itself.
 The older test ID `yv0oZ-tt8WM` returned YouTube error 150 (embedding refused)
-in real-browser testing. Current configuration remains `mvxDH32p0Vw`.
+in real-browser testing. Parents and Family still use `mvxDH32p0Vw`; Friends uses Nancy’s supplied `9KG-6R02wUQ`.
+
+## Shared immersive player (current)
+
+All Chapter 4 video categories now use `src/game/FullscreenVideo.tsx` and its
+scoped stylesheet. Native fullscreen is requested synchronously in each watch
+click (before the existing envelope animation). Unsupported/denied fullscreen
+uses the same opaque full-viewport player. YouTube controls stay native, with
+Play video / Retry recovery when needed; local files retain native controls and
+object-fit contain. Original video IDs/configuration are unchanged.
+
+Close, Escape and native fullscreen exit remove the player and restore prior
+music. Parents return to Messages, Family/Friends to their own message sections,
+and the childhood clip to the same gallery position. Genuine ended events earn
+watched flags but never navigate. Refresh retains progress without autoplay.

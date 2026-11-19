@@ -33,3 +33,6 @@ dist-ssr
 
 # Local original audio; only compressed playback files belong in public.
 /source-audio/
+
+# Original family photos; only optimized public/memories copies are deployed.
+/source-memories/
