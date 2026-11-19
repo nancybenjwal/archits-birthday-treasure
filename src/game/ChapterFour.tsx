@@ -1,13 +1,15 @@
 import { FullscreenVideo, type FullscreenVideoHandle } from './FullscreenVideo';
+import { ParentMessages } from './ParentMessages';
 import { MemoryAlbum } from './MemoryAlbum';
 import { memoryAlbumCopy } from './memoryAlbum';
-import { chapterFourYouTubeIds } from './chapterFourVideos';
+import { chapterFourYouTubeIds, parentBirthdayVideos, type ParentMessageId } from './chapterFourVideos';
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { BackArrow } from './AdventureControls';
 import { chapterFour as C } from './content';
-import { allMessagesWatched, createInitialChapterFour, recordVideoEnded, type ChapterFourProgress, type MessageId } from './chapterFour';
+import { allMessagesWatched, createInitialChapterFour, recordVideoEnded, recordParentVideoEnded, type ChapterFourProgress, type MessageId } from './chapterFour';
 import type { useBackgroundMusic } from './useBackgroundMusic';
+import './chapterFourTheme.css';
 
 type Props = {
   p: ChapterFourProgress;
@@ -77,6 +79,16 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
       onClose: () => { setOpening(null); update(x => ({ ...x, screen: id === 'parents' ? 'envelopes' : id })); focusHeading(); },
       onEnded: () => finishVideo(id), onPosition: seconds => rememberPosition(id, seconds) });
   };
+  const watchParent = (id: ParentMessageId) => {
+    const video = parentBirthdayVideos[id];
+    if (!video.youtubeId) return;
+    player.current?.open({ title: `From ${id === 'aai' ? 'Aai' : 'Baba'} ❤️`, youtubeId: video.youtubeId,
+      position: p.parentVideoPositions[id] ?? 0,
+      onClose: focusHeading,
+      onEnded: () => update(x => ({ ...recordParentVideoEnded(x, id), screen: x.screen })),
+      onPosition: seconds => { if (!resetting.current && Number.isFinite(seconds)) update(x => ({ ...x, parentVideoPositions: { ...x.parentVideoPositions, [id]: seconds } })); },
+    });
+  };
   const openSection = (id: MessageId) => {
     if (opening) return;
     const delay = !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520;
@@ -113,10 +125,10 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
         <span className="messages-corner messages-corner--br" aria-hidden="true">✿</span>
         <span className="messages-sparkle" aria-hidden="true">✦ · ✧ · ✦</span>
         <div className="messages-flourish" aria-hidden="true">❀ ── ♡ ── ❀</div>
-        {screen !== 'envelopes' && <BackArrow label="Back to messages" onClick={back} />}
-        <h2 ref={heading} tabIndex={-1} className="font-display">
+        {screen !== 'envelopes' && screen !== 'parents' && <BackArrow label="Back to messages" onClick={back} />}
+        {screen !== 'parents' && <h2 ref={heading} tabIndex={-1} className="font-display">
           {showFinal ? C.finalHeading : screen === 'album' ? memoryAlbumCopy.title : screen === 'continuation' ? C.gift.heading : section?.title ?? keepTogether(C.heading)}
-        </h2>
+        </h2>}
         {screen === 'envelopes' && <div className="messages-stage" key="envelopes">
           <div className="letters-note">
             <span className="letters-sprig letters-sprig--l" aria-hidden="true"><Sprig /></span>
@@ -137,15 +149,16 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
         </div>}
         {screen === 'album' && <div className="messages-stage" key="album">
           <MemoryAlbum scrollTop={p.albumScroll} onScrollChange={albumScroll => { if (!resetting.current) update(x => x.albumScroll === albumScroll ? x : { ...x, albumScroll }); }} index={p.albumIndex} onIndexChange={albumIndex => update(x => ({ ...x, albumIndex }))}
-            onVideo={() => watchSection('parents')}
+            onVideo={() => update(x => ({ ...x, screen: 'parents' }))}
             pauseRef={youtubePause} onPlaying={startVideo} onPaused={pauseVideo} />
         </div>}
-        {section && <div className="messages-stage" key={section.id}>
+        {screen === 'parents' && <ParentMessages headingRef={heading} onMessages={back} onWatch={watchParent} onAlbum={() => update(x => ({ ...x, screen: 'album' }))} />}
+        {section && section.id !== 'parents' && <div className="messages-stage" key={section.id}>
           {(youtubeId || section.src) ? <div className="messages-actions">
             <Button onClick={() => watchSection(section.id)}>Watch video</Button>
           </div> : <div className="message-placeholder"><span aria-hidden="true">♡</span><p>{C.placeholder}</p><small>Video coming soon</small></div>}
           <div className="messages-actions"><Button variant="secondary" onClick={back}>Back to Messages 💌</Button></div>
-          {section.id !== 'parents' && p.watched.includes(section.id) && <p className="messages-watched">Watched ✓</p>}
+          {p.watched.includes(section.id) && <p className="messages-watched">Watched ✓</p>}
         </div>}
         {showFinal && <div className="messages-love-letter">
           {C.finalParagraphs.map(line => <p key={line}>{line}</p>)}

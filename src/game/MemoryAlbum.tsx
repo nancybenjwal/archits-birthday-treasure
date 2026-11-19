@@ -96,7 +96,7 @@ export function MemoryAlbum(props: Props) {
         </MasonryTile>)}
       </div>
       <footer className="memory-gallery-ending">
-        <Button variant="ghost" onClick={() => { snapshot(); onVideo(); }}>Watch Aai & Baba’s video ❤️</Button>
+        <Button variant="ghost" onClick={() => { snapshot(); onVideo(); }}>Read Aai & Baba’s messages ❤️</Button>
       </footer>
     </div>
     <FullscreenVideo ref={player} onOpen={onPlaying} onClose={onPaused} pauseRef={pauseRef} />

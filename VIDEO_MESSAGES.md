@@ -5,12 +5,14 @@
 Edit **`src/game/chapterFourVideos.ts` → `chapterFourYouTubeIds`**:
 
 ```ts
-parents: 'mvxDH32p0Vw', // Aai & Baba
+parents: '', // Legacy combined source; use parentBirthdayVideos below
 family: 'mvxDH32p0Vw',  // Family
 friends: '9KG-6R02wUQ', // Friends
 ```
 
-All three currently use Nancy's supplied unlisted **test** video. Replace each
+Family still uses the earlier test recording; Friends uses Nancy's supplied combined
+video. Aai and Baba now have separate recordings configured in `parentBirthdayVideos`
+in the same file, with empty IDs until Nancy supplies their final links. Replace each
 value with the real video's ID, not its complete URL: `https://youtu.be/ID`
 or `https://www.youtube.com/watch?v=ID` both use `ID`. The uploads must permit
 embedding. Unlisted videos are accessible to anyone with their link.
@@ -64,7 +66,7 @@ Autoplay startup uses one `loadVideoById` command. Do not cue and immediately
 play: the asynchronous cue can reset startup back to the thumbnail. A stalled
 start retains a one-click fallback through buffering; it never retries itself.
 The older test ID `yv0oZ-tt8WM` returned YouTube error 150 (embedding refused)
-in real-browser testing. Parents and Family still use `mvxDH32p0Vw`; Friends uses Nancy’s supplied `9KG-6R02wUQ`.
+in real-browser testing. Family still uses `mvxDH32p0Vw`; Friends uses Nancy’s supplied `9KG-6R02wUQ`. Aai uses `MmWZ1G-Arcw` and Baba uses `FgvYIDfX1VU`.
 
 ## Shared immersive player (current)
 
@@ -79,3 +81,33 @@ Close, Escape and native fullscreen exit remove the player and restore prior
 music. Parents return to Messages, Family/Friends to their own message sections,
 and the childhood clip to the same gallery position. Genuine ended events earn
 watched flags but never navigate. Refresh retains progress without autoplay.
+
+## Aai & Baba personal messages
+
+The gallery ends at the original handwritten messages. Set
+`parentBirthdayVideos.aai.youtubeId` and
+`parentBirthdayVideos.baba.youtubeId` in `src/game/chapterFourVideos.ts`.
+Do not populate the legacy combined `parents` ID. Parent playback buttons appear
+only for configured recordings; there is no Coming soon panel. Both reuse FullscreenVideo;
+closing returns to their message section. Both PLAYING → ENDED sequences are
+required to earn the existing parents watched flag for new players. Existing
+earned parent/completion flags are retained. Reading documents does not count.
+
+The parents screen uses simple From Aai / From Baba tabs. Aai's two original
+JPEG scans appear together on desktop and stack on mobile. Baba's full-page
+letter and poem remain separate. The original supplied PDFs are retained.
+Clicking any page opens the dark, icon-controlled zoom viewer; no handwriting
+is transcribed, cropped or recreated. Back to Album / Back to Messages are at
+the top. The temporary parent preview route and component have been removed.
+
+Nancy's final parent recordings replace the temporary test IDs in
+`parentBirthdayVideos`: Aai uses `MmWZ1G-Arcw` and Baba uses `FgvYIDfX1VU`.
+Both continue using the shared fullscreen player and independent watched tracking.
+
+Design B is integrated: desktop shows both Aai scans together, or Baba's separate
+letter and poem; mobile stacks them. Each document opens its own zoomable view.
+Page controls appear only inside Aai's single-page enlarged viewer, not on the
+spread. The original scan photographs match the approved mockup; all supplied
+PDFs remain unchanged. Video configuration and watched-state handling are unchanged.
+The approved design supersedes the temporary comparison mockups; no preview pages
+or screenshot assets are part of the production build.

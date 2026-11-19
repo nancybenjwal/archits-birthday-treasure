@@ -1,0 +1,2 @@
+# Preserve supplied handwritten PDFs as binary documents.
+*.pdf binary

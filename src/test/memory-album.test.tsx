@@ -49,14 +49,14 @@ describe('Family masonry gallery', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('region',{name:'Family photographs'})).toBeInTheDocument();
   });
-  it('places the childhood-video tile beside its memory and the parents-video action after all photos',()=>{
+  it('places the childhood-video tile beside its memory and the parents-message action after all photos',()=>{
     render(<AlbumHarness />);
     const tile=screen.getByRole('button',{name:'Watch childhood video: A family visit'});
     expect(tile.closest('.memory-gallery-tile')?.querySelector('figure')).toHaveAttribute('data-memory-id','M22');
     expect(document.querySelector('iframe')).toBeNull();
-    const ending=screen.getByRole('button',{name:'Watch Aai & Baba’s video ❤️'});
+    const ending=screen.getByRole('button',{name:'Read Aai & Baba’s messages ❤️'});
     expect(ending.closest('footer')?.previousElementSibling).toHaveClass('memory-masonry');
-    click('Watch Aai & Baba’s video ❤️');expect(onVideo).toHaveBeenCalledOnce();
+    click('Read Aai & Baba’s messages ❤️');expect(onVideo).toHaveBeenCalledOnce();
     expect(document.querySelectorAll('figure[data-memory-id]')).toHaveLength(62);
   });
   it('never changes the real adventure save simply by browsing or enlarging photos',()=>{

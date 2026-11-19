@@ -1,0 +1,98 @@
+/* Chapter 4 only. One palette, including portalled photo/document/Sound dialogs.
+   Fullscreen video surfaces intentionally keep their existing dark styling. */
+body:has(.messages-chapter){
+  --c4-navy:#073b59;
+  --c4-panel:#327b83;
+  --c4-cream:#fff0d6;
+  --c4-paper:#fff0d6;
+  --c4-text:#fffaf1;
+  --c4-gold:#f6c665;
+  --c4-coral:#ef8d88;
+  --c4-soft-teal:#75aaa8;
+  --c4-ink:#073b59;
+  --c4-hover:#052d45;
+  --c4-muted:#fffaf1;
+  --c4-disabled-text:#45616b;
+  --c4-affection:#a54345;
+  --c4-edge:#639aa0;
+  --c4-focus:#f6c665;
+  --c4-shadow:0 8px 28px #001d3238;
+  background:var(--c4-navy);
+  color:var(--c4-text);
+}
+body:has(.messages-chapter) :is(.messages-chapter,.memory-photo-viewer,.parent-document-viewer,.game-dialog,[role=dialog]:has(.music-controls)):not(.chapter-video-fullscreen){
+  --background:var(--c4-navy);--foreground:var(--c4-text);
+  --card:var(--c4-panel);--card-foreground:var(--c4-text);
+  --primary:var(--c4-ink);--primary-foreground:var(--c4-text);
+  --secondary:var(--c4-navy);--secondary-foreground:var(--c4-text);
+  --accent:var(--c4-gold);--accent-foreground:var(--c4-ink);
+  --muted:#286770;--muted-foreground:var(--c4-muted);
+  --border:var(--c4-edge);--input:var(--c4-edge);--ring:var(--c4-focus);
+  --gold:var(--c4-gold);--ink:var(--c4-ink);--parchment:var(--c4-panel);--paper-texture:none;
+}
+body:has(.messages-chapter) .messages-chapter{
+  --message-ink:var(--c4-text);--message-gold:var(--c4-gold);
+  --message-rose:var(--c4-coral);--message-teal:var(--c4-soft-teal);
+  color:var(--c4-text);
+}
+.messages-chapter .messages-header h1{color:var(--c4-gold);text-shadow:none}
+.messages-chapter .messages-salon h2{color:var(--c4-text);text-shadow:none}
+.messages-chapter .messages-header p{color:var(--c4-muted);opacity:1}
+.messages-chapter .messages-salon{background:var(--c4-panel);border-color:var(--c4-edge);box-shadow:var(--c4-shadow)}
+.messages-chapter .messages-salon::before,.messages-chapter .messages-salon::after,
+.messages-chapter :is(.messages-corner,.messages-sparkle,.messages-flourish,.letters-sprig,.letters-ribbon,.envelope-petal){display:none}
+.messages-chapter .messages-salon>.navigation-arrow{color:var(--c4-text)}
+.messages-chapter :is(.messages-love-letter,.messages-intro,.gift-finale){color:var(--c4-text)}
+.messages-chapter .letters-note{color:var(--c4-ink);background:var(--c4-paper);box-shadow:0 2px 0 var(--c4-edge),0 8px 24px #254f5814}
+.messages-chapter .letters-note .messages-intro{color:var(--c4-ink)}
+.messages-chapter .letters-note .messages-intro:last-of-type,.messages-chapter .letters-sign{color:var(--c4-affection)}
+.messages-chapter .gift-finale .gift-closing{color:var(--c4-text)}
+.messages-chapter .gift-heart{color:var(--c4-coral);text-shadow:none}
+.messages-chapter .messages-salon .envelope-title{color:var(--c4-text);text-shadow:none}
+.messages-chapter .message-envelope .envelope-art{background:var(--c4-paper);border-color:var(--c4-edge);box-shadow:0 3px 0 #e9dcc4,0 10px 20px #254f581a}
+.messages-chapter .envelope-art::before{background:var(--c4-text);filter:drop-shadow(0 1px 1px #254f5820)}
+.messages-chapter .envelope-art::after{background:#f6e4c3}
+.messages-chapter .envelope-flap{border-color:#cdbd9d88}
+.messages-chapter .message-envelope .wax-seal{background:transparent;border:0;box-shadow:none;color:var(--c4-coral);filter:drop-shadow(0 2px 2px #254f5826)}
+.messages-chapter .message-envelope .wax-seal b{color:var(--c4-ink);text-shadow:none}
+.messages-chapter .message-envelope:hover .envelope-art{box-shadow:0 3px 0 #e9dcc4,0 12px 24px #254f5829}
+.messages-chapter .message-envelope small,.messages-chapter .messages-watched{color:var(--c4-ink);background:var(--c4-gold);border-radius:20px;padding:2px 8px}
+.messages-chapter .message-placeholder{background:#286770;border-color:var(--c4-edge)}
+.messages-chapter .message-placeholder>span{color:var(--c4-coral);text-shadow:none}
+.messages-chapter .message-placeholder small{color:var(--c4-muted);opacity:1}
+.messages-chapter button.bg-secondary{box-shadow:inset 0 0 0 1px var(--c4-edge)}
+.messages-chapter button.bg-secondary:hover{background:var(--c4-gold);color:var(--c4-ink)}
+.messages-chapter button.bg-primary:hover{background:var(--c4-hover)}
+.messages-chapter .messages-header button{min-height:44px}
+.messages-chapter :is(button,summary,input,[tabindex="0"]):focus-visible{outline:3px solid var(--c4-focus);outline-offset:3px}
+.messages-chapter button:disabled{color:var(--c4-disabled-text);background:#d7e4e1;opacity:1;box-shadow:none}
+.messages-chapter .messages-dev-restart{color:var(--c4-muted)}
+
+/* Family photographs and captions. No image filters, cropping or order changes. */
+.messages-chapter .memory-gallery{scrollbar-color:var(--c4-soft-teal) var(--c4-panel)}
+.messages-chapter .memory-gallery figure{background:var(--c4-paper);box-shadow:0 3px 12px #254f5812}
+.messages-chapter .memory-gallery figcaption,.messages-chapter .memory-gallery-error{color:var(--c4-ink);background:var(--c4-paper)}
+.messages-chapter .memory-gallery-video{color:var(--c4-text);background:var(--c4-navy);border-color:var(--c4-soft-teal)}
+.messages-chapter .memory-gallery-video:hover{background:var(--c4-hover)}
+.messages-chapter .memory-gallery-video small{color:var(--c4-muted)}
+.messages-chapter .memory-gallery-ending>button{background:var(--c4-ink);color:var(--c4-text);border-color:var(--c4-ink)}
+.messages-chapter .memory-gallery-ending>button:hover{background:var(--c4-hover)}
+.messages-chapter .memory-gallery-photo:focus-visible{outline-offset:-3px}
+
+/* The original handwritten pages stay completely untouched. */
+.messages-chapter .parent-book-tabs button{color:var(--c4-text)}
+.messages-chapter .parent-book-tabs button[aria-selected=true]{color:var(--c4-ink);border-bottom-color:var(--c4-affection);background:var(--c4-gold);border-radius:5px 5px 0 0}
+.messages-chapter .parent-book-tabs button:hover:not([aria-selected=true]){color:var(--c4-text);background:#286770}
+.messages-chapter .parent-watch-video{background:var(--c4-ink);color:var(--c4-text);border-color:var(--c4-ink)}
+.messages-chapter .parent-watch-video:hover{background:var(--c4-hover)}
+
+/* Photo/document viewers are portalled outside the chapter wrapper. */
+body:has(.messages-chapter) :is(.memory-photo-viewer,.parent-document-viewer,.game-dialog,[role=dialog]:has(.music-controls)):not(.chapter-video-fullscreen){background:var(--c4-panel);color:var(--c4-text);border-color:var(--c4-edge);box-shadow:0 16px 50px #254f5833}
+body:has(.messages-chapter) .game-dialog-backdrop{background:#001b2c99}
+body:has(.messages-chapter) :is(.parent-document-viewer,.memory-photo-viewer) h2{color:var(--c4-text)}
+body:has(.messages-chapter) :is(.parent-document-viewer,.memory-photo-viewer) button:disabled{color:var(--c4-disabled-text);background:#d7e4e1;opacity:1;border-color:var(--c4-edge)}
+body:has(.messages-chapter) .memory-album-actions>button{background:var(--c4-ink);color:var(--c4-text);border-color:var(--c4-ink)}
+body:has(.messages-chapter) .memory-album-actions>button:hover:not(:disabled){background:var(--c4-hover)}
+body:has(.messages-chapter) .memory-album-actions>button:disabled{color:var(--c4-disabled-text);background:#d7e4e1;opacity:1}
+body:has(.messages-chapter) :is(.parent-document-viewer,.memory-photo-viewer,[role=dialog]:has(.music-controls)):not(.chapter-video-fullscreen)>button:last-child{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--c4-text);background:var(--c4-navy);border:1px solid var(--c4-edge);border-radius:50%;opacity:1}
+body:has(.messages-chapter) :is(.parent-document-viewer,.memory-photo-viewer,.game-dialog,[role=dialog]:has(.music-controls)):not(.chapter-video-fullscreen) :is(button,input,[tabindex="0"]):focus-visible{outline:3px solid var(--c4-focus);outline-offset:3px}

@@ -1,5 +1,5 @@
 import type { YouTubeOptions, YouTubePlayer } from '@/game/YouTubeMessage';
-import { chapterFourYouTubeIds } from '@/game/chapterFourVideos';
+import { chapterFourYouTubeIds, parentBirthdayVideos } from '@/game/chapterFourVideos';
 import { useState, type ReactNode } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,9 +13,9 @@ import { restoreChapterThree } from '@/game/chapterThree';
 import { permutations, symbols, wins } from '@/game/sangeet/engine.mjs';
 
 const click = (name:string) => fireEvent.click(screen.getByRole('button',{name}));
-const openParentsVideo = () => {
+const openParentsMessages = () => {
   while (screen.queryByRole('button', { name: 'Next →' })) click('Next →');
-  click('Watch Aai & Baba’s video ❤️');
+  click('Read Aai & Baba’s messages ❤️');
 };
 const returnToMessages = () => {
   if(screen.queryByRole('button',{name:'Close'}))click('Close');
@@ -27,12 +27,14 @@ function mount(m=music(), initial=createInitialChapterFour()) {
   const Harness=()=>{const [p,setP]=useState(initial);latest=p;return <ChapterFour p={p} update={setP} music={m} controls={null} onVoyage={vi.fn()} Dialog={({children}:{children:ReactNode})=><div>{children}</div>}/>;};
   const view=render(<Harness/>);return {m,progress:()=>latest,rerender:()=>view.rerender(<Harness/>)};
 }
-beforeEach(()=>{Object.keys(chapterFourYouTubeIds).forEach(id=>chapterFourYouTubeIds[id as keyof typeof chapterFourYouTubeIds]='');vi.spyOn(window,'matchMedia').mockImplementation(q=>({matches:q.includes('reduce'),media:q} as MediaQueryList));});
-afterEach(()=>{cleanup();C.sections.forEach(s=>delete s.src);vi.useRealTimers();vi.restoreAllMocks();vi.unstubAllGlobals();vi.unstubAllEnvs();Object.keys(chapterFourYouTubeIds).forEach(id=>chapterFourYouTubeIds[id as keyof typeof chapterFourYouTubeIds]='mvxDH32p0Vw');});
+const originalParentIds={aai:parentBirthdayVideos.aai.youtubeId,baba:parentBirthdayVideos.baba.youtubeId};
+const originalSectionIds={...chapterFourYouTubeIds};
+beforeEach(()=>{parentBirthdayVideos.aai.youtubeId='';parentBirthdayVideos.baba.youtubeId='';Object.keys(chapterFourYouTubeIds).forEach(id=>chapterFourYouTubeIds[id as keyof typeof chapterFourYouTubeIds]='');vi.spyOn(window,'matchMedia').mockImplementation(q=>({matches:q.includes('reduce'),media:q} as MediaQueryList));});
+afterEach(()=>{parentBirthdayVideos.aai.youtubeId=originalParentIds.aai;parentBirthdayVideos.baba.youtubeId=originalParentIds.baba;cleanup();C.sections.forEach(s=>delete s.src);vi.useRealTimers();vi.restoreAllMocks();vi.unstubAllGlobals();vi.unstubAllEnvs();Object.assign(chapterFourYouTubeIds,originalSectionIds);});
 describe('Chapter 4 birthday recordings',()=>{
   it('opens placeholders in any order without earning watched status',()=>{
     const h=mount();
-    for(const section of [...C.sections].reverse()){click(section.title);if(section.id==='parents')openParentsVideo();expect(screen.getByText('Video coming soon')).toBeInTheDocument();expect(document.querySelector('video')).toBeNull();click('Back to messages');}
+    for(const section of [...C.sections].reverse()){click(section.title);if(section.id==='parents')openParentsMessages();if(section.id==='parents'){expect(screen.queryByText(/Coming soon/)).toBeNull();expect(screen.queryByRole('button',{name:/Watch (Aai|Baba)'s Video/})).toBeNull();}else expect(screen.getByText('Video coming soon')).toBeInTheDocument();expect(document.querySelector('video')).toBeNull();click(section.id==='parents'?'Back to Messages 💌':'Back to messages');}
     expect(h.progress().watched).toEqual([]);expect(h.progress().complete).toBe(false);
     expect(h.progress()).toEqual(createInitialChapterFour());
   });
@@ -60,20 +62,20 @@ describe('Chapter 4 birthday recordings',()=>{
     vi.stubEnv('DEV',true);let options:YouTubeOptions;
     const target={destroy:vi.fn(),playVideo:vi.fn(),pauseVideo:vi.fn(),unMute:vi.fn(),seekTo:vi.fn(),cueVideoById:vi.fn(),loadVideoById:vi.fn(),getCurrentTime:()=>17,getIframe:()=>document.createElement('iframe')};
     vi.stubGlobal('YT',{Player:class{constructor(_el:HTMLElement,o:YouTubeOptions){options=o;return target;}}});
-    chapterFourYouTubeIds.parents='mvxDH32p0Vw';const h=mount();click(C.sections[0]!.title);openParentsVideo();
+    chapterFourYouTubeIds.family='mvxDH32p0Vw';const h=mount();click(C.sections[1]!.title);
     await waitFor(()=>expect(options).toBeDefined());act(()=>options.events.onReady({target}));act(()=>options.events.onStateChange({data:1}));
     fireEvent.click(document.querySelector('.messages-dev-restart')!);expect(target.pauseVideo).toHaveBeenCalledOnce();expect(target.destroy).toHaveBeenCalledOnce();expect(h.progress()).toEqual(createInitialChapterFour());
   });
   it('uses YouTube events for independent completion, user Play fallback, and no navigation on end',async()=>{
     const players:{options:YouTubeOptions;target:YouTubePlayer}[]=[];
     vi.stubGlobal('YT',{Player:class{constructor(el:HTMLElement,options:YouTubeOptions){const iframe=document.createElement('iframe');el.replaceWith(iframe);const target={destroy:vi.fn(()=>iframe.remove()),playVideo:vi.fn(),pauseVideo:vi.fn(),unMute:vi.fn(),seekTo:vi.fn(),cueVideoById:vi.fn(),loadVideoById:vi.fn(),getCurrentTime:()=>17,getIframe:()=>iframe};players.push({options,target});return target;}}});
-    Object.keys(chapterFourYouTubeIds).forEach(id=>chapterFourYouTubeIds[id as keyof typeof chapterFourYouTubeIds]='mvxDH32p0Vw');
-    const h=mount();let count=0;
-    for(const section of C.sections){
-      click(section.title);if(section.id==='parents')openParentsVideo();
+    Object.assign(chapterFourYouTubeIds,originalSectionIds);
+    const h=mount(music(),{...createInitialChapterFour(),watched:['parents']});let count=0;
+    for(const section of C.sections.filter(s=>s.id!=='parents')){
+      click(section.title);
       count++;await waitFor(()=>expect(players).toHaveLength(count));const player=players.at(-1)!;
       act(()=>player.options.events.onReady({target:player.target}));
-      expect(player.target.loadVideoById).toHaveBeenCalledWith({videoId:'mvxDH32p0Vw',startSeconds:0});
+      expect(player.target.loadVideoById).toHaveBeenCalledWith({videoId:originalSectionIds[section.id],startSeconds:0});
       act(()=>player.options.events.onStateChange({data:0}));expect(h.progress().watched).not.toContain(section.id);
       act(()=>player.options.events.onAutoplayBlocked());click('Play video');expect(player.target.playVideo).toHaveBeenCalledOnce();
       act(()=>player.options.events.onStateChange({data:1}));expect(h.m.pause).toHaveBeenCalled();
@@ -89,9 +91,9 @@ describe('Chapter 4 birthday recordings',()=>{
     expect(restoreChapterFour(h.progress())).toEqual(h.progress());
   });
   it('records only ended videos, deduplicates replays, and pauses/restores the shared music',()=>{
-    C.sections.forEach(s=>s.src='/test-message.mp4');const h=mount();
-    for(const section of C.sections){
-      click(section.title);if(section.id==='parents')openParentsVideo();const video=document.querySelector('video')!;
+    C.sections.forEach(s=>s.src='/test-message.mp4');const h=mount(music(),{...createInitialChapterFour(),watched:['parents']});
+    for(const section of C.sections.filter(s=>s.id!=='parents')){
+      click(section.title);const video=document.querySelector('video')!;
       fireEvent.play(video);expect(h.m.pause).toHaveBeenCalled();expect(h.progress().watched).not.toContain(section.id);
       video.currentTime=12;fireEvent.timeUpdate(video);expect(h.progress().positions[section.id]).toBe(12);
       fireEvent.pause(video);expect(h.m.start).not.toHaveBeenCalled();expect(h.progress().watched).not.toContain(section.id);
@@ -109,12 +111,12 @@ describe('Chapter 4 birthday recordings',()=>{
     const earned=[...h.progress().watched];click('Back to messages');expect(h.progress().watched).toEqual(earned);expect(h.progress().complete).toBe(true);
   });
   it('does not restore music that was paused or muted, and media errors do not award completion',()=>{
-    C.sections[0]!.src='/missing.mp4';const m=music();m.playing=false;m.muted=true;const h=mount(m);click(C.sections[0]!.title);openParentsVideo();
+    C.sections[1]!.src='/missing.mp4';const m=music();m.playing=false;m.muted=true;const h=mount(m);click(C.sections[1]!.title);
     fireEvent.play(document.querySelector('video')!);fireEvent.error(document.querySelector('video')!);
     expect(screen.getByRole('alert')).toHaveTextContent('Video could not load.');expect(m.start).not.toHaveBeenCalled();expect(h.progress().watched).toEqual([]);
   });
   it('restores video position without autoplay and releases music on leaving playback',()=>{
-    C.sections[0]!.src='/parents.mp4';const initial=createInitialChapterFour();initial.screen='parents';initial.positions.parents=23;
+    C.sections[1]!.src='/family.mp4';const initial=createInitialChapterFour();initial.screen='family';initial.positions.family=23;
     const h=mount(music(),initial);expect(document.querySelector('video')).toBeNull();click('Watch video');const v=document.querySelector('video')!;Object.defineProperty(v,'duration',{value:60});fireEvent.loadedMetadata(v);
     expect(v.currentTime).toBe(23);expect(v.autoplay).toBe(true);fireEvent.play(v);cleanup();expect(h.m.start).toHaveBeenCalledOnce();
   });
@@ -143,7 +145,7 @@ describe('Chapter 4 birthday recordings',()=>{
 });
 
 describe('Chapter 4 local memory journey',()=>{
-  it('opens the gallery, enlarges a photo, saves position and returns from the parents video',async()=>{
+  it('opens the gallery, enlarges a photo, saves position and revisits parents messages',async()=>{
     C.sections[0]!.src='/parents.mp4';
     const h=mount();click(C.sections[0]!.title);
     expect(h.progress().screen).toBe('album');expect(h.progress().watched).toEqual([]);
@@ -155,8 +157,8 @@ describe('Chapter 4 local memory journey',()=>{
     fireEvent.scroll(gallery,{target:{scrollTop:800}});
     await waitFor(()=>expect(h.progress().albumScroll).toBe(800));
     expect(restoreChapterFour(h.progress()).albumScroll).toBe(800);
-    openParentsVideo();expect(h.progress().screen).toBe('parents');expect(h.progress().watched).toEqual([]);
-    click('Close');expect(h.progress().screen).toBe('envelopes');click(C.sections[0]!.title);expect(screen.getByRole('region',{name:'Family photographs'})).toBeInTheDocument();
+    openParentsMessages();expect(h.progress().screen).toBe('parents');expect(h.progress().watched).toEqual([]);
+    click('Back to Messages 💌');expect(h.progress().screen).toBe('envelopes');click(C.sections[0]!.title);expect(screen.getByRole('region',{name:'Family photographs'})).toBeInTheDocument();
     expect(h.progress().albumScroll).toBe(800);expect(h.progress().albumIndex).toBe(1);
   });
   it('clears gallery scroll on chapter restart without re-saving the departing position',async()=>{
@@ -227,19 +229,13 @@ it('migrates the retired note position to photo 62 without changing earned video
   expect(screen.queryByRole('button',{name:'Next →'})).not.toBeInTheDocument();
 });
 
-it('records the parents video ending without leaving the screen, then offers the final message from Messages',()=>{
-  C.sections[0]!.src='/parents.mp4';
+it('opens the two personal message sections without earning video completion',()=>{
   const h=mount(music(),restoreChapterFour({screen:'album',albumIndex:61,watched:['family','friends']}));
-  expect(document.querySelector(`[data-memory-id="${memoryAlbum.photos[61]!.id}"]`)).not.toBeNull();
-  openParentsVideo();
+  openParentsMessages();
   expect(h.progress().screen).toBe('parents');expect(h.progress().complete).toBe(false);
-  const video=document.querySelector('video')!;fireEvent.play(video);
-  expect(h.progress().watched).not.toContain('parents');
-  fireEvent.ended(video);
-  expect(h.progress().watched).toEqual(['family','friends','parents']);expect(h.progress().screen).toBe('parents');
-  expect(h.progress().complete).toBe(true);expect(restoreChapterFour(h.progress()).screen).toBe('parents');expect(screen.queryByText('Watched ✓')).not.toBeInTheDocument();
-  expect(screen.queryByRole('button',{name:'↻ Replay video'})).not.toBeInTheDocument();
-  click('Close');expect(h.progress().screen).toBe('envelopes');
-  expect(screen.getByRole('button',{name:'Goomba ka message 💙'})).toBeInTheDocument();
-  click('Goomba ka message 💙');expect(screen.getByText(C.finalHeading)).toBeInTheDocument();
+  expect(screen.getByRole('tab',{name:'From Aai'})).toBeInTheDocument();
+  expect(screen.getByRole('tab',{name:'From Baba'})).toBeInTheDocument();
+  expect(document.querySelector('video,iframe')).toBeNull();
+  click('Back to Messages 💌');expect(h.progress().screen).toBe('envelopes');
+  expect(h.progress().watched).toEqual(['family','friends']);
 });

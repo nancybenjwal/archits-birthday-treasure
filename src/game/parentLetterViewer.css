@@ -1,0 +1,16 @@
+/* Only the parents' enlarged scans. Chapter 4's main theme and video player are untouched. */
+#parent-letter-viewer{inset:0;left:0;top:0;transform:none;translate:none;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0 max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:0;border:0;border-radius:0;background:#111416;color:#f8f6ef;box-shadow:none;animation:none!important}
+#parent-letter-viewer .parent-lightbox-toolbar{position:relative;display:flex;justify-content:center;align-items:center;flex:none;min-height:calc(60px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+#parent-letter-viewer button{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:#23282bd9;border:1px solid #ffffff24;border-radius:50%;color:#f8f6ef;font:400 27px/1 var(--font-body,sans-serif);cursor:pointer}
+#parent-letter-viewer button:hover:not(:disabled){background:#363d40;border-color:#ffffff88}
+#parent-letter-viewer button:disabled{background:transparent;color:#8d969b;border-color:transparent;opacity:.65;cursor:default}
+#parent-letter-viewer button:focus-visible,#parent-letter-viewer .parent-lightbox-scroll:focus-visible{outline:3px solid #f6c665;outline-offset:2px}
+#parent-letter-viewer .parent-lightbox-zoom{display:flex;gap:8px}
+#parent-letter-viewer .parent-lightbox-close{position:absolute;right:0;top:calc(8px + env(safe-area-inset-top));font-size:29px}
+#parent-letter-viewer .parent-lightbox-scroll{flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-color:#697276 #111416}
+#parent-letter-viewer .parent-lightbox-canvas{display:flex;align-items:center;justify-content:center}
+#parent-letter-viewer img{display:block;max-width:none;flex:none;object-fit:contain;user-select:none}
+#parent-letter-viewer .parent-lightbox-pages{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:56px}
+#parent-letter-viewer .parent-lightbox-dot{width:44px;min-width:44px;border:0;background:transparent}
+#parent-letter-viewer .parent-lightbox-dot span{width:7px;height:7px;border-radius:50%;background:#80898e}
+#parent-letter-viewer .parent-lightbox-dot[aria-current=page] span{background:#f8f6ef}

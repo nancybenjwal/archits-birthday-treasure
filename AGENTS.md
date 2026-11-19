@@ -423,3 +423,79 @@ These are default working preferences, not restrictions that prevent necessary i
   that path; preserve it. Historical instructions live in
   `docs/memory-album-handover.md`. Runtime album data/copy and photographs are
   unchanged. The kit folder is not required for production or Pages builds.
+
+## Chapter 4 — Aai & Baba's original personal messages (current)
+- The gallery's ending action opens the parents message screen, with “From Aai ❤️”
+  and “From Baba ❤️”. The 62 photos/captions/order and childhood video are unchanged.
+- The parents screen is titled “Aai & Baba ❤️” and uses one letter-book with
+  keyboard-accessible From Aai / From Baba selections. The actual handwritten page
+  is visible immediately at readable width, with internal scrolling. Aai's two pages
+  have Previous/Next controls; Baba has Letter/Poem switches. Shorter pages use
+  natural height. One selected-parent video control and text Back to Album /
+  Back to Messages navigation sit beneath the document. Aai's original combined two-page PDF is
+  public/images/Aais_Birthday_Letter_to_Archit_2_Pages.pdf (actual folder is plural
+  images, not image). It remains unchanged; 2100px, quality-94 full-page WebP renders
+  live in public/messages/parents/aai-letter-{1,2}.webp, in PDF page order. The old
+  supplied JPEGs remain unchanged but are not used by this viewer. Baba's original
+  one-page letter/poem PDFs and their existing full-page reading copies are retained.
+  Never recreate handwriting, remove drawings or crop pages.
+- Clicking the visible handwritten page opens the existing large zoom/scroll
+  dialog. Aai's Previous/Next controls work there too; Baba's documents remain
+  separate. Parent/document selection survives video opening and closing;
+  Escape/Close restores the clicked page's focus. Back to album preserves position;
+  Back to Messages returns to envelopes. Parent screens reuse existing styling.
+- Configure the two final recordings in chapterFourVideos.ts → parentBirthdayVideos
+  (aai 1:11, baba 3:38). Nancy supplied final IDs MmWZ1G-Arcw (Aai) and
+  FgvYIDfX1VU (Baba), replacing both temporary test recordings. Buttons read
+  “Watch Aai's Video ❤️” and “Watch Baba's Video ❤️”; never show test/placeholder
+  wording to the player. Empty IDs still hide playback buttons. The legacy combined
+  parents video ID is empty; Family/Friends IDs and flows are unchanged.
+- Both parent videos use the one existing FullscreenVideo. Close returns to the
+  parents message screen. Validated parentVideosWatched and parentVideoPositions
+  save independently; both actual video endings earn the existing parents watched
+  flag once. Reading/enlarging never earns viewing credit. Legacy earned parents
+  flags and completed saves remain earned. Chapter 4 restart clears the new fields.
+
+- Parent preview cleanup: the temporary `?preview=parents-messages` route and
+  component are removed. Normal entry always renders Game. Test saves use an
+  isolated browser profile; no production unlock shortcuts exist. Original PDFs,
+  original Aai JPEGs and Baba reading copies remain; unused PDF-derived Aai WebPs
+  were removed. Parent videos use the supplied real IDs with no Coming soon UI.
+
+## Chapter 4 — rich navy/teal celebration theme (current)
+- Chapter 4 uses chapterFourTheme.css: navy #073B59 background, teal #327B83
+  panels, gold #F6C665, coral #EF8D88 and cream #FFF0D6 reading surfaces. The
+  rejected pale/ivory page theme is superseded. Small text on teal uses warm white
+  #FFFAF1 for at least 4.5:1 contrast; cream is limited to documents/light surfaces.
+  Adjust its scoped --c4-* tokens for future colour changes. The stylesheet is
+  imported only by ChapterFour; body styling applies only while that chapter is
+  mounted. Chapters 1–3 retain their original colours.
+- The same theme covers envelopes, gallery/captions, letter-book, portalled
+  photo/document/Sound dialogs, navigation, watched badges and both ending screens.
+  Use navy text on cream/gold, warm white on teal, and gold focus outlines;
+  disabled controls remain distinguishable. Heavy inset borders, floating floral clutter and the ribbon
+  are visually suppressed; envelope-opening animation and typography remain.
+- Never recolour/filter photographs or handwritten pages. The shared fullscreen
+  video player remains dark and is explicitly excluded from light dialog styling.
+  All content, video IDs, saved progress, completion rules and responsive layout
+  mechanisms remain unchanged.
+
+## Chapter 4 — approved Design B integration (current)
+- The parents screen is an open spread on the existing navy background, without
+  the large teal container. Simple From Aai / From Baba tabs sit beside the title
+  and subtle Back to Album / Back to Messages navigation at the top. The existing
+  video button remains below the documents. Other Chapter 4 screens are unchanged.
+- Aai's two original JPEG scans (7.59.32 then 7.59.44) match the approved mockup,
+  preserve their natural proportions and appear together on desktop. Baba's letter
+  and poem appear as separate labelled documents. Phones stack both vertically.
+  The supplied PDFs and earlier full-page reading copies remain unchanged.
+- The spread has no Page 1 of 2 or Previous/Next controls. Each page opens directly
+  in a near-black, full-viewport gallery viewer with icon-only zoom, page arrows,
+  pagination dots and one Close control. Aai has no repeated visible page labels;
+  Baba retains only Letter / Poem labels. The full original page fits initially;
+  zoom supports buttons, trackpad/touch pinch and native scrolling. Left/right
+  navigate Aai's pages; Escape/Close restores the clicked document's focus.
+- Layout sizing uses the actual spread width/height and source image ratios;
+  nothing is cropped or stretched. Parent/video progress and completion rules are
+  unchanged. The approved implementation supersedes temporary Design A/B mockups;
+  no mockup pages or screenshots belong in the production build.
