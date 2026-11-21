@@ -21,7 +21,7 @@ export const restartActions = {
   entire: "Restart entire adventure",
   confirmOne: "Restart Chapter 1? Its progress will reset and you will return to the prologue. Chapter 2 progress is kept, but locked until you complete Chapter 1’s full ending again. Audio preferences are kept.",
   confirmTwo: "Restart Chapter 2? Only Chapter 2 progress will reset, returning to its opening note. Chapter 1 and audio preferences are kept.",
-  confirmEntire: "Restart the entire adventure? Both chapters will reset and you will return to the prologue. Audio preferences are kept.",
+  confirmEntire: "Restart the entire adventure? All four chapters will reset and you will return to the prologue. Audio preferences are kept.",
 };
 
 export const prologue = {

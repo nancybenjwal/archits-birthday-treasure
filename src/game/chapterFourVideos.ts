@@ -3,7 +3,7 @@
  * Leave an ID empty to use that section's local recording/placeholder instead. */
 export const chapterFourYouTubeIds: Record<'parents' | 'family' | 'friends', string> = {
   parents: '', // Legacy combined source; parent messages use the two IDs below.
-  family: 'mvxDH32p0Vw',  // Family Ka Pyaar 💝
+  family: 'RYGh4h-xORQ',  // Family Ka Pyaar 💝
   friends: '9KG-6R02wUQ', // Dost Log Ki Bakbak 😄
 };
 

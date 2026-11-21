@@ -1,5 +1,59 @@
 # Production cleanup review
 
+## Final release review — 21 November 2026
+
+This review preserves the approved design and the uncommitted final Family video
+update. Earlier sections below record the previous cleanup, not outstanding work.
+
+- Final source IDs: Aai `MmWZ1G-Arcw`, Baba `FgvYIDfX1VU`, Family `RYGh4h-xORQ`,
+  Friends `9KG-6R02wUQ`; childhood clip `RyV7dOD0bqw` is unchanged. The old
+  `mvxDH32p0Vw` test ID is absent from production imports and bundles.
+- No additional bulk deletion was necessary. Archived prototype documentation,
+  source manifests, original handwritten documents and regression fixtures remain
+  intentionally retained. Temporary UI previews and unused Aai reading copies were
+  already retired. No preview pages ship in the static output.
+- One semantic lint fix changes an unreassigned test variable from `let` to `const`
+  in `src/test/chapter-integration.test.tsx`; no application behavior changes.
+- Strict TypeScript passes. Application tests: 164/164; the affected integration
+  file passes 13/13 again. The retained Node engine suite passes 5/5 and exhaustive
+  verification covers 1,474,560 configurations per board, one winner and 12 minimum
+  edits for each of the three boards.
+- Clean `npm run build:pages` passes. Published `dist/client` contains `index.html`
+  and 18,969,128 bytes total. All 62 unique photo files match their source hashes;
+  every public asset is present unchanged. No original photo/audio folders,
+  solver, parent preview or development restart UI is deployed.
+- Production browser checks at `/archits-birthday-treasure/` use isolated storage.
+  The actual welcome, Chapter 1 clues/chest/phrase/ending, Chapter 2 two-chance
+  puzzle and refreshed handoff, Chapter 3 melody/diya/replay, and Chapter 4 album
+  and final gift flow pass through real controls. The physical treasure hunt uses
+  its known configured answer; physical chocolates/chits cannot be inspected.
+- All five real YouTube players play unmuted, pause/resume, end, and are destroyed
+  on Close. End events were tested by seeking near the end, not by watching each
+  full recording. Audio state was observed automatically, not listened to.
+  Background music pauses/restores and saved parent/section watching is independent.
+- Chapter 4 layouts and original document proportions pass at 1920×1080,
+  1366×768, 390×844 and 844×390. Desktop landing/gallery fit the viewport;
+  mobile scrolls naturally with no horizontal overflow.
+- Full lint still fails on 2,499 existing formatting errors and 17 warnings.
+  With only the formatting rule disabled, lint has zero errors and 17 warnings.
+  Avoid a broad formatting or effect-lifecycle rewrite for this release.
+- Console/network smoke checks found no application exceptions, console errors,
+  React warnings or missing local resources. Two nonblocking YouTube iframe
+  permission warnings remain (`web-share` and allow/allowfullscreen precedence).
+- GitHub Pages configuration is unchanged: main pushes deploy `dist/client`.
+  Generated builds and source originals remain ignored; no obvious credential
+  signatures or unexpected large Git-eligible files were found. The two existing
+  assets above 1 MiB are the required piano OGG and crew illustration.
+- Browser reset checks confirm Chapter 1 cancel/accept, Chapter 2 restart,
+  development-only Chapter 4 restart from the gift screen, and entire-adventure
+  reset preserve the intended other-chapter/audio state. All five video categories
+  also pass mobile playback/Close checks, including landscape playback.
+- Approved release follow-up: the entire-adventure confirmation now says
+  "All four chapters will reset". The focused confirmation regression checks
+  this wording; reset behavior and audio/progress logic remain unchanged.
+
+No commit, push, merge, rebase or deployment was performed in this review.
+
 No commit, push, merge or deployment was performed. Existing uncommitted paired-route,
 gallery and fullscreen-video work was preserved; the Git diff includes those earlier
 approved changes as well as this cleanup.

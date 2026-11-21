@@ -136,6 +136,7 @@ describe("Chapter integration", () => {
     click(R.entire); expect(saved()).toEqual(before);
     vi.mocked(window.confirm).mockReturnValue(true); click(R.entire);
     expect(window.confirm).toHaveBeenLastCalledWith(R.confirmEntire);
+    expect(R.confirmEntire).toContain("All four chapters will reset");
     expect(saved()).toEqual({ ...createInitialProgress(), sound: true });
     expect(screen.getByText(prologue.caption)).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(musicKey)!)).toEqual({ muted: false, volume: 0.4 });
@@ -201,7 +202,7 @@ describe("Chapter integration", () => {
 
   it("recovers malformed JSON and unavailable storage while allowing in-memory play", () => {
     localStorage.setItem(key, "{broken");
-    let view = renderHook(() => useProgress()); expect(view.result.current.p).toEqual(createInitialProgress()); view.unmount();
+    const view = renderHook(() => useProgress()); expect(view.result.current.p).toEqual(createInitialProgress()); view.unmount();
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw Error("Denied"); });
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw Error("Quota"); });
     render(<Game />); click(prologue.continue); click(prologue.startAdventure); click(intro.cta);

@@ -6,13 +6,13 @@ Edit **`src/game/chapterFourVideos.ts` → `chapterFourYouTubeIds`**:
 
 ```ts
 parents: '', // Legacy combined source; use parentBirthdayVideos below
-family: 'mvxDH32p0Vw',  // Family
+family: 'RYGh4h-xORQ',  // Family
 friends: '9KG-6R02wUQ', // Friends
 ```
 
-Family still uses the earlier test recording; Friends uses Nancy's supplied combined
-video. Aai and Baba now have separate recordings configured in `parentBirthdayVideos`
-in the same file, with empty IDs until Nancy supplies their final links. Replace each
+Family uses Nancy's supplied `RYGh4h-xORQ`; Friends uses her combined
+video. Aai and Baba have separate real recordings configured in `parentBirthdayVideos`
+in the same file. Replace each
 value with the real video's ID, not its complete URL: `https://youtu.be/ID`
 or `https://www.youtube.com/watch?v=ID` both use `ID`. The uploads must permit
 embedding. Unlisted videos are accessible to anyone with their link.
@@ -66,7 +66,7 @@ Autoplay startup uses one `loadVideoById` command. Do not cue and immediately
 play: the asynchronous cue can reset startup back to the thumbnail. A stalled
 start retains a one-click fallback through buffering; it never retries itself.
 The older test ID `yv0oZ-tt8WM` returned YouTube error 150 (embedding refused)
-in real-browser testing. Family still uses `mvxDH32p0Vw`; Friends uses Nancy’s supplied `9KG-6R02wUQ`. Aai uses `MmWZ1G-Arcw` and Baba uses `FgvYIDfX1VU`.
+in real-browser testing. Family uses Nancy’s supplied `RYGh4h-xORQ`; Friends uses Nancy’s supplied `9KG-6R02wUQ`. Aai uses `MmWZ1G-Arcw` and Baba uses `FgvYIDfX1VU`.
 
 ## Shared immersive player (current)
 
