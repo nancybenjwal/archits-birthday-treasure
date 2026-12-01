@@ -53,7 +53,7 @@ export function YouTubeMessage(props: Props) {
     const blocked = () => { if (disposed || errored) return; clearTimeout(fallback); setNeedsPlay(true); latest.current.onPaused(); };
     startPlayback.current = (load = false) => {
       if (disposed || errored || !player.current) return;
-      clearTimeout(fallback); setNeedsPlay(false); latest.current.onPlaying();
+      clearTimeout(fallback); setNeedsPlay(false);
       try { player.current.unMute(); if (load) player.current.loadVideoById({ videoId: props.videoId, startSeconds: latest.current.position }); else player.current.playVideo(); fallback = setTimeout(() => { if (!playing) blocked(); }, 4000); } catch { blocked(); }
     };
     setReady(false); setFailed(false); setNeedsPlay(!autoPlay);

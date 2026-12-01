@@ -71,9 +71,12 @@ in real-browser testing. Family uses Nancy’s supplied `RYGh4h-xORQ`; Friends u
 ## Shared immersive player (current)
 
 All Chapter 4 video categories now use `src/game/FullscreenVideo.tsx` and its
-scoped stylesheet. Native fullscreen is requested synchronously in each watch
-click (before the existing envelope animation). Unsupported/denied fullscreen
-uses the same opaque full-viewport player. YouTube controls stay native, with
+scoped stylesheet. YouTube opens the full-viewport player first, attempts audible
+playback, then requests native fullscreen only after its actual PLAYING event.
+Requesting fullscreen first consumed user activation and blocked first-open autoplay
+in a clean Chrome profile. If activation expires or fullscreen is denied, the same
+opaque full-viewport player remains. Local files retain their direct-click native
+fullscreen request. YouTube controls stay native, with
 Play video / Retry recovery when needed; local files retain native controls and
 object-fit contain. Original video IDs/configuration are unchanged.
 

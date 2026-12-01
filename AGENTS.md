@@ -372,9 +372,11 @@ These are default working preferences, not restrictions that prevent necessary i
 
 ## Chapter 4 — Shared fullscreen video experience
 - FullscreenVideo is the single reusable implementation for parents, Family,
-  Friends and M22. Each user watch/envelope click requests native fullscreen
-  immediately, before animation or API loading. Rejection/unsupported browsers
-  use an opaque full-viewport overlay with a 44px Close button and safe areas.
+  Friends and M22. YouTube opens the viewport overlay first and requests native
+  fullscreen only once, after actual PLAYING: requesting it first consumed click
+  activation and blocked audible autoplay in clean Chrome. Expired activation,
+  denial or unsupported fullscreen keeps the same opaque viewport overlay and
+  44px Close button. Local recordings retain direct-click native fullscreen.
 - Family/Friends envelope animations finish before playback appears. Only one
   player is active. All original URLs, photo assets, captions and order remain.
 - YouTube native controls remain; a clear Play video action recovers blocked
@@ -388,7 +390,7 @@ These are default working preferences, not restrictions that prevent necessary i
   never closes or navigates for any category, including the third watched video.
   Messages still offers the existing final Goomba message after all three.
   Positions persist; refresh shows the saved section without autoplay.
-- Focused tests cover direct-click native requests, denied fullscreen/autoplay,
+- Focused tests cover playback-before-fullscreen ordering, denied fullscreen/autoplay,
   cancellation/late grants, native exits, completion, cleanup and local sources.
 
 - Fullscreen positioning must remove DialogContent's default 50% translation

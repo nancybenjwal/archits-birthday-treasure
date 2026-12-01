@@ -22,7 +22,7 @@ export const FullscreenVideo = forwardRef<FullscreenVideoHandle, Props>(function
   const youtubePause = useRef<(() => void) | null>(null), nativeVideo = useRef<HTMLVideoElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closing = useRef(false);
-  const nativeRequested = useRef(false), nativeEntered = useRef(false), opened = useRef(false), hasPlayed = useRef(false);
+  const nativeAttempted = useRef(false), nativeRequested = useRef(false), nativeEntered = useRef(false), opened = useRef(false), hasPlayed = useRef(false);
   const pause = () => { youtubePause.current?.(); try { nativeVideo.current?.pause(); } catch { /* Media may still be loading. */ } };
   const exitNative = () => {
     if (nativeRequested.current && document.fullscreenElement && document.exitFullscreen) void document.exitFullscreen().catch(() => {});
@@ -44,19 +44,27 @@ export const FullscreenVideo = forwardRef<FullscreenVideoHandle, Props>(function
     current.onClose?.();
     closing.current = false;
   };
+  const requestNative = (current: VideoRequest) => {
+    if (request.current !== current || nativeAttempted.current) return;
+    nativeAttempted.current = true;
+    if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+    // A slow player may outlive transient activation; keep the viewport overlay.
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    nativeRequested.current = true;
+    try {
+      void document.documentElement.requestFullscreen().then(() => {
+        if (request.current !== current) { if (document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => {}); return; }
+        nativeEntered.current = true;
+      }).catch(() => { nativeRequested.current = false; });
+    } catch { nativeRequested.current = false; }
+  };
   useImperativeHandle(ref, () => ({ close, open: current => {
     if (request.current || (!current.youtubeId && !current.src)) return;
-    request.current = current; trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // This call stays in the user's click, BEFORE any envelope animation/API load.
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-      nativeRequested.current = true;
-      try {
-        void document.documentElement.requestFullscreen().then(() => {
-          if (request.current !== current) { if (document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => {}); return; }
-          nativeEntered.current = true;
-        }).catch(() => { nativeRequested.current = false; });
-      } catch { nativeRequested.current = false; }
-    }
+    request.current = current; nativeAttempted.current = false;
+    trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Fullscreen consumes the click's activation. Let YouTube start with sound
+    // first; the same full-viewport overlay opens immediately while it loads.
+    if (!current.youtubeId) requestNative(current);
     const start = () => {
       timer.current = null;
       if (request.current !== current) return;
@@ -97,7 +105,7 @@ export const FullscreenVideo = forwardRef<FullscreenVideoHandle, Props>(function
       <DialogTitle className="sr-only">{active.title}</DialogTitle>
       {active.youtubeId ? <YouTubeMessage videoId={active.youtubeId} title={active.title} position={position}
         autoPlay pauseRef={youtubePause}
-        onPlaying={() => { latest.current.pauseRef.current = pause; }} onPaused={() => {}} onError={() => {}}
+        onPlaying={() => { latest.current.pauseRef.current = pause; if (request.current) requestNative(request.current); }} onPaused={() => {}} onError={() => {}}
         onEnded={ended} onPosition={remember} /> : <>
         <video ref={nativeVideo} src={active.src} poster={active.poster} controls playsInline autoPlay preload="metadata"
           aria-label={active.title}

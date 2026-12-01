@@ -16,12 +16,36 @@ function mount(request:VideoRequest={title:'Test video',youtubeId:'mvxDH32p0Vw'}
   render(<><button onClick={()=>ref.current?.open(request)}>Watch</button><FullscreenVideo ref={ref} onOpen={onOpen} onClose={onClose} pauseRef={pauseRef}/></>);
   return {ref,onOpen,onClose};
 }
-it('requests native fullscreen synchronously in the click before a delayed animation starts',()=>{
-  vi.useFakeTimers();const order:string[]=[];
-  Object.defineProperty(document.documentElement,'requestFullscreen',{configurable:true,value:vi.fn(()=>{order.push('fullscreen');return Promise.resolve();})});
-  mount({title:'Test',youtubeId:'mvxDH32p0Vw',delay:520,onStarted:()=>order.push('started')});
-  fireEvent.click(screen.getByText('Watch'));expect(order).toEqual(['fullscreen']);expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  act(()=>vi.advanceTimersByTime(520));expect(order).toEqual(['fullscreen','started']);expect(screen.getByRole('dialog')).toHaveClass('chapter-video-fullscreen');
+it('starts YouTube before requesting native fullscreen, preserving activation for audible autoplay',async()=>{
+  const fullscreen=vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(document.documentElement,'requestFullscreen',{configurable:true,value:fullscreen});
+  mount();fireEvent.click(screen.getByText('Watch'));await waitFor(()=>expect(options).toBeDefined());
+  expect(fullscreen).not.toHaveBeenCalled();expect(screen.getByRole('dialog')).toHaveClass('chapter-video-fullscreen');
+  act(()=>options.events.onReady({target}));
+  expect(target.loadVideoById).toHaveBeenCalledOnce();expect(fullscreen).not.toHaveBeenCalled();
+  act(()=>options.events.onAutoplayBlocked());expect(fullscreen).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Play video'));expect(fullscreen).not.toHaveBeenCalled();
+  act(()=>options.events.onStateChange({data:1}));expect(fullscreen).toHaveBeenCalledOnce();
+  expect(screen.queryByText('Play video')).toBeNull();
+  act(()=>options.events.onStateChange({data:2}));act(()=>options.events.onStateChange({data:1}));expect(fullscreen).toHaveBeenCalledOnce();
+});
+it('keeps the envelope delay and cancels YouTube startup without requesting fullscreen',()=>{
+  vi.useFakeTimers();const fullscreen=vi.fn().mockResolvedValue(undefined),started=vi.fn();
+  Object.defineProperty(document.documentElement,'requestFullscreen',{configurable:true,value:fullscreen});
+  const h=mount({title:'Delayed',youtubeId:'supplied-video',delay:520,onStarted:started});
+  fireEvent.click(screen.getByText('Watch'));expect(started).not.toHaveBeenCalled();expect(fullscreen).not.toHaveBeenCalled();
+  act(()=>h.ref.current?.close());act(()=>vi.advanceTimersByTime(1000));
+  expect(started).not.toHaveBeenCalled();expect(screen.queryByRole('dialog')).toBeNull();expect(fullscreen).not.toHaveBeenCalled();
+});
+it('retains the viewport overlay when playback starts after user activation expires',async()=>{
+  const fullscreen=vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(document.documentElement,'requestFullscreen',{configurable:true,value:fullscreen});
+  Object.defineProperty(navigator,'userActivation',{configurable:true,value:{isActive:false}});
+  try {
+    mount();fireEvent.click(screen.getByText('Watch'));await waitFor(()=>expect(options).toBeDefined());
+    act(()=>options.events.onReady({target}));act(()=>options.events.onStateChange({data:1}));
+    expect(fullscreen).not.toHaveBeenCalled();expect(screen.getByRole('dialog')).toHaveClass('chapter-video-fullscreen');
+  } finally { delete (navigator as unknown as Record<string,unknown>)['userActivation']; }
 });
 it('keeps the viewport overlay and a working Play fallback if fullscreen/autoplay are rejected',async()=>{
   Object.defineProperty(document.documentElement,'requestFullscreen',{configurable:true,value:vi.fn().mockRejectedValue(new Error('denied'))});
@@ -56,7 +80,7 @@ it('cancels a pending delayed player on close, including a late fullscreen grant
   vi.useFakeTimers();let grant!:()=>void;
   Object.defineProperty(document.documentElement,'requestFullscreen',{configurable:true,value:vi.fn(()=>new Promise<void>(resolve=>{grant=resolve;}))});
   const exit=vi.fn().mockResolvedValue(undefined);Object.defineProperty(document,'exitFullscreen',{configurable:true,value:exit});
-  const h=mount({title:'Delayed',youtubeId:'mvxDH32p0Vw',delay:520});fireEvent.click(screen.getByText('Watch'));act(()=>h.ref.current?.close());
+  const h=mount({title:'Delayed',src:'/supplied-video.mp4',delay:520});fireEvent.click(screen.getByText('Watch'));act(()=>h.ref.current?.close());
   await act(async()=>{Object.defineProperty(document,'fullscreenElement',{configurable:true,writable:true,value:document.documentElement});grant();await Promise.resolve();});
   act(()=>vi.advanceTimersByTime(1000));expect(screen.queryByRole('dialog')).not.toBeInTheDocument();expect(h.onOpen).not.toHaveBeenCalled();expect(exit).toHaveBeenCalledOnce();
 });
