@@ -118,7 +118,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
           <Button variant="secondary" onClick={() => setSound(true)}>🔊 Sound</Button>
         </div>
       </header>
-      <section className={`messages-salon${screen === 'parents' ? ' messages-salon--parents' : screen === 'album' ? ' messages-salon--album' : screen === 'envelopes' ? ' messages-salon--letters' : screen === 'continuation' ? ' messages-salon--gift' : ''}`}>
+      <section className={`messages-salon${screen === 'parents' ? ' messages-salon--parents' : screen === 'album' ? ' messages-salon--album' : screen === 'envelopes' ? ' messages-salon--letters' : screen === 'continuation' ? ' messages-salon--gift' : showFinal ? ' messages-salon--final' : ''}`}>
         <span className="messages-corner messages-corner--tl" aria-hidden="true">❀</span>
         <span className="messages-corner messages-corner--tr" aria-hidden="true">❀</span>
         <span className="messages-corner messages-corner--bl" aria-hidden="true">✿</span>
@@ -137,9 +137,9 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
             <span className="letters-sign" aria-hidden="true">— with love, Goomba</span>
           </div>
           <div className="letters-ribbon" aria-hidden="true"><span /></div>
-          <div className="messages-envelopes">
+          <div className={`messages-envelopes${opening ? ' is-choosing' : ''}`}>
             {C.sections.map(s => <button key={s.id} className={`message-envelope message-envelope--${s.id}${opening === s.id ? ' is-opening' : ''}`} onClick={() => openSection(s.id)}>
-              <span className="envelope-art" aria-hidden="true"><i className="envelope-flap" /><Seal icon={s.icon} /><span className="envelope-petal" /></span>
+              <span className="envelope-art" aria-hidden="true"><i className="envelope-letter" /><i className="envelope-flap" /><Seal icon={s.icon} /><span className="envelope-petal" /></span>
               <span className="envelope-title">{s.title}</span>
               {p.watched.includes(s.id) && <small>Watched ✓</small>}
             </button>)}

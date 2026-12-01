@@ -38,3 +38,7 @@
 - Chapter 1 inventory width follows the scene via the existing ResizeObserver alignment. InventoryOptions owns only transient disclosure state; its handlers call the original confirmed restart actions. Readable log items use open("log") so clue/inventory deduplication remains centralized. Fragment items are static with default cursor, not fake buttons. Keep icon SVGs local and preserve stored item strings.
 - AdventureControls shares the Options inventory menu, map/book SVGs, BackArrow and steady sparkle markers between Chapters 1–2. C1 keepsakes use colour-specific local SVGs instead of emoji-only rendering; labels stay in aria/title. Modal's optional top-left Back is only configured by Chapters 1–2 and must not alter Chapter 3's dialog behavior.
 - Chapter 2 no longer exposes hints or desk Resume. Preserve serialized hint fields for compatibility; do not change the shared route engine's chances/rotation/swap/Stop semantics. During the Pumba pause only Reply and Stop are shown. The completion card reads nextAvailable from Game's existing chapterThreeUnlocked state, without changing Chapter 3 itself.
+
+
+## Chapter 4 finale motion
+- Entrance stagger, envelope letter-rise/sibling-softening and the candlelit final/gift screens live only in the "Chapter 4 magic" block of chapterFourTheme.css; animations use `translate`/`scale` with backwards fill so existing envelope transforms and hover still apply, and all motion is disabled under reduced motion. Why: visual-only polish without touching Chapter 4 logic or timing (520ms opening delay).
