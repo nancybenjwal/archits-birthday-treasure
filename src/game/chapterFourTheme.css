@@ -136,3 +136,249 @@ body:has(.messages-chapter) :is(.parent-document-viewer,.memory-photo-viewer,.ga
   .messages-chapter :is(.messages-header,.messages-salon>h2,.letters-note,.message-envelope,.messages-love-letter,.gift-finale,.gift-finale::before,.gift-heart){animation:none}
   .messages-chapter :is(.message-envelope,.envelope-letter,.envelope-art,.messages-final-continue){transition:none}
 }
+
+/* Landing only: a personal letter beside a small collection of sealed keepsakes. */
+body:has(.messages-salon--letters){
+  background:#082e46;
+}
+.messages-chapter:has(>.messages-salon--letters){max-width:1280px;min-height:0;padding:18px 30px 24px}
+.messages-chapter:has(>.messages-salon--letters)>.messages-header{margin-bottom:18px}
+.messages-chapter .messages-salon.messages-salon--letters{
+  padding:8px 12px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;
+}
+.messages-chapter .messages-salon--letters>h2{
+  max-width:64rem;margin:0 auto 30px;font-size:clamp(2rem,3.45vw,3rem);line-height:1.12;
+  font-family:"Cormorant Garamond",serif;font-weight:500;font-style:italic;color:#fff0d6;
+  text-shadow:0 3px 24px #00131f66;text-wrap:balance;
+}
+.messages-salon--letters .letters-composition{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;
+  column-gap:40px;row-gap:18px;max-width:1180px;margin:auto;
+}
+.messages-salon--letters .letters-composition>.letters-note{
+  position:relative;isolation:isolate;width:100%;max-width:none;margin:0;padding:34px 36px 28px;text-align:left;
+  color:#173c47;
+  transform:rotate(-1.2deg);border-radius:3px 9px 5px 3px;border:1px solid #efd6a9;
+  background:radial-gradient(ellipse at 18% 5%,#fffdf5,transparent 65%),
+    repeating-linear-gradient(95deg,#b78f5805 0 1px,transparent 1px 5px),#fff1d7;
+  box-shadow:0 2px 0 #d6bd91,0 5px 0 #f4dfb7,0 7px 0 #a88d66,0 24px 45px -15px #001322b3;
+}
+.messages-salon--letters .letters-note::before{
+  content:"";position:absolute;inset:-8px 10px 7px -10px;z-index:-1;transform:rotate(-2deg);
+  border:1px solid #baae805c;border-radius:3px;background:transparent;
+  box-shadow:0 10px 25px #001c2b55;pointer-events:none;
+}
+.messages-salon--letters .letters-note::after{
+  content:"";position:absolute;inset:13px;border:1px solid #bd98502e;border-top-color:#bd985055;
+  border-radius:2px;pointer-events:none;
+}
+.messages-chapter .messages-salon--letters .letters-note .messages-intro{
+  position:relative;max-width:none;margin:0 0 16px;font-family:"Cormorant Garamond",serif;
+  font-size:clamp(1.3rem,1.8vw,1.55rem);font-weight:500;line-height:1.45;color:#173c47;
+}
+.messages-chapter .messages-salon--letters .letters-note .messages-intro:first-of-type::first-letter{
+  font-size:1.35em;color:#804343;
+}
+.messages-chapter .messages-salon--letters .letters-note .messages-intro:last-of-type{margin-bottom:10px;color:#804343;font-style:italic}
+.messages-salon--letters .letters-sign{position:relative;margin:10px 0 0;font-size:1.55rem;line-height:1.2;color:#804343}
+
+.messages-salon--letters .letters-composition>.messages-envelopes{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;
+  gap:2px 16px;width:100%;max-width:590px;margin:0;isolation:isolate;
+}
+.messages-salon--letters .messages-envelopes::before{display:none}
+.messages-chapter .messages-salon--letters .message-envelope{
+  --letter-paper:#f7e6cb;--letter-flap:#edceaa;--letter-fold:#f1d8b7;
+  --seal:#bf6c6f;--seal-ink:#fff3dc;
+  width:100%;padding:8px 6px;gap:11px;border-radius:6px;transform:rotate(-3deg);
+}
+.messages-chapter .messages-salon--letters .message-envelope--parents{
+  grid-column:1/-1;justify-self:center;max-width:285px;transform:rotate(-2deg);
+}
+.messages-chapter .messages-salon--letters .message-envelope--family{
+  --letter-paper:#ecdec0;--letter-flap:#dcc598;--letter-fold:#e6d3aa;--seal:#ac7a32;
+  transform:rotate(-3deg);
+}
+.messages-chapter .messages-salon--letters .message-envelope--friends{
+  --letter-paper:#dce7de;--letter-flap:#b5c9c2;--letter-fold:#c9dbd1;--seal:#397d82;
+  transform:rotate(4deg);
+}
+.messages-chapter .messages-salon--letters .message-envelope .envelope-art{
+  max-width:none;aspect-ratio:1.55;border:1px solid #f7e7c67a;border-radius:4px;
+  background:linear-gradient(135deg,#fffdf2a6,transparent 50%),var(--letter-paper);
+  box-shadow:0 2px 0 #a88d64,0 4px 0 #e4d0aa,0 14px 22px -9px #001625c4,
+    inset 0 0 0 5px #fffcf32b;
+}
+.messages-chapter .messages-salon--letters .message-envelope .envelope-art::before{
+  background:linear-gradient(165deg,#fff9e5,var(--letter-flap));
+  clip-path:polygon(0 0,100% 0,50% 59%);filter:drop-shadow(0 2px 1px #6c523d44);
+}
+.messages-chapter .messages-salon--letters .message-envelope .envelope-art::after{
+  background:linear-gradient(32deg,#7c6b5012 0 49.5%,transparent 50%),
+    linear-gradient(145deg,#fff6e59c,var(--letter-fold));
+  clip-path:polygon(0 100%,0 12%,50% 57%,100% 12%,100% 100%);
+  box-shadow:inset 0 -1px 0 #8c705433;
+}
+.messages-chapter .messages-salon--letters .message-envelope .envelope-flap{
+  inset:7px;border-color:#8f78532e;border-radius:2px;
+}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal{
+  top:57%;width:60px;height:60px;margin:0;padding:0;border-radius:50%;
+  color:var(--seal);filter:drop-shadow(0 3px 3px #39291f66);
+}
+.messages-salon--letters .message-envelope .wax-seal svg{width:60px;height:60px}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal::before{
+  content:"";position:absolute;inset:10px;border:1px solid #fff7db99;border-radius:50%;
+  box-shadow:inset 0 2px 3px #47272a48,0 1px 0 #38271e66;
+  background:radial-gradient(circle at 30% 20%,#fff6e42b,transparent 60%);pointer-events:none;
+}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal b{font-size:1.3rem;color:var(--seal-ink);text-shadow:0 1px 2px #30251b77}
+.messages-chapter .messages-salon--letters .envelope-title{
+  font-family:"Cormorant Garamond",serif;font-size:clamp(1.25rem,1.8vw,1.5rem);font-weight:600;
+  line-height:1.2;color:#fff0d6;letter-spacing:.01em;text-shadow:0 2px 8px #00132280;
+}
+.messages-chapter .messages-salon--letters .message-envelope:hover{transform:translateY(-5px) rotate(0)}
+.messages-chapter .messages-salon--letters .message-envelope:hover .envelope-art{
+  box-shadow:0 2px 0 #a88d64,0 4px 0 #e4d0aa,0 18px 30px -10px #001625d9;
+}
+.messages-chapter .messages-salon--letters .message-envelope.is-opening{transform:translateY(-12px) scale(1.07) rotate(0)}
+.messages-salon--letters .letters-composition>button{grid-column:1/-1;justify-self:center;margin:0;min-height:44px}
+@media(min-width:1024px) and (max-height:800px){
+  .messages-chapter:has(>.messages-salon--letters){padding-block:12px 16px}
+  .messages-chapter .messages-salon--letters>h2{margin-bottom:20px;font-size:2.6rem}
+  .messages-salon--letters .letters-composition{column-gap:40px;row-gap:10px}
+  .messages-salon--letters .letters-composition>.letters-note{padding:30px 34px 26px}
+  .messages-salon--letters .letters-composition>.messages-envelopes{max-width:580px;gap:2px 16px}
+  .messages-chapter .messages-salon--letters .message-envelope--parents{max-width:285px}
+  .messages-chapter:has(>.messages-salon--letters .letters-composition>button){padding-bottom:8px}
+  .messages-chapter .messages-salon--letters:has(.letters-composition>button){padding-bottom:4px}
+  .messages-chapter .messages-salon--letters:has(.letters-composition>button)>h2{margin-bottom:12px}
+}
+@media(max-width:1023px){
+  .messages-chapter:has(>.messages-salon--letters){padding-inline:22px}
+  .messages-chapter .messages-salon--letters>h2{margin-bottom:28px}
+  .messages-salon--letters .letters-composition{grid-template-columns:minmax(0,1fr);gap:34px;max-width:660px}
+  .messages-salon--letters .letters-composition>.letters-note{max-width:560px;justify-self:center}
+  .messages-salon--letters .letters-composition>.messages-envelopes{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:14px}
+  .messages-chapter .messages-salon--letters .message-envelope--parents{grid-column:auto;max-width:none}
+  .messages-chapter .messages-salon--letters .message-envelope .wax-seal{scale:.88}
+}
+@media(max-width:639px){
+  .messages-chapter:has(>.messages-salon--letters){padding:16px 18px 28px}
+  .messages-chapter .messages-salon.messages-salon--letters{padding:8px 0 0}
+  .messages-chapter .messages-salon--letters>h2{font-size:2.15rem;line-height:1.15;margin-bottom:28px}
+  .messages-salon--letters .letters-composition{gap:32px}
+  .messages-salon--letters .letters-composition>.letters-note{padding:28px 25px 24px;transform:rotate(-.7deg)}
+  .messages-chapter .messages-salon--letters .letters-note .messages-intro{font-size:1.3rem;line-height:1.45}
+  .messages-salon--letters .letters-sign{font-size:1.45rem}
+  .messages-salon--letters .letters-composition>.messages-envelopes{grid-template-columns:minmax(0,1fr);max-width:280px;justify-self:center;gap:20px}
+  .messages-salon--letters .messages-envelopes::before{inset:-15px -6px 12px}
+  .messages-chapter .messages-salon--letters .message-envelope{padding:8px;gap:12px}
+  .messages-chapter .messages-salon--letters .message-envelope:nth-child(n){transform:rotate(-2deg)}
+  .messages-chapter .messages-salon--letters .message-envelope:nth-child(2){transform:rotate(2deg)}
+  .messages-chapter .messages-salon--letters .message-envelope.is-opening{transform:translateY(-8px) scale(1.035) rotate(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .messages-chapter .messages-salon--letters>h2,
+  .messages-chapter .messages-salon--letters :is(.letters-note,.message-envelope){animation:none;transition:none}
+}
+
+/* Small keepsake details, confined to the envelope landing composition. */
+.messages-salon--letters .letters-composition{position:relative}
+.messages-chapter .messages-salon--letters .letters-note .letters-sprig{
+  display:block;position:absolute;width:86px;height:86px;opacity:.95;pointer-events:none;z-index:1;
+}
+.messages-salon--letters .letters-note .letters-sprig--l{left:-8px;top:-12px;transform:none}
+.messages-salon--letters .letters-note .letters-sprig--r{right:-8px;top:auto;bottom:-12px;transform:rotate(180deg)}
+.messages-salon--letters .letters-note::after{
+  border-color:#bd985043;border-top-color:#bd985066;
+  box-shadow:inset 0 0 0 3px #fffdf53b;
+}
+
+
+
+.messages-chapter .messages-salon--letters .message-envelope .envelope-art{
+  background:linear-gradient(135deg,#fffdf2a6,transparent 50%),
+    repeating-linear-gradient(92deg,#997d4606 0 1px,transparent 1px 4px),var(--letter-paper);
+  box-shadow:0 2px 0 #a88d64,0 4px 0 #e4d0aa,0 14px 22px -9px #001625c4,
+    inset 0 0 0 5px #fffcf32b,inset 0 -7px 12px -10px #745333a6;
+}
+.messages-chapter .messages-salon--letters .message-envelope .envelope-flap{
+  border-color:#ae8b5047;box-shadow:inset 0 1px 0 #fffdf39c,0 1px 0 #fffdf366;
+}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal::before{
+  background:radial-gradient(ellipse at 30% 18%,#fff6e45c,transparent 65%);
+  box-shadow:inset 0 2px 4px #47272a66,0 1px 0 #38271e66;
+}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal::after{
+  content:"";position:absolute;inset:6px;border:1px dotted #fff1ce80;border-radius:50%;pointer-events:none;
+}
+
+@media(max-width:639px){
+  .messages-chapter .messages-salon--letters .letters-note .letters-sprig{width:68px;height:68px}
+  .messages-salon--letters .letters-sprig svg{width:68px;height:68px}
+  .messages-salon--letters .letters-note .letters-sprig--l{left:-4px;top:-8px}
+  .messages-salon--letters .letters-note .letters-sprig--r{right:-4px;bottom:-8px}
+}
+
+/* Romantic keepsake detailing, scoped to the approved landing composition. */
+body:has(.messages-salon--letters){background:linear-gradient(115deg,#082e46 48%,#183b47)}
+.messages-salon--letters .letters-composition>.letters-note{
+  z-index:1;box-shadow:0 2px 0 #d6bd91,0 5px 0 #f4dfb7,0 7px 0 #a88d66,
+    0 15px 22px -12px #000e20a6,0 28px 40px -18px #001322b3,inset 0 1px 0 #fffdf5;
+}
+.messages-salon--letters .letters-note::before{
+  inset:-6px 9px 4px -10px;border-color:#bda87591;
+  box-shadow:-4px 5px 0 -2px #dac7a138,0 10px 25px #001c2b55;
+}
+.messages-chapter .messages-salon--letters .letters-bouquet{
+  position:absolute;left:-30px;bottom:-44px;width:220px;height:174px;z-index:2;
+  pointer-events:none;transform:scale(.9);transform-origin:left bottom;opacity:.96;
+  filter:drop-shadow(0 2px 1px #57422b24);
+}
+
+
+
+.messages-chapter .messages-salon--letters .message-envelope .envelope-art>.envelope-botanical{
+  display:block;position:absolute;left:5px;top:5px;width:48px;height:48px;z-index:2;
+  pointer-events:none;opacity:.75;margin:0;border:0;border-radius:0;background:none;box-shadow:none;
+}
+.messages-salon--letters .envelope-botanical svg{width:48px;height:48px}
+.messages-salon--letters .envelope-botanical svg>g:nth-of-type(2),
+.messages-salon--letters .envelope-botanical svg>circle{display:none}
+
+@media(max-width:639px){
+  .messages-chapter .messages-salon--letters .letters-bouquet{left:-8px;bottom:-30px;width:155px;height:123px}
+  .messages-salon--letters .letters-bouquet svg{width:155px;height:123px}
+}
+
+/* Final quiet polish: no additional layout space or motion. */
+.messages-chapter .messages-salon--letters>h2{position:relative}
+.messages-chapter .messages-salon--letters>h2::after{
+  content:"";position:absolute;left:50%;bottom:-10px;translate:-50% 0;width:76px;height:1px;
+  background:linear-gradient(90deg,transparent,#d5b477a6,transparent);pointer-events:none;
+}
+.messages-chapter .messages-salon--letters .message-envelope .envelope-art{
+  box-shadow:0 2px 0 #a88d64,0 4px 0 #e4d0aa,0 7px 10px -7px #b38e5c66,
+    0 16px 25px -10px #001625c4,inset 0 0 0 5px #fffcf32b,inset 0 -7px 12px -10px #745333a6;
+}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal{
+  filter:drop-shadow(0 2px 2px #39291f5c);
+}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal::after{
+  border-color:#fff1ce66;
+}
+.messages-chapter .messages-salon--letters .message-envelope .wax-seal::before{
+  box-shadow:inset 0 1px 3px #47272a52,0 1px 0 #38271e52;
+}
+
+/* One continuous satin ribbon, tucked behind the three desktop envelopes. */
+.messages-salon--letters .messages-envelopes>.letters-ribbon{
+  display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;
+  translate:none;rotate:none;z-index:-1;pointer-events:none;
+}
+.messages-salon--letters .messages-envelopes>.letters-ribbon::before{display:none}
+.messages-salon--letters .messages-envelopes>.letters-ribbon svg{display:block;width:100%;height:100%;overflow:visible}
+@media(max-width:1023px){
+  .messages-salon--letters .messages-envelopes>.letters-ribbon{display:none}
+}

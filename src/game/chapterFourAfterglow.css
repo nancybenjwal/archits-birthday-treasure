@@ -1,0 +1,245 @@
+/* After the approved envelope chooser only. Media, scans and player overlays
+   keep their original components; these are surrounding presentation styles. */
+body:has(.messages-chapter--afterglow){background:#082e46}
+.messages-chapter--afterglow:has(>.messages-salon--album),
+.messages-chapter--afterglow:has(>.messages-salon--recording),
+.messages-chapter--afterglow:has(>.messages-salon--final),
+.messages-chapter--afterglow:has(>.messages-salon--gift){max-width:1280px;padding:18px 30px 24px;min-height:100svh}
+.messages-chapter--afterglow .messages-salon>.navigation-arrow{color:#f4dfbb}
+
+/* The family photographs remain the focus: an open album on midnight navy. */
+.messages-chapter--afterglow .messages-salon.messages-salon--album{
+  height:calc(100svh - 132px);background:transparent;border:0;border-radius:0;box-shadow:none;padding:12px 0 0;
+}
+.messages-chapter--afterglow .messages-salon--album>h2{
+  font-family:"Cormorant Garamond",serif;font-size:2rem;font-weight:600;color:#fff0d6;line-height:1.2;
+}
+.messages-chapter--afterglow .messages-salon--album>.navigation-arrow{left:0;top:4px}
+.messages-chapter--afterglow .memory-gallery{scrollbar-color:#b79388 #102f40;padding-top:12px;border-top:1px solid #c4a57540}
+.messages-chapter--afterglow .memory-gallery figure{border-radius:4px;box-shadow:0 3px 12px #00182766}
+.messages-chapter--afterglow .memory-gallery-video{
+  background:#102f40;border-color:#b99a6a80;border-radius:4px;
+  box-shadow:inset 0 0 0 5px #d3b78708,0 5px 15px #00182733;
+}
+.messages-chapter--afterglow .memory-gallery-video>span:first-child{
+  display:grid;place-items:center;width:52px;height:52px;border:1px solid #dfbb9a80;
+  border-radius:50%;font-size:30px;color:#ecc6bd;margin-bottom:4px;
+}
+.messages-chapter--afterglow .memory-gallery-video:hover{background:#193e4c;border-color:#e2c3a0}
+.messages-chapter--afterglow .memory-gallery-ending{padding-block:32px 16px}
+.messages-chapter--afterglow .memory-gallery-ending>button{
+  border-color:#c2a17180;border-radius:24px;background:#102f40;color:#f5dfbd;padding:12px 22px;
+}
+.messages-chapter--afterglow .memory-gallery-ending>button:hover{background:#23424d;color:#fff2dc}
+
+/* A quiet personal-message return screen; playback itself remains fullscreen. */
+.messages-chapter--afterglow .messages-salon.messages-salon--recording{
+  max-width:900px;margin:26px auto 0;padding:32px 48px 40px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
+}
+.messages-chapter--afterglow .messages-salon--recording>h2{
+  font-family:"Cormorant Garamond",serif;font-weight:500;font-size:2.8rem;color:#fff0d6;margin:0 auto 42px;
+}
+.messages-chapter--afterglow .messages-salon--recording>.messages-stage{
+  display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 56px;align-items:center;
+  max-width:570px;margin:auto;text-align:left;
+}
+.messages-chapter--afterglow .recording-keepsake{
+  position:relative;grid-column:1;grid-row:1/4;width:176px;height:218px;rotate:-5deg;
+  border:1px solid #d9c198;border-radius:3px;background:#fff0d6;
+  box-shadow:4px 4px 0 #ddc7a1,8px 8px 0 #a68b663b,0 16px 26px -9px #00111f80;
+}
+.messages-chapter--afterglow .recording-keepsake>i{
+  position:absolute;inset:18px;border:1px solid #c7a66b45;
+  background:repeating-linear-gradient(180deg,transparent 0 18px,#bc965c24 18px 19px);
+}
+.messages-chapter--afterglow .recording-keepsake .wax-seal{top:53%;margin:0;color:#b47980}
+.messages-chapter--afterglow .recording-keepsake .wax-seal b{color:#fff0d6}
+.messages-chapter--afterglow .messages-salon--recording .messages-actions{grid-column:2;justify-content:flex-start;margin:6px 0}
+.messages-chapter--afterglow .messages-salon--recording .messages-actions button{
+  min-height:48px;height:auto;white-space:normal;padding:12px 22px;border-radius:26px;
+  border:1px solid #d2ae7c;background:#e6c9a0;color:#123746;font-size:16px;box-shadow:0 5px 12px #0015224d;
+}
+.messages-chapter--afterglow .messages-salon--recording .messages-actions button:hover{background:#f4dfbc}
+.messages-chapter--afterglow .messages-salon--recording .messages-actions+.messages-actions button{
+  padding-inline:0;border:0;background:transparent;color:#e8c3b9;box-shadow:none;font-size:.9rem;
+}
+.messages-chapter--afterglow .messages-salon--recording .messages-actions+.messages-actions button:hover{text-decoration:underline;text-underline-offset:4px}
+.messages-chapter--afterglow .messages-salon--recording .messages-watched{
+  grid-column:2;justify-self:start;background:transparent;color:#dec8aa;padding:0;font-size:.8rem;
+}
+
+/* Goomba's last letter is the keepsake itself, with no surrounding teal panel. */
+.messages-chapter--afterglow .messages-salon.messages-salon--final{
+  position:relative;isolation:isolate;max-width:850px;margin:36px auto 20px;padding:38px 64px 36px;
+  overflow:visible;border:1px solid #e6cfaa;border-radius:4px 8px 4px 4px;
+  background:radial-gradient(ellipse at 16% 0,#fffdf4,transparent 68%),
+    repeating-linear-gradient(95deg,#b78f5805 0 1px,transparent 1px 5px),#fff0d6;
+  box-shadow:0 3px 0 #cfb48a,0 6px 0 #f2debc,0 9px 0 #ae916b55,0 24px 40px -15px #00111fa6;
+}
+.messages-chapter--afterglow .messages-salon--final::before{
+  display:block;content:"";position:absolute;inset:14px;border:1px solid #bb96533d;border-radius:2px;pointer-events:none;
+}
+.messages-chapter--afterglow .messages-salon--final>.navigation-arrow{color:#69464b;top:18px;left:18px}
+.messages-chapter--afterglow .messages-salon--final>h2{
+  position:relative;font-family:var(--font-hand);font-size:3.4rem;line-height:1.15;font-weight:500;
+  color:#8d4d56;margin:0 auto 16px;animation:c4Rise .8s ease backwards;
+}
+.messages-chapter--afterglow .messages-salon--final .messages-love-letter{
+  position:static;max-width:650px;margin:0 auto;padding:0;border:0;border-radius:0;background:none;
+  box-shadow:none;color:#173c47;animation:none;font-family:"Cormorant Garamond",serif;font-size:1.75rem;line-height:1.45;
+}
+.messages-chapter--afterglow .messages-salon--final .messages-love-letter::before{display:none}
+.messages-chapter--afterglow .messages-love-letter>p{position:relative;margin:18px 0}
+.messages-chapter--afterglow .messages-love-letter>p:last-of-type{
+  font-family:var(--font-hand);font-size:1.9rem;line-height:1.4;color:#69464b;
+}
+.messages-chapter--afterglow .messages-love-letter .messages-final-continue{
+  max-width:540px;margin:28px auto 0;padding:14px 25px;border:1px solid #9b6970;border-radius:28px;
+  background:#82545f;color:#fff8e9;font-size:16px;line-height:1.5;font-weight:600;
+  box-shadow:0 2px 0 #633e49,0 7px 16px -7px #744a5273;transition:background .2s;
+}
+.messages-chapter--afterglow .messages-love-letter .messages-final-continue:hover{
+  background:#6e4652;box-shadow:0 2px 0 #56343f,0 8px 16px -7px #744a5273;transform:none;
+}
+.messages-chapter--afterglow .farewell-bouquet{
+  position:absolute;left:-31px;bottom:-33px;width:170px;height:135px;pointer-events:none;
+}
+.messages-chapter--afterglow .farewell-bouquet svg{width:170px;height:135px}
+.messages-chapter--afterglow .farewell-sprig{
+  position:absolute;right:-7px;top:-10px;width:86px;height:86px;transform:rotate(90deg);pointer-events:none;
+}
+.messages-chapter--afterglow .farewell-ribbon{
+  position:absolute;right:-28px;bottom:65px;width:85px;height:24px;rotate:15deg;z-index:-1;
+  background:linear-gradient(180deg,#dfc5b3,#b88f97 52%,#dbc1b2);
+  clip-path:polygon(67% 0,100% 0,90% 50%,100% 100%,67% 100%);pointer-events:none;
+}
+
+/* The ending is a quiet candlelit pause, not another card or next chapter. */
+.messages-chapter--afterglow .messages-salon.messages-salon--gift{
+  max-width:1000px;margin:8px auto 0;padding:32px 48px 28px;overflow:visible;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+.messages-chapter--afterglow .messages-salon--gift>.navigation-arrow{top:12px;left:0}
+
+
+
+
+
+.messages-chapter--afterglow .messages-salon--gift>h2{
+  max-width:820px;font-family:"Cormorant Garamond",serif;font-weight:500;font-style:italic;
+  font-size:clamp(2.4rem,4.2vw,3.6rem);line-height:1.12;color:#fff0d6;margin:0 auto 24px;
+}
+.messages-chapter--afterglow .messages-salon--gift .gift-finale{max-width:700px}
+.messages-chapter--afterglow .gift-finale::before,.messages-chapter--afterglow .gift-finale .gift-heart{display:none}
+.messages-chapter--afterglow .gift-finale>p{font-family:"Cormorant Garamond",serif;font-size:1.6rem;line-height:1.5;color:#f0ddc0}
+.messages-chapter--afterglow .gift-finale .gift-closing{font-family:var(--font-hand);color:#e2b6b2;font-size:1.85rem;line-height:1.4;margin:26px auto 0}
+.messages-chapter--afterglow .messages-salon--gift::after{
+  display:block;content:"";width:80px;height:1px;margin:28px auto 0;
+  background:linear-gradient(90deg,transparent,#c7a97780,transparent);
+}
+@media(max-width:720px){
+  .messages-chapter--afterglow:has(>.messages-salon--album),
+  .messages-chapter--afterglow:has(>.messages-salon--recording),
+  .messages-chapter--afterglow:has(>.messages-salon--final),
+  .messages-chapter--afterglow:has(>.messages-salon--gift){padding:16px 18px 28px}
+  .messages-chapter--afterglow .messages-salon.messages-salon--album{height:auto;padding:16px 0 0}
+  .messages-chapter--afterglow .messages-salon--album>h2{font-size:1.65rem;max-width:calc(100% - 64px)}
+  .messages-chapter--afterglow .messages-salon.messages-salon--recording{padding:24px 12px;margin-top:12px}
+  .messages-chapter--afterglow .messages-salon--recording>h2{font-size:2.25rem;margin-bottom:28px}
+  .messages-chapter--afterglow .messages-salon--recording>.messages-stage{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center;justify-items:center}
+  .messages-chapter--afterglow .recording-keepsake{grid-column:1;grid-row:auto;width:140px;height:170px;margin-bottom:18px}
+  .messages-chapter--afterglow .messages-salon--recording .messages-actions,
+  .messages-chapter--afterglow .messages-salon--recording .messages-watched{grid-column:1;justify-content:center;margin:0}
+  .messages-chapter--afterglow .messages-salon.messages-salon--final{padding:42px 28px 36px;margin-top:20px}
+  .messages-chapter--afterglow .messages-salon--final>h2{font-size:2.8rem}
+  .messages-chapter--afterglow .messages-salon--final .messages-love-letter{font-size:1.5rem;line-height:1.45}
+  .messages-chapter--afterglow .messages-love-letter>p:last-of-type{font-size:1.65rem}
+  .messages-chapter--afterglow .messages-love-letter .messages-final-continue{padding:13px 18px;margin-top:24px}
+  .messages-chapter--afterglow .farewell-bouquet{left:-12px;bottom:-25px;width:130px;height:103px}
+  .messages-chapter--afterglow .farewell-bouquet svg{width:130px;height:103px}
+  .messages-chapter--afterglow .farewell-sprig{right:-2px;top:-8px;width:68px;height:68px}
+  .messages-chapter--afterglow .farewell-sprig svg{width:68px;height:68px}
+  .messages-chapter--afterglow .farewell-ribbon{right:-12px;bottom:50px;width:45px}
+  .messages-chapter--afterglow .messages-salon.messages-salon--gift{padding:24px 4px}
+
+  .messages-chapter--afterglow .messages-salon--gift>h2{font-size:2.6rem;line-height:1.15}
+  .messages-chapter--afterglow .gift-finale>p{font-size:1.4rem}
+  .messages-chapter--afterglow .gift-finale .gift-closing{font-size:1.6rem;margin-top:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .messages-chapter--afterglow :is(.messages-salon--final>h2,.messages-love-letter,.messages-salon--gift>h2,.gift-finale){animation:none;transition:none}
+}
+
+.messages-chapter--afterglow .recording-keepsake--family .wax-seal{color:#ac7a32}
+.messages-chapter--afterglow .recording-keepsake--friends .wax-seal{color:#397d82}
+.messages-chapter--afterglow .messages-salon--final button:focus-visible{outline:3px solid #804350;outline-offset:4px}
+
+/* Final two keepsakes only: balanced letter and an illustrated candlelit scene. */
+.messages-chapter--afterglow:has(>.messages-salon--final){display:flex;flex-direction:column}
+.messages-chapter--afterglow:has(>.messages-salon--final)>.messages-header{flex:none}
+.messages-chapter--afterglow .messages-salon.messages-salon--final{
+  flex:none;width:100%;margin-block:auto;
+}
+.messages-chapter--afterglow .messages-love-letter .messages-final-continue{
+  max-width:510px;min-height:60px;padding:15px 28px;border:1px solid #c6a779;border-radius:19px;
+  background:linear-gradient(165deg,#986a74,#805460);color:#fff7e8;font-size:17px;line-height:1.5;font-weight:500;
+  box-shadow:inset 0 0 0 3px #f0d2ad14,inset 0 1px 0 #f5dbc44d,0 2px 0 #65414c,0 8px 17px -8px #744a5280;
+}
+.messages-chapter--afterglow .messages-love-letter .messages-final-continue:hover{
+  background:linear-gradient(165deg,#8d606c,#734957);
+  box-shadow:inset 0 0 0 3px #f0d2ad1f,inset 0 1px 0 #f5dbc44d,0 2px 0 #593844,0 8px 17px -8px #744a5280;
+}
+body:has(.messages-chapter--afterglow .messages-salon--gift){background:#071f32}
+.messages-chapter--afterglow .messages-salon.messages-salon--gift{
+  position:relative;isolation:isolate;max-width:1120px;min-height:570px;margin:14px auto 0;
+  padding:91px 170px 142px;
+}
+.messages-chapter--afterglow .gift-scene{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+}
+.messages-chapter--afterglow .gift-scene::before{
+  content:"";position:absolute;inset:auto 10% 0;height:180px;
+  background:linear-gradient(0deg,#bc886012,transparent);
+}
+.messages-chapter--afterglow .gift-scene-illustration{display:block;width:100%;height:100%}
+.messages-chapter--afterglow .gift-scene-flowers{position:absolute;bottom:0;width:220px;height:174px}
+.messages-chapter--afterglow .gift-scene-flowers svg{width:100%;height:100%}
+.messages-chapter--afterglow .gift-scene-flowers--left{left:15px;rotate:-7deg}
+.messages-chapter--afterglow .gift-scene-flowers--right{right:15px;transform:scaleX(-1);rotate:7deg}
+.messages-chapter--afterglow .messages-salon--gift>h2{
+  max-width:780px;font-size:3.4rem;line-height:1.12;margin:0 auto 29px;
+}
+.messages-chapter--afterglow .gift-finale>p{font-size:1.65rem;line-height:1.45}
+.messages-chapter--afterglow .gift-finale .gift-closing{font-size:2rem;line-height:1.35;margin-top:26px}
+.messages-chapter--afterglow .messages-salon--gift::after{display:none}
+@media(max-width:1000px) and (min-width:721px){
+  .messages-chapter--afterglow .messages-salon.messages-salon--gift{padding-inline:130px}
+  .messages-chapter--afterglow .messages-salon--gift>h2{font-size:3rem}
+}
+@media(max-width:720px){
+  .messages-chapter--afterglow .messages-love-letter .messages-final-continue{font-size:16px;padding:14px 18px}
+  .messages-chapter--afterglow .messages-salon.messages-salon--gift{
+    min-height:630px;padding:86px 26px 175px;margin-top:10px;
+  }
+  .messages-chapter--afterglow .messages-salon--gift>h2{font-size:2.5rem;line-height:1.12;margin-bottom:24px}
+  .messages-chapter--afterglow .gift-finale>p{font-size:1.35rem;line-height:1.4}
+  .messages-chapter--afterglow .gift-finale .gift-closing{font-size:1.65rem;line-height:1.35;margin-top:24px}
+  .messages-chapter--afterglow .gift-scene-flowers{width:130px;height:103px;bottom:7px}
+  .messages-chapter--afterglow .gift-scene-flowers--left{left:-3px}
+  .messages-chapter--afterglow .gift-scene-flowers--right{right:-3px}
+}
+
+.messages-chapter--afterglow .messages-love-letter .messages-final-continue{text-wrap:balance}
+.messages-chapter--afterglow .gift-scene::before{display:none}
+@media(max-width:720px){
+  .messages-chapter--afterglow .gift-scene-candlelight{
+    transform-box:fill-box;transform-origin:center bottom;transform:scale(1.65,.56);
+  }
+}
+
+@media(min-width:1024px){
+  .messages-chapter--afterglow .messages-love-letter .messages-final-continue{
+    max-width:100%;min-height:83px;white-space:nowrap;text-wrap:nowrap;
+  }
+}
