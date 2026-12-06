@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Game } from "@/game/Game";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { messages?: boolean } =>
+    search["messages"] === "1" || search["messages"] === 1 ? { messages: true } : {},
   head: () => ({
     meta: [
       { title: "Captain Pumba: Goomba's Hidden Treasure" },
@@ -12,5 +14,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Game,
+  component: AdventureEntry,
 });
+
+function AdventureEntry() {
+  const { messages = false } = Route.useSearch();
+  return <Game key={messages ? "messages" : "adventure"} messagesOnly={messages} />;
+}

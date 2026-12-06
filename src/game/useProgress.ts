@@ -88,25 +88,25 @@ export function restartAdventure(p: Progress): Progress {
   return { ...createInitialProgress(), sound: p.sound };
 }
 
-export function useProgress() {
+export function useProgress(storageKey = KEY) {
   const [p, setP] = useState<Progress>(createInitialProgress);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(storageKey);
       if (raw) {
         setP(restoreProgress(JSON.parse(raw)));
       }
     } catch { /* ignore */ }
     setLoaded(true);
-  }, []);
+  }, [storageKey]);
   useEffect(() => {
     if (loaded) {
       try {
-        localStorage.setItem(KEY, JSON.stringify({ ...p, chapterTwo: serializeChapterTwo(p.chapterTwo) }));
+        localStorage.setItem(storageKey, JSON.stringify({ ...p, chapterTwo: serializeChapterTwo(p.chapterTwo) }));
       } catch { /* Continue playing in memory if browser storage is unavailable. */ }
     }
-  }, [p, loaded]);
+  }, [p, loaded, storageKey]);
   return {
     p, setP, loaded,
     resetChapterOne: () => setP(restartChapterOne),
