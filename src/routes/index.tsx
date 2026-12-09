@@ -1,9 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Game } from "@/game/Game";
+import { AdventureAccess } from "@/game/AdventureAccess";
+
+const enabled = (value: unknown) => value === "1" || value === 1 || value === true || value === "true";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { messages?: boolean } =>
-    search["messages"] === "1" || search["messages"] === 1 ? { messages: true } : {},
+  validateSearch: (search: Record<string, unknown>): { messages?: boolean; friends?: boolean } => ({
+    ...(enabled(search["messages"]) ? { messages: true } : {}),
+    ...(enabled(search["friends"]) ? { friends: true } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Captain Pumba: Goomba's Hidden Treasure" },
@@ -18,6 +23,8 @@ export const Route = createFileRoute("/")({
 });
 
 function AdventureEntry() {
-  const { messages = false } = Route.useSearch();
-  return <Game key={messages ? "messages" : "adventure"} messagesOnly={messages} />;
+  const { messages = false, friends = false } = Route.useSearch();
+  return <AdventureAccess friendsOnly={friends}>
+    <Game key={friends ? "friends" : messages ? "messages" : "adventure"} messagesOnly={messages} friendsOnly={friends} />
+  </AdventureAccess>;
 }

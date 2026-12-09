@@ -19,8 +19,9 @@ type Props = {
   controls: ReactNode;
   Dialog: ComponentType<{ children: ReactNode; onClose: () => void; stage: string }>;
   onVoyage: () => void;
+  onRequestMessages?: (() => void) | undefined;
 };
-export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Props) {
+export function ChapterFour({ p, update, music, controls, Dialog, onVoyage, onRequestMessages }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const player = useRef<FullscreenVideoHandle>(null);
   const openingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -68,7 +69,7 @@ export function ChapterFour({ p, update, music, controls, Dialog, onVoyage }: Pr
     });
   };
   const stopVideo = () => { youtubePause.current?.(); pauseVideo(); };
-  const back = () => { stopVideo(); update(x => ({ ...x, screen: 'envelopes' })); };
+  const back = () => { stopVideo(); if (onRequestMessages) onRequestMessages(); else update(x => ({ ...x, screen: 'envelopes' })); };
   const [opening, setOpening] = useState<MessageId | null>(null);
   const focusHeading = () => requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   const watchSection = (id: MessageId, delay = 0) => {

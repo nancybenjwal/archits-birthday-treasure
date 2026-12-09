@@ -20,8 +20,8 @@ import { Button } from "@/components/ui/button";
 
 type Panel = null | C.HotspotId | "notebook" | "hints" | "chapters" | "sound";
 
-export function Game({ messagesOnly = false }: { messagesOnly?: boolean } = {}) {
-  const { p, setP, resetChapterOne, resetChapterTwo, resetAdventure, loaded } = useProgress(messagesOnly ? "pumba-messages-v1" : undefined);
+export function Game({ messagesOnly = false, friendsOnly = false }: { messagesOnly?: boolean; friendsOnly?: boolean } = {}) {
+  const { p, setP, resetChapterOne, resetChapterTwo, resetAdventure, loaded } = useProgress(friendsOnly ? "pumba-friends-v1" : messagesOnly ? "pumba-messages-v1" : undefined);
   const music = useBackgroundMusic(C.backgroundMusic.src);
   const [adventureActive, setAdventureActive] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
@@ -30,7 +30,7 @@ export function Game({ messagesOnly = false }: { messagesOnly?: boolean } = {}) 
   const view = viewedScreen(p);
   const inChapterTwo = p.activeChapter === 2 && chapterTwoUnlocked(p);
   const inChapterThree = p.activeChapter === 3 && chapterThreeUnlocked(p);
-  const inChapterFour = messagesOnly || (p.activeChapter === 4 && chapterFourUnlocked(p));
+  const inChapterFour = friendsOnly || messagesOnly || (p.activeChapter === 4 && chapterFourUnlocked(p));
   const mainPage = inChapterFour ? 'chapter-four' : inChapterThree ? 'chapter-three' : inChapterTwo ? "chapter-two" : view === "prologue" || view === "intro" ? view : "room";
   const roomScene = useRef<HTMLDivElement>(null);
   const roomHeader = useRef<HTMLElement>(null);
@@ -81,7 +81,9 @@ export function Game({ messagesOnly = false }: { messagesOnly?: boolean } = {}) 
   };
   const audioControls = <div className="flex flex-wrap items-center gap-2"><MusicControls resumeLabel="Start / Resume music" music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update(x=>({...x,sound:!x.sound}))} aria-label="Toggle sound">{p.sound?'🔊 Sound effects on':'🔇 Sound effects off'}</Button></div>;
   if (inChapterFour) return <>
-    <ChapterFour p={p.chapterFour} update={f => update(x => ({ ...x, chapterFour: f(x.chapterFour) }))} music={music} controls={audioControls} Dialog={Modal} onVoyage={() => messagesOnly ? window.location.assign(import.meta.env.BASE_URL) : setPanel('chapters')} />
+    <ChapterFour p={friendsOnly ? { ...p.chapterFour, screen: 'friends' } : p.chapterFour} update={f => update(x => ({ ...x, chapterFour: f(x.chapterFour) }))} music={music} controls={audioControls} Dialog={Modal}
+      onRequestMessages={friendsOnly ? () => window.location.assign(`${import.meta.env.BASE_URL}?messages=1`) : undefined}
+      onVoyage={() => friendsOnly || messagesOnly ? window.location.assign(import.meta.env.BASE_URL) : setPanel('chapters')} />
     {panel === 'chapters' && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne}/></Modal>}
   </>;
   if (inChapterThree) return <>
