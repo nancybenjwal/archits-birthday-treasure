@@ -11,7 +11,7 @@ export async function matchesAdventureSecret(secret: string): Promise<boolean> {
   return digest === SECRET_DIGEST;
 }
 
-export function AdventureAccess({ publicEntry, children }: { publicEntry: boolean; children: ReactNode }) {
+export function AdventureAccess({ publicEntry, children, onCancel }: { publicEntry: boolean; children: ReactNode; onCancel?: (() => void) | undefined }) {
   const [ready, setReady] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [secret, setSecret] = useState('');
@@ -48,6 +48,7 @@ export function AdventureAccess({ publicEntry, children }: { publicEntry: boolea
         aria-invalid={!!error} aria-describedby={error ? 'adventure-secret-error' : undefined} />
       {error && <p id="adventure-secret-error" role="alert" className="text-cream">{error}</p>}
       <Button type="submit" disabled={busy || !secret}>{busy ? 'Checking…' : 'Continue 💙'}</Button>
+      {onCancel && <Button type="button" variant="secondary" className="ml-3" onClick={onCancel}>Back to Messages 💌</Button>}
     </form>
   </main>;
 }

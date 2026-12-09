@@ -1,4 +1,5 @@
 import { ChapterFour } from './ChapterFour';
+import { AdventureAccess } from './AdventureAccess';
 import { chapterFourUnlocked } from './chapterFour';
 import {BackArrow,Sparkle,KeepsakeIcon,InventoryIcon,InventoryOptions} from "./AdventureControls";
 import { ChapterThree } from './ChapterThree';
@@ -81,9 +82,12 @@ export function Game({ messagesOnly = false, friendsOnly = false }: { messagesOn
   };
   const audioControls = <div className="flex flex-wrap items-center gap-2"><MusicControls resumeLabel="Start / Resume music" music={music} configured={Boolean(C.backgroundMusic.src)} resumeAdventure={adventureActive ? undefined : () => { setAdventureActive(true); music.start(); }} /><Button variant="secondary" onClick={() => update(x=>({...x,sound:!x.sound}))} aria-label="Toggle sound">{p.sound?'🔊 Sound effects on':'🔇 Sound effects off'}</Button></div>;
   if (inChapterFour) return <>
+    <AdventureAccess publicEntry={friendsOnly || !messagesOnly || !['album', 'parents'].includes(p.chapterFour.screen)}
+      onCancel={() => update(x => ({ ...x, chapterFour: { ...x.chapterFour, screen: 'envelopes' } }))}>
     <ChapterFour p={friendsOnly ? { ...p.chapterFour, screen: 'friends' } : p.chapterFour} update={f => update(x => ({ ...x, chapterFour: f(x.chapterFour) }))} music={music} controls={audioControls} Dialog={Modal}
       onRequestMessages={friendsOnly ? () => window.location.assign(`${import.meta.env.BASE_URL}?messages=1`) : undefined}
       onVoyage={() => friendsOnly || messagesOnly ? window.location.assign(import.meta.env.BASE_URL) : setPanel('chapters')} />
+    </AdventureAccess>
     {panel === 'chapters' && <Modal stage="chapters" onClose={() => setPanel(null)}><Chapters p={p} onEnterChapterFour={enterChapterFour} onEnterChapterThree={enterChapterThree} onEnterChapterTwo={enterChapterTwo} onChapterOne={returnToChapterOne}/></Modal>}
   </>;
   if (inChapterThree) return <>

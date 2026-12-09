@@ -22,11 +22,14 @@ it('opens messages without unlocking or writing the normal adventure save', asyn
 it('restores independent messages progress without changing earned adventure progress', async () => {
   const p = createInitialProgress();
   p.chapterFour.screen = 'parents';
+  p.chapterFour.parentVideosWatched = ['aai'];
   localStorage.setItem('pumba-messages-v1', JSON.stringify(p));
   render(<Game messagesOnly />);
-  expect(await screen.findByRole('tab', { name: 'From Aai' })).toBeInTheDocument();
+  expect(await screen.findByLabelText('Enter the secret to continue')).toBeInTheDocument();
+  expect(screen.queryByRole('tab', { name: 'From Aai' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Back to Messages 💌' }));
   expect(document.querySelectorAll('.message-envelope')).toHaveLength(3);
   expect(JSON.parse(localStorage.getItem('pumba-messages-v1')!).chapterFour.screen).toBe('envelopes');
+  expect(JSON.parse(localStorage.getItem('pumba-messages-v1')!).chapterFour.parentVideosWatched).toEqual(['aai']);
   expect(localStorage.getItem('pumba-progress-v1')).toBeNull();
 });
