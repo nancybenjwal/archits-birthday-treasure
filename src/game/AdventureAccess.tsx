@@ -11,7 +11,7 @@ export async function matchesAdventureSecret(secret: string): Promise<boolean> {
   return digest === SECRET_DIGEST;
 }
 
-export function AdventureAccess({ friendsOnly, children }: { friendsOnly: boolean; children: ReactNode }) {
+export function AdventureAccess({ publicEntry, children }: { publicEntry: boolean; children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [secret, setSecret] = useState('');
@@ -25,7 +25,7 @@ export function AdventureAccess({ friendsOnly, children }: { friendsOnly: boolea
 
   // Pages serves the same prerendered HTML for every query-string entry.
   if (!ready) return <div className="min-h-screen" />;
-  if (friendsOnly || unlocked) return children;
+  if (publicEntry || unlocked) return children;
 
   return <main className="min-h-screen flex items-center justify-center p-6">
     <form className="w-full max-w-sm space-y-5" onSubmit={async event => {

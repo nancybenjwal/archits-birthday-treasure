@@ -24,7 +24,7 @@ export const Route = createFileRoute("/")({
 
 function AdventureEntry() {
   const { messages = false, friends = false } = Route.useSearch();
-  return <AdventureAccess friendsOnly={friends}>
+  return <AdventureAccess publicEntry={messages || friends}>
     <Game key={friends ? "friends" : messages ? "messages" : "adventure"} messagesOnly={messages} friendsOnly={friends} />
   </AdventureAccess>;
 }
